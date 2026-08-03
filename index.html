@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>agma.io — free multiplayer blob game (replica)</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <!-- ===== In-game HUD ===== -->
+  <div id="hud" hidden>
+    <div id="statsLeft">
+      <div id="levelBadge">1 / menu</div>
+      <div id="xpLine"><span id="coinCount">0</span> coins</div>
+      <div id="massLabel">Mass: <span id="massValue">0</span></div>
+    </div>
+
+    <div id="statsTop">
+      <span>FPS: <span id="fpsValue">60</span></span>
+      <span>Ping: <span id="pingValue">12</span></span>
+      <span>Top Mass: <span id="topMassValue">0</span></span>
+      <span>Cells: <span id="cellCountValue">0</span></span>
+    </div>
+
+    <div id="leaderboard">
+      <div id="leaderboardTitle">Leaderboard</div>
+      <ol id="leaderboardList"></ol>
+    </div>
+
+    <div id="chatBox">
+      <div id="chatStatus">Agma.io : Connected to server Crazy EU #1</div>
+      <div id="chatTabs">
+        <button class="chatTab active" data-tab="public">Public</button>
+        <button class="chatTab" data-tab="party">Party</button>
+        <button class="chatTab" data-tab="private">Private</button>
+      </div>
+      <div id="chatLog"></div>
+      <input id="chatInput" type="text" placeholder="Press Enter To Chat" maxlength="80" />
+    </div>
+
+    <div id="actionBar">
+      <div id="actionSkin"></div>
+      <div id="powerupBar"></div>
+    </div>
+
+    <canvas id="minimap" width="150" height="150"></canvas>
+
+    <div id="deathOverlay" hidden>
+      <div id="deathCard">
+        <h1>K.O.</h1>
+        <p id="deathStats"></p>
+        <button id="respawnBtn">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Menu: three-panel flow like agma ===== -->
+  <div id="menu">
+    <!-- Panel 1: login / guest -->
+    <section id="loginPanel" class="panel">
+      <h1 class="logo">agma<span>.io</span></h1>
+      <div id="previewSkin" class="cellPreview"></div>
+      <input id="nick" type="text" maxlength="16" placeholder="Nickname" autocomplete="off" />
+      <button id="guestBtn" class="bigBtn">PLAY AS GUEST</button>
+    </section>
+
+    <!-- Panel 2: main menu with skins -->
+    <section id="mainPanel" class="panel" hidden>
+      <h1 class="logo small">agma<span>.io</span></h1>
+      <nav id="skinTabs">
+        <button class="skinTab active" data-cat="popular">Popular</button>
+        <button class="skinTab" data-cat="new">New</button>
+        <button class="skinTab" data-cat="animals">Animals</button>
+        <button class="skinTab" data-cat="flags">Flags</button>
+        <button class="skinTab" data-cat="memes">Memes</button>
+      </nav>
+      <div id="skinGridWrap">
+        <div id="skinGrid"></div>
+        <div class="skin-tab-pager">
+          <button id="skinPrev" aria-label="Previous skins">&lt;</button>
+          <span id="skinPageLabel">1 / 1</span>
+          <button id="skinNext" aria-label="Next skins">&gt;</button>
+        </div>
+      </div>
+      <div class="skin-subcategory" id="skinSubcat">Solid colors</div>
+      <button id="playBtn" class="bigBtn">PLAY</button>
+    </section>
+
+    <!-- Panel 3: server select -->
+    <section id="serverPanel" class="panel" hidden>
+      <h2>Select Server</h2>
+      <nav id="regionTabs">
+        <button class="regionTab active" data-region="europe">Europe</button>
+        <button class="regionTab" data-region="na">North America</button>
+        <button class="regionTab" data-region="asia">Asia</button>
+      </nav>
+      <ul id="serverList"></ul>
+      <button id="backToMain" class="linkBtn">back</button>
+    </section>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

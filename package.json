@@ -1,0 +1,15 @@
+{
+  "name": "agma-kimi",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Fresh Canvas-2D replica of agma.io (agar.io-style arcade game) with bot-simulated multiplayer.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^5.4.10"
+  }
+}
