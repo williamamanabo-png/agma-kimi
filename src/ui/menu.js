@@ -1,3 +1,4 @@
+import './menu.css';
 import { CONFIG } from '../config.js';
 import { pick } from '../utils.js';
 

@@ -1,0 +1,44 @@
+/* action bar + inventory slots */
+#actionBar {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#actionSkin {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  border: 2px solid rgba(255,255,255,0.5);
+}
+.abItem {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255,255,255,0.25);
+  color: #eee;
+  font-size: 16px;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.abItem.empty { opacity: 0.35; cursor: default; }
+#abSlots { display: flex; gap: 6px; }
+.abCount {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  background: var(--accent-orange);
+  color: #fff;
+  font-size: 10px;
+  border-radius: 6px;
+  padding: 0 4px;
+  font-weight: 700;
+}

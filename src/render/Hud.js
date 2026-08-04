@@ -1,3 +1,5 @@
+import './hud.css';
+import '../ui/howto.css';
 import { CONFIG } from '../config.js';
 import { clamp, formatMass } from '../utils.js';
 
