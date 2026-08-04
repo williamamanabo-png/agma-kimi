@@ -18,6 +18,7 @@ export class Cell {
     this.mergeTimer = 0; // seconds until allowed to recombine with own cells
     this.shieldCharges = 0; // powerup: blocks one virus split
     this.bornAt = performance.now() / 1000;
+    this.lastEatTime = 0; // render-only: set by World.resolveEating for the eat pop flash
   }
 
   get radius() {

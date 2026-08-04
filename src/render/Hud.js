@@ -10,6 +10,7 @@ export class Hud {
     this.el = {
       hud: document.getElementById('hud'),
       massValue: document.getElementById('massValue'),
+      massLabel: document.getElementById('massLabel'),
       coinCount: document.getElementById('coinCount'),
       fpsValue: document.getElementById('fpsValue'),
       pingValue: document.getElementById('pingValue'),
@@ -21,10 +22,15 @@ export class Hud {
       respawnBtn: document.getElementById('respawnBtn'),
       chatLog: document.getElementById('chatLog'),
       chatInput: document.getElementById('chatInput'),
+      chatBox: document.getElementById('chatBox'),
+      chatEmoji: document.getElementById('chatEmoji'),
       actionSkin: document.getElementById('actionSkin'),
     };
     this.minimapCtx = this.el.minimap.getContext('2d');
     this.lbTimer = 0;
+    this.camera = null; // wired via setCamera() by the integrator
+    this.prevMass = null;
+    this.lbPrevNames = null;
 
     // chat input + commands
     this.el.chatInput.addEventListener('keydown', (e) => {
@@ -42,6 +48,8 @@ export class Hud {
       const p = document.getElementById('chatCmdPanel');
       p.hidden = !p.hidden;
     });
+
+    this.buildEmojiPanel();
   }
 
   handleChat(text) {
@@ -140,12 +148,64 @@ export class Hud {
     this.el.actionSkin.style.background = color;
   }
 
+  // Integrator hook: main.js calls hud.setCamera(camera) so the minimap can
+  // draw the viewport rect. All camera use is guarded for null until wired.
+  setCamera(camera) {
+    this.camera = camera;
+  }
+
+  // Emoji popover on #chatEmoji: ~24 common emoji inserted at the caret.
+  buildEmojiPanel() {
+    const EMOJIS = ['😀', '😂', '😊', '😍', '😎', '😢', '😡', '😮', '😅', '😜', '😭', '😤', '🤔', '😴', '💀', '👍', '👎', '👏', '🙌', '❤️', '🔥', '🎉', '💯', '🎮'];
+    const panel = document.createElement('div');
+    panel.id = 'chatEmojiPanel';
+    panel.hidden = true;
+    for (const em of EMOJIS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'emojiBtn';
+      b.textContent = em;
+      b.addEventListener('click', () => this.insertEmoji(em));
+      panel.appendChild(b);
+    }
+    this.el.chatBox.appendChild(panel);
+    this.emojiPanel = panel;
+
+    this.el.chatEmoji.addEventListener('click', (e) => {
+      e.stopPropagation();
+      panel.hidden = !panel.hidden;
+    });
+    document.addEventListener('click', (e) => {
+      if (!panel.hidden && !panel.contains(e.target)) panel.hidden = true;
+    });
+  }
+
+  insertEmoji(em) {
+    const input = this.el.chatInput;
+    const max = Number(input.getAttribute('maxlength')) || Infinity;
+    if (input.value.length + em.length > max) return;
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? start;
+    input.value = input.value.slice(0, start) + em + input.value.slice(end);
+    const pos = start + em.length;
+    input.focus();
+    input.setSelectionRange(pos, pos);
+  }
+
   // ---------- per-frame ----------
   update(dt, fps) {
     const p = this.world.player;
     const totalMass = p ? p.cells.reduce((s, c) => s + c.mass, 0) : 0;
 
     this.el.massValue.textContent = formatMass(totalMass);
+    // mass pulse: brief scale pop when mass jumps by >5 in one tick
+    if (this.prevMass !== null && totalMass - this.prevMass > 5) {
+      const el = this.el.massLabel;
+      el.classList.remove('massPulse');
+      void el.offsetWidth; // restart animation
+      el.classList.add('massPulse');
+    }
+    this.prevMass = totalMass;
     this.el.coinCount.textContent = String(this.world.wallet);
     this.el.fpsValue.textContent = String(fps);
     this.el.pingValue.textContent = String(8 + Math.floor(Math.random() * 10)); // simulated
@@ -159,13 +219,18 @@ export class Hud {
       this.el.topMassValue.textContent = formatMass(rows[0]?.mass ?? 0);
       const top = rows.slice(0, 10);
       const myRank = rows.findIndex((r) => r.isPlayer);
+      const names = top.map((r) => r.name);
       let html = '';
       top.forEach((r, i) => {
-        html += `<li class="${r.isPlayer ? 'me' : ''}"><span>${i + 1}. <span class="nm">${this.escape(r.name)}</span></span></li>`;
+        const classes = [r.isPlayer ? 'me' : '', i === 0 ? 'first' : ''].filter(Boolean).join(' ');
+        // slide-in animation only for rows new to the top-10
+        const anim = this.lbPrevNames && !this.lbPrevNames.includes(r.name) ? ' lbNew' : '';
+        html += `<li class="${classes}${anim}"><span>${i + 1}. <span class="nm">${this.escape(r.name)}</span></span></li>`;
       });
       if (p && myRank >= 10) {
         html += `<li class="me"><span>${myRank + 1}. <span class="nm">${this.escape(p.name)}</span></span></li>`;
       }
+      this.lbPrevNames = names;
       this.el.leaderboardList.innerHTML = html;
     }
 
@@ -201,6 +266,27 @@ export class Hud {
 
     const sx = size / CONFIG.world.width;
     const sy = size / CONFIG.world.height;
+
+    // viewport rectangle + current-sector highlight (needs camera via setCamera)
+    if (this.camera) {
+      const cam = this.camera;
+      const viewW = window.innerWidth / cam.zoom;
+      const viewH = window.innerHeight / cam.zoom;
+      const vx = (cam.x - viewW / 2) * sx;
+      const vy = (cam.y - viewH / 2) * sy;
+      const vw = viewW * sx;
+      const vh = viewH * sy;
+
+      // highlight the sector containing the camera center
+      const secX = clamp(Math.floor(cam.x / CONFIG.world.sectorSize), 0, 4);
+      const secY = clamp(Math.floor(cam.y / CONFIG.world.sectorSize), 0, 4);
+      ctx.fillStyle = 'rgba(100,201,255,0.12)';
+      ctx.fillRect(secX * sector + 1, secY * sector + 1, sector - 2, sector - 2);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(clamp(vx, 0, size), clamp(vy, 0, size), Math.min(vw, size - vx), Math.min(vh, size - vy));
+    }
 
     // bot dots (grey)
     ctx.fillStyle = 'rgba(200,200,200,0.7)';

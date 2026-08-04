@@ -2,7 +2,7 @@ import './shop.css';
 
 // Shop module — owns the shop modal DOM inside #shopModal.
 // API surface (stable, consumed by main.js):
-//   initShop({ world, hud, inventory, onInventoryChanged }) → { openShop(tab?) }
+//   initShop({ world, hud, inventory, onInventoryChanged }) → { openShop, renderShopItems }
 // main.js owns the wallet (world.wallet) and the action bar; this module only
 // renders the modal, handles purchases, and reports inventory changes back.
 
@@ -48,20 +48,96 @@ export const SHOP_ITEMS = {
   ],
 };
 
+const SHOP_ANNOUNCEMENTS = [
+  { img: '/img/store/goldore.png', text: 'Gold Blocks now drop bonus coins!' },
+  { img: '/img/store/ripple-virus.png', text: 'NEW: Ripple Virus — eject up to 10 at once!' },
+  { img: '/img/store/wheel_fortune_plusone.png', text: 'Wheel of Fortune: spin daily for free rewards!' },
+];
+const ANNOUNCE_INTERVAL_MS = 5000;
+
 export function initShop({ world, hud, inventory, onInventoryChanged }) {
   const shopModal = document.getElementById('shopModal');
   const shopItems = document.getElementById('shopItems');
   let currentShopTab = 'general';
 
+  // ----- Styled tooltip (replaces native title attr) -----
+  const tooltip = document.createElement('div');
+  tooltip.className = 'shopTooltip';
+  tooltip.hidden = true;
+  document.getElementById('shopCard').appendChild(tooltip);
+
+  function showTooltip(itemEl, text) {
+    if (!text) return;
+    tooltip.textContent = text;
+    tooltip.hidden = false;
+    const card = document.getElementById('shopCard').getBoundingClientRect();
+    const r = itemEl.getBoundingClientRect();
+    tooltip.style.left = `${r.left - card.left + r.width / 2}px`;
+    tooltip.style.top = `${r.top - card.top - 8}px`;
+  }
+  function hideTooltip() {
+    tooltip.hidden = true;
+  }
+
+  // ----- Announcement carousel (left panel) -----
+  let annIndex = 0;
+  let annTimer = null;
+
+  function renderAnnouncement() {
+    const annBox = shopModal.querySelector('.annBox');
+    if (!annBox) return;
+    const ann = SHOP_ANNOUNCEMENTS[annIndex];
+    annBox.innerHTML =
+      `<button class="annArrow annPrev" aria-label="Previous announcement">‹</button>` +
+      `<div class="annContent"><img src="${ann.img}" alt=""><span>${ann.text}</span></div>` +
+      `<button class="annArrow annNext" aria-label="Next announcement">›</button>`;
+    annBox.querySelector('.annPrev').addEventListener('click', () => stepAnnouncement(-1, true));
+    annBox.querySelector('.annNext').addEventListener('click', () => stepAnnouncement(1, true));
+  }
+
+  function stepAnnouncement(dir, manual) {
+    annIndex = (annIndex + dir + SHOP_ANNOUNCEMENTS.length) % SHOP_ANNOUNCEMENTS.length;
+    renderAnnouncement();
+    if (manual) restartAnnounceTimer();
+  }
+
+  function stopAnnounceTimer() {
+    if (annTimer) {
+      clearInterval(annTimer);
+      annTimer = null;
+    }
+  }
+  function startAnnounceTimer() {
+    stopAnnounceTimer();
+    annTimer = setInterval(() => stepAnnouncement(1, false), ANNOUNCE_INTERVAL_MS);
+  }
+  function restartAnnounceTimer() {
+    stopAnnounceTimer();
+    startAnnounceTimer();
+  }
+
+  const annContainer = shopModal.querySelector('#shopAnnounce');
+  if (annContainer) {
+    annContainer.addEventListener('mouseenter', stopAnnounceTimer);
+    annContainer.addEventListener('mouseleave', startAnnounceTimer);
+  }
+  renderAnnouncement();
+  startAnnounceTimer();
+
+  // ----- Item grid -----
   function renderShopItems() {
     shopItems.innerHTML = '';
     document.getElementById('shopCoinCount').textContent = world.wallet.toLocaleString();
     for (const item of SHOP_ITEMS[currentShopTab] ?? []) {
       const div = document.createElement('div');
       div.className = 'shopItem';
-      div.title = item.tip;
       const priceLabel = item.price ? item.price.toLocaleString() : 'FREE';
-      div.innerHTML = `<img src="${item.img}" alt=""><h4>${item.name}</h4><div class="sub">${item.sub}</div><div class="price">${priceLabel}</div><button class="buyBtn">Buy</button>`;
+      const priceHtml = item.price
+        ? `<span class="price"><img class="coinIco" src="/img/coinShop.png" alt="">${priceLabel}</span>`
+        : `<span class="price free">${priceLabel}</span>`;
+      div.innerHTML = `<img class="itemArt" src="${item.img}" alt=""><h4>${item.name}</h4><div class="sub">${item.sub}</div>${priceHtml}<button class="buyBtn">Buy</button>`;
+      div.addEventListener('mouseenter', () => showTooltip(div, item.tip));
+      div.addEventListener('mouseleave', hideTooltip);
       const buyBtn = div.querySelector('.buyBtn');
       buyBtn.addEventListener('click', () => {
         if (item.price > world.wallet) {
@@ -88,6 +164,10 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
           hud.addChatLine(`<span class="sys">${item.name} is not available in this replica yet.</span>`);
           return;
         }
+        buyBtn.classList.remove('bought');
+        void buyBtn.offsetWidth; // restart the pulse animation on repeat buys
+        buyBtn.classList.add('bought');
+        setTimeout(() => buyBtn.classList.remove('bought'), 700);
         hud.addChatLine(`<span class="sys">Purchased ${item.name}!</span>`);
       });
       shopItems.appendChild(div);
@@ -106,14 +186,22 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
       document.querySelectorAll('.shopTab').forEach((t) => t.classList.remove('active'));
       tab.classList.add('active');
       currentShopTab = tab.dataset.shop;
+      hideTooltip();
+      shopItems.classList.remove('tabEnter');
+      void shopItems.offsetWidth; // restart the tab-switch transition
+      shopItems.classList.add('tabEnter');
       renderShopItems();
     });
   });
   document.getElementById('shopClose').addEventListener('click', () => {
     shopModal.hidden = true;
+    hideTooltip();
   });
   shopModal.addEventListener('click', (e) => {
-    if (e.target === shopModal) shopModal.hidden = true;
+    if (e.target === shopModal) {
+      shopModal.hidden = true;
+      hideTooltip();
+    }
   });
 
   return { openShop, renderShopItems };

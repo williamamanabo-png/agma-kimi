@@ -17,6 +17,7 @@ const camera = new Camera();
 const renderer = new Renderer(document.getElementById('canvas'), camera);
 const input = new Input(renderer.canvas);
 const hud = new Hud(world);
+hud.setCamera(camera); // minimap viewport rect + sector highlight
 
 let inGame = false;
 let ejectAcc = 0;

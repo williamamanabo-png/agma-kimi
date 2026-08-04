@@ -155,6 +155,7 @@ export class World {
         const f = this.foods[i];
         if (dist2(cell.x, cell.y, f.x, f.y) < cell.radius * cell.radius) {
           cell.addMass(f.mass);
+          cell.lastEatTime = performance.now() / 1000;
           if (cell.owner.isPlayer) {
             cell.owner.score += f.mass;
             if (f.gold) {
@@ -181,6 +182,7 @@ export class World {
         if (!this.canEat(eater, prey.radius, prey.mass)) continue;
         if (!this.overlaps(eater, prey.x, prey.y, prey.radius)) continue;
         eater.addMass(prey.mass);
+        eater.lastEatTime = performance.now() / 1000;
         eatenIds.add(prey.id);
         if (eater.owner.isPlayer) {
           eater.owner.score += prey.mass;
@@ -223,12 +225,14 @@ export class World {
           if (bigEnoughToEat && o.cells.length >= CONFIG.mass.maxCells) {
             // at cell cap: just eat it
             c.addMass(v.mass);
+            c.lastEatTime = performance.now() / 1000;
             consumed = true;
             break;
           }
           if (bigEnoughToPop) {
             // pop: multi-split + eat the virus
             c.addMass(v.mass);
+            c.lastEatTime = performance.now() / 1000;
             this.multiSplit(o, c);
             consumed = true;
             break;

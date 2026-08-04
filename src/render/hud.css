@@ -263,3 +263,48 @@
   font-size: 15px;
   cursor: pointer;
 }
+
+/* emoji popover */
+#chatEmojiPanel {
+  position: absolute;
+  bottom: 74px;
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+  background: rgba(10, 10, 12, 0.92);
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 8px;
+  z-index: 6;
+}
+#chatEmojiPanel[hidden] { display: none; }
+.emojiBtn {
+  background: none;
+  border: 0;
+  font-size: 17px;
+  cursor: pointer;
+  padding: 2px;
+  border-radius: 4px;
+}
+.emojiBtn:hover { background: rgba(255,255,255,0.12); }
+
+/* mass pulse */
+@keyframes massPulseKF {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+#massLabel { display: inline-block; }
+.massPulse { animation: massPulseKF 0.22s ease-out; }
+
+/* leaderboard: gold #1 + slide-in for new rows */
+#leaderboardList li.first { color: #ffd700; font-weight: 700; }
+@keyframes lbSlideIn {
+  from { transform: translateX(14px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+#leaderboardList li.lbNew { animation: lbSlideIn 0.25s ease-out; }
+
+/* daily challenge progress bar transition */
+#dcBar { transition: width 0.4s ease-out; }

@@ -58,6 +58,8 @@ export class Renderer {
     this.drawTiles(ctx, x0, y0, x1, y1);
     this.drawBorder(ctx);
 
+    const now = performance.now() / 1000;
+
     // foods (cull offscreen)
     for (const f of world.foods) {
       if (f.x < x0 - 20 || f.x > x1 + 20 || f.y < y0 - 20 || f.y > y1 + 20) continue;
@@ -65,12 +67,20 @@ export class Renderer {
       ctx.fillStyle = f.color;
       ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
       ctx.fill();
+      // ejected pellets are ownable mass in agma: subtle outline ring
+      if (f.ejected) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.radius + 2.5 / cam.zoom, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(30,110,180,0.5)';
+        ctx.lineWidth = 2 / cam.zoom;
+        ctx.stroke();
+      }
     }
 
     // viruses
     for (const v of world.viruses) {
       if (v.x < x0 - 120 || v.x > x1 + 120 || v.y < y0 - 120 || v.y > y1 + 120) continue;
-      this.drawVirus(ctx, v);
+      this.drawVirus(ctx, v, now);
     }
 
     // cells, small first
@@ -78,7 +88,7 @@ export class Renderer {
     for (const c of cells) {
       const r = c.radius;
       if (c.x < x0 - r || c.x > x1 + r || c.y < y0 - r || c.y > y1 + r) continue;
-      this.drawCell(ctx, c);
+      this.drawCell(ctx, c, now);
     }
 
     ctx.restore();
@@ -116,11 +126,14 @@ export class Renderer {
     ctx.strokeRect(0, 0, CONFIG.world.width, CONFIG.world.height);
   }
 
-  drawVirus(ctx, v) {
+  drawVirus(ctx, v, now) {
     // agma virus: spiky ball whose spikes curve like a cartoon buzz-saw.
     // Each spike is a curved triangular tooth sweeping clockwise.
     const spikes = v.spikes;
-    const r = v.radius;
+    // slow corona pulse (bundle: coronaSpikes oscillates ~±7.5% of spike len).
+    // Render-only — v.radius itself is untouched.
+    const pulse = 1 + 0.0375 * (1 + Math.sin(now * 2.2 + (v.pulsePhase ?? 0)));
+    const r = v.radius * pulse;
     ctx.beginPath();
     for (let i = 0; i < spikes; i++) {
       const a0 = (i / spikes) * Math.PI * 2;
@@ -148,8 +161,17 @@ export class Renderer {
     ctx.stroke();
   }
 
-  drawCell(ctx, c) {
-    const r = c.radius;
+  drawCell(ctx, c, now) {
+    // jelly wobble: ±2.5% sinusoidal radius, per-cell phase from id (render-only)
+    const wobble = 1 + 0.025 * Math.sin(now * 2.1 + c.id * 1.7);
+    // eat pop: brief scale-up flash decaying over ~200ms
+    const pop = c.lastEatTime ? 1 + 0.12 * Math.max(0, 1 - (now - c.lastEatTime) / 0.2) : 1;
+    // spawn: scale in over ~300ms after creation
+    const spawnK = Math.min(1, (now - c.bornAt) / 0.3);
+    const r = c.radius * wobble * pop * spawnK;
+
+    ctx.save();
+    if (spawnK < 1) ctx.globalAlpha = spawnK; // fade in alongside the scale-in
     ctx.beginPath();
     ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
     ctx.fillStyle = c.color;
@@ -183,5 +205,6 @@ export class Renderer {
         ctx.fillText(massStr, c.x, c.y + fontPx * 0.6);
       }
     }
+    ctx.restore();
   }
 }
