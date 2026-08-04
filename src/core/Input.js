@@ -33,7 +33,10 @@ export class Input {
     window.addEventListener(
       'wheel',
       (e) => {
-        this.onWheel?.(e.deltaY);
+        // normalize: Firefox reports deltaY in LINES (±3/notch), Chrome in
+        // pixels (±120/notch) — without this, zoom barely moves on Firefox
+        const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+        this.onWheel?.(dy);
       },
       { passive: true },
     );

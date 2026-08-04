@@ -52,7 +52,7 @@ export class Hud {
           this.addChatLine('<span class="sys">Commands listed in the panel.</span>');
           return;
         case '/claim':
-          p.coins += 100;
+          this.world.wallet += 100;
           this.addChatLine('<span class="sys">Claimed 100 free daily coins!</span>');
           return;
         case '/rank': {
@@ -65,7 +65,7 @@ export class Hud {
           this.addChatLine(`<span class="sys">${this.escape(p.name)} is level 1!</span>`);
           return;
         case '/coins':
-          this.addChatLine(`<span class="sys">${this.escape(p.name)} has ${p.coins} coins!</span>`);
+          this.addChatLine(`<span class="sys">${this.escape(p.name)} has ${this.world.wallet} coins!</span>`);
           return;
         case '/hours':
           this.addChatLine(`<span class="sys">${this.escape(p.name)} has played for 1 hour total.</span>`);
@@ -144,7 +144,7 @@ export class Hud {
     const totalMass = p ? p.cells.reduce((s, c) => s + c.mass, 0) : 0;
 
     this.el.massValue.textContent = formatMass(totalMass);
-    this.el.coinCount.textContent = String(p?.coins ?? 0);
+    this.el.coinCount.textContent = String(this.world.wallet);
     this.el.fpsValue.textContent = String(fps);
     this.el.pingValue.textContent = String(8 + Math.floor(Math.random() * 10)); // simulated
     this.el.cellCountValue.textContent = String(p?.cells.length ?? 0);

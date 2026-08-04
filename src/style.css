@@ -196,8 +196,8 @@ html, body {
 }
 .circleBtn {
   position: absolute;
-  top: 44px;
-  right: -32px;
+  top: 36px;
+  right: -70px;
   width: 58px;
   height: 58px;
   border-radius: 50%;
@@ -207,10 +207,10 @@ html, body {
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+  z-index: 2;
 }
 .qBtn {
-  top: 116px;
-  right: -32px;
+  top: 108px;
   font-size: 30px;
   color: #ff9800;
 }
@@ -429,7 +429,7 @@ body.menu-mode #massLabel { display: none; }
   #menu.mobile-show-login #mobileNav,
   #menu.mobile-show-server #mobileNav { display: none; }
   #mobileNav { display: flex; }
-  .circleBtn { right: 8px; }
+  .circleBtn { right: -40px; }
 }
 
 /* ============ HUD ============ */
@@ -665,7 +665,12 @@ body.menu-mode #massLabel { display: none; }
   font-size: 16px;
   cursor: pointer;
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+.abItem.empty { opacity: 0.35; cursor: default; }
+#abSlots { display: flex; gap: 6px; }
 .abCount {
   position: absolute;
   bottom: -4px;
@@ -851,6 +856,12 @@ body.menu-mode #massLabel { display: none; }
   font-size: 12px;
 }
 .buyBtn:hover { filter: brightness(1.15); }
+.buyBtn.denied {
+  background: #b71c1c;
+  color: #ffcdd2;
+  border-color: #7f0000;
+  font-size: 10px;
+}
 
 /* ===== How to play modal ===== */
 #howToModal {

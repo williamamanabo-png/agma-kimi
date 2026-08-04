@@ -16,6 +16,7 @@ export class World {
     this.playerRespawnTimer = 0;
     this.foodSpawnAcc = 0;
     this.botsEnabled = true;
+    this.wallet = 400; // session coins (real agma shows 400 at menu)
     this.events = []; // {type:'death'|'kill'|...} drained by main/Hud
   }
 
@@ -156,7 +157,13 @@ export class World {
           cell.addMass(f.mass);
           if (cell.owner.isPlayer) {
             cell.owner.score += f.mass;
-            if (!f.ejected && rand() < 0.05) cell.owner.coins += 1; // coin drips from pellets
+            if (f.gold) {
+              this.wallet += 25;
+              this.events.push({ type: 'goldEaten' });
+            } else if (!f.ejected && rand() < 0.05) {
+              this.wallet += 1; // coin drips from pellets
+              this.events.push({ type: 'coinDrip' });
+            }
           }
           this.foods.splice(i, 1);
         }
@@ -175,8 +182,10 @@ export class World {
         if (!this.overlaps(eater, prey.x, prey.y, prey.radius)) continue;
         eater.addMass(prey.mass);
         eatenIds.add(prey.id);
-        if (eater.owner.isPlayer) eater.owner.score += prey.mass;
-        if (eater.owner.isPlayer) eater.owner.coins += Math.floor(prey.mass / 50);
+        if (eater.owner.isPlayer) {
+          eater.owner.score += prey.mass;
+          this.wallet += Math.floor(prey.mass / 50);
+        }
         this.events.push({ type: 'ateCell', eater: eater.owner.name, eaten: prey.owner.name });
       }
     }
@@ -435,6 +444,40 @@ export class World {
     const dy = t.y - p.y;
     const d = Math.max(1, Math.sqrt(dx * dx + dy * dy));
     this.viruses.push(new Virus(p.x + (dx / d) * 250, p.y + (dy / d) * 250));
+  }
+  // frozen virus: spawns a virus + freezes nearby bots for 3s
+  useFrozenVirus() {
+    this.useSpawnVirus();
+    const p = this.playerCentroid();
+    for (const b of this.bots) {
+      if (b.dead) continue;
+      const c = b.centroid;
+      if (dist2(p.x, p.y, c.x, c.y) < 1200 * 1200) b.frozenTimer = 3;
+    }
+  }
+  // gold block: stationary golden food worth 50 mass + 25 coins to whoever eats it
+  useGoldBlock() {
+    const margin = 400;
+    const f = new Food(randRange(margin, CONFIG.world.width - margin), randRange(margin, CONFIG.world.height - margin), {
+      color: '#ffd700',
+    });
+    f.mass = 50;
+    f.radius = 90;
+    f.gold = true;
+    this.foods.push(f);
+  }
+  // mothercell: big stationary food worth 200 mass
+  useMothercell() {
+    const margin = 400;
+    const f = new Food(randRange(margin, CONFIG.world.width - margin), randRange(margin, CONFIG.world.height - margin), {
+      color: '#ff9ecb',
+    });
+    f.mass = 200;
+    f.radius = 160;
+    this.foods.push(f);
+  }
+  useCoinGen() {
+    this.wallet += 100;
   }
 
   playerCentroid() {

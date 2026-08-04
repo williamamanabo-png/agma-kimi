@@ -92,12 +92,12 @@
       </div>
     </div>
 
-    <!-- action bar: skin preview + '+' + snowflake + shop card -->
+    <!-- action bar: skin preview + inventory slots + shop card -->
     <div id="actionBar">
       <div id="actionSkin"></div>
-      <button class="abItem" id="abAdd" title="Add powerup">＋</button>
-      <button class="abItem" id="abFreeze" title="Freeze powerup">❄</button>
-      <button class="abItem" id="abShop" title="Shop">🛒<span class="abCount" id="abShopCount">3</span></button>
+      <button class="abItem" id="abAdd" title="Open shop">＋</button>
+      <div id="abSlots"></div>
+      <button class="abItem" id="abShop" title="Shop"><svg viewBox="0 0 24 24" width="18" height="18" fill="#ffd700" style="vertical-align:-3px"><path d="M7 18a2 2 0 1 0 2 2 2 2 0 0 0-2-2zm10 0a2 2 0 1 0 2 2 2 2 0 0 0-2-2zM7.2 14.6h7.5a2 2 0 0 0 2-1.6L18.6 7H6.2l-.5-2H2v2h2.4l2 7.2-1.2 2.2A1.9 1.9 0 0 0 7 18.4h12v-2H7.4z"/></svg><span class="abCount" id="abShopCount">0</span></button>
     </div>
 
     <canvas id="minimap" width="150" height="150"></canvas>
