@@ -1,7 +1,8 @@
-import { CONFIG, radiusToMass } from '../config.js';
+import { CONFIG, massToRadius } from '../config.js';
 import { pick, randRange } from '../utils.js';
 
 // A food pellet. `ejected=true` pellets carry an impulse and are worth more.
+// [bundle-verified] radius = 10·√mass; food with size < 25 is "smallFood" in agma.
 export class Food {
   constructor(x, y, { ejected = false, vx = 0, vy = 0, color = null } = {}) {
     this.x = x;
@@ -10,10 +11,8 @@ export class Food {
     this.vx = vx;
     this.vy = vy;
     this.color = color ?? (ejected ? CONFIG.colors.ejected : pick(CONFIG.colors.food));
-    this.mass = ejected ? CONFIG.mass.ejectValue : CONFIG.mass.foodValue;
-    this.radius = ejected
-      ? CONFIG.radius.ejected
-      : randRange(CONFIG.radius.foodMin, CONFIG.radius.foodMax);
+    this.mass = ejected ? CONFIG.mass.ejectValue : CONFIG.mass.foodValue * randRange(0.8, 1.3);
+    this.radius = massToRadius(this.mass);
   }
 
   update(dt) {

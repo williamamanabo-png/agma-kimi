@@ -55,8 +55,7 @@ export class Renderer {
     const x1 = cam.x + w / 2 / cam.zoom;
     const y1 = cam.y + h / 2 / cam.zoom;
 
-    this.drawGrid(ctx, x0, y0, x1, y1);
-    this.drawEquator(ctx, x0, x1);
+    this.drawTiles(ctx, x0, y0, x1, y1);
     this.drawBorder(ctx);
 
     // foods (cull offscreen)
@@ -85,50 +84,61 @@ export class Renderer {
     ctx.restore();
   }
 
-  drawGrid(ctx, x0, y0, x1, y1) {
-    const step = 50;
-    ctx.strokeStyle = CONFIG.colors.gridLine;
-    ctx.lineWidth = 1 / this.camera.zoom;
-    ctx.beginPath();
-    for (let x = Math.floor(x0 / step) * step; x <= x1; x += step) {
-      ctx.moveTo(x, Math.max(0, y0));
-      ctx.lineTo(x, Math.min(CONFIG.world.height, y1));
+  // Soft alternating rounded-square grey tiles (agma map pattern).
+  drawTiles(ctx, x0, y0, x1, y1) {
+    const step = 110; // tile pitch
+    const size = 92; // rounded square size
+    const rad = 14;
+    const { tileA, tileB } = CONFIG.colors;
+    for (let gx = Math.floor(x0 / step) * step; gx < x1 + step; gx += step) {
+      for (let gy = Math.floor(y0 / step) * step; gy < y1 + step; gy += step) {
+        const alt = ((gx / step + gy / step) & 1) === 0;
+        ctx.fillStyle = alt ? tileA : tileB;
+        this.roundRect(ctx, gx + (step - size) / 2, gy + (step - size) / 2, size, size, rad);
+        ctx.fill();
+      }
     }
-    for (let y = Math.floor(y0 / step) * step; y <= y1; y += step) {
-      ctx.moveTo(Math.max(0, x0), y);
-      ctx.lineTo(Math.min(CONFIG.world.width, x1), y);
-    }
-    ctx.stroke();
   }
 
-  drawEquator(ctx, x0, x1) {
-    // agma's red horizontal center line
-    const y = CONFIG.world.height / 2;
-    ctx.strokeStyle = CONFIG.colors.equator;
-    ctx.lineWidth = 4 / this.camera.zoom;
+  roundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
-    ctx.moveTo(Math.max(0, x0), y);
-    ctx.lineTo(Math.min(CONFIG.world.width, x1), y);
-    ctx.stroke();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
   }
 
   drawBorder(ctx) {
-    ctx.strokeStyle = CONFIG.colors.equator;
+    ctx.strokeStyle = '#f44336';
     ctx.lineWidth = 8 / this.camera.zoom;
     ctx.strokeRect(0, 0, CONFIG.world.width, CONFIG.world.height);
   }
 
   drawVirus(ctx, v) {
+    // agma virus: spiky ball whose spikes curve like a cartoon buzz-saw.
+    // Each spike is a curved triangular tooth sweeping clockwise.
     const spikes = v.spikes;
     const r = v.radius;
     ctx.beginPath();
-    for (let i = 0; i <= spikes * 2; i++) {
-      const ang = (i / (spikes * 2)) * Math.PI * 2;
-      const rad = i % 2 === 0 ? r : r * 0.82;
-      const px = v.x + Math.cos(ang) * rad;
-      const py = v.y + Math.sin(ang) * rad;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
+    for (let i = 0; i < spikes; i++) {
+      const a0 = (i / spikes) * Math.PI * 2;
+      const a1 = ((i + 0.5) / spikes) * Math.PI * 2; // valley
+      const a2 = ((i + 1) / spikes) * Math.PI * 2;
+      // tip of the tooth, offset forward (curved buzz-saw look)
+      const tipA = a0 + (Math.PI * 2 / spikes) * 0.12;
+      const tipX = v.x + Math.cos(tipA) * r;
+      const tipY = v.y + Math.sin(tipA) * r;
+      const v1x = v.x + Math.cos(a1) * r * 0.78;
+      const v1y = v.y + Math.sin(a1) * r * 0.78;
+      const v2x = v.x + Math.cos(a2) * r * 0.92;
+      const v2y = v.y + Math.sin(a2) * r * 0.92;
+      if (i === 0) ctx.moveTo(tipX, tipY);
+      else ctx.lineTo(tipX, tipY);
+      // curve down into the valley then sweep back up to next tooth
+      ctx.quadraticCurveTo(v.x + Math.cos(a1 - 0.15) * r * 0.85, v.y + Math.sin(a1 - 0.15) * r * 0.85, v1x, v1y);
+      ctx.quadraticCurveTo(v.x + Math.cos(a2 - 0.1) * r * 0.95, v.y + Math.sin(a2 - 0.1) * r * 0.95, v2x, v2y);
     }
     ctx.closePath();
     ctx.fillStyle = v.color;
@@ -148,8 +158,13 @@ export class Renderer {
     ctx.lineWidth = Math.max(2, r * 0.05);
     ctx.stroke();
 
-    // name + mass text (Ubuntu like agma's canvas text)
-    if (r > 18) {
+    // name + mass text (Ubuntu like agma's canvas text).
+    // [bundle-verified gate]: text drawn when size*viewScale > (singleCell ? 10 : 20)
+    // AND (size > 60, or singleCell && size >= 30).
+    const single = c.owner.cells.length === 1;
+    const screenR = r * this.camera.zoom;
+    const showText = screenR > (single ? 10 : 20) && (r > 60 || (single && r >= 30));
+    if (showText) {
       const fontPx = Math.max(12, r * 0.36);
       ctx.font = `bold ${fontPx}px ${CONFIG.ui.canvasFont}`;
       ctx.textAlign = 'center';
@@ -157,10 +172,10 @@ export class Renderer {
       ctx.fillStyle = CONFIG.colors.text;
       ctx.strokeStyle = CONFIG.colors.textStroke;
       ctx.lineWidth = fontPx * 0.12;
-      ctx.strokeText(c.name, c.x, c.y - (r > 42 ? fontPx * 0.45 : 0));
-      ctx.fillText(c.name, c.x, c.y - (r > 42 ? fontPx * 0.45 : 0));
+      ctx.strokeText(c.name, c.x, c.y - (r > 90 ? fontPx * 0.45 : 0));
+      ctx.fillText(c.name, c.x, c.y - (r > 90 ? fontPx * 0.45 : 0));
       // split cells show mass under the name
-      if (c.owner.cells.length > 1 && r > 42) {
+      if (!single && r > 90) {
         const massStr = String(Math.floor(c.mass));
         const mFont = fontPx * 0.6;
         ctx.font = `bold ${mFont}px ${CONFIG.ui.canvasFont}`;

@@ -1,7 +1,7 @@
 import { CONFIG } from '../config.js';
 import { clamp, formatMass } from '../utils.js';
 
-// DOM HUD: mass, stats, leaderboard, minimap, chat stub, action bar, death overlay.
+// DOM HUD: mass, stats, daily challenge, leaderboard, minimap, chat, action bar, death overlay.
 export class Hud {
   constructor(world) {
     this.world = world;
@@ -16,20 +16,18 @@ export class Hud {
       leaderboardList: document.getElementById('leaderboardList'),
       minimap: document.getElementById('minimap'),
       deathOverlay: document.getElementById('deathOverlay'),
-      deathStats: document.getElementById('deathStats'),
       respawnBtn: document.getElementById('respawnBtn'),
       chatLog: document.getElementById('chatLog'),
       chatInput: document.getElementById('chatInput'),
-      powerupBar: document.getElementById('powerupBar'),
       actionSkin: document.getElementById('actionSkin'),
     };
     this.minimapCtx = this.el.minimap.getContext('2d');
     this.lbTimer = 0;
-    this.buildPowerupBar();
 
+    // chat input + commands
     this.el.chatInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && this.el.chatInput.value.trim()) {
-        this.addChatLine(`<b>${this.world.player?.name ?? 'you'}</b>: ${this.escape(this.el.chatInput.value.trim())}`);
+        this.handleChat(this.el.chatInput.value.trim());
         this.el.chatInput.value = '';
         this.el.chatInput.blur();
       } else if (e.key === 'Escape') {
@@ -37,6 +35,68 @@ export class Hud {
       }
       e.stopPropagation();
     });
+
+    document.getElementById('chatHelpBtn').addEventListener('click', () => {
+      const p = document.getElementById('chatCmdPanel');
+      p.hidden = !p.hidden;
+    });
+  }
+
+  handleChat(text) {
+    const p = this.world.player;
+    if (text.startsWith('/')) {
+      const [cmd, ...rest] = text.split(' ');
+      switch (cmd) {
+        case '/help':
+          document.getElementById('chatCmdPanel').hidden = false;
+          this.addChatLine('<span class="sys">Commands listed in the panel.</span>');
+          return;
+        case '/claim':
+          p.coins += 100;
+          this.addChatLine('<span class="sys">Claimed 100 free daily coins!</span>');
+          return;
+        case '/rank': {
+          const rows = this.world.leaderboard();
+          const rank = rows.findIndex((r) => r.isPlayer) + 1;
+          this.addChatLine(`<span class="sys">${this.escape(p.name)} is rank #${rank || '?'} on the leaderboard!</span>`);
+          return;
+        }
+        case '/level':
+          this.addChatLine(`<span class="sys">${this.escape(p.name)} is level 1!</span>`);
+          return;
+        case '/coins':
+          this.addChatLine(`<span class="sys">${this.escape(p.name)} has ${p.coins} coins!</span>`);
+          return;
+        case '/hours':
+          this.addChatLine(`<span class="sys">${this.escape(p.name)} has played for 1 hour total.</span>`);
+          return;
+        case '/stats':
+          this.addChatLine(`<span class="sys">${this.escape(p.name)}: 0 wins, 0 kills in Battle Royale.</span>`);
+          return;
+        case '/ping':
+          this.addChatLine(`<span class="sys">Ping: ${document.getElementById('pingValue').textContent}ms</span>`);
+          return;
+        case '/fps':
+          this.addChatLine(`<span class="sys">FPS: ${document.getElementById('fpsValue').textContent}</span>`);
+          return;
+        case '/pm':
+          this.addChatLine(`<span class="sys">(PM → ${this.escape(rest[0] ?? '?')}): ${this.escape(rest.slice(1).join(' '))}</span>`);
+          return;
+        case '/party':
+          this.addChatLine(`<span class="sys">(Party) ${this.escape(p.name)}: ${this.escape(rest.join(' '))}</span>`);
+          return;
+        case '/spin':
+          this.addChatLine('<span class="sys">You spin your cells!</span>');
+          return;
+        case '/shake':
+          this.addChatLine('<span class="sys">You shake your cells!</span>');
+          return;
+        default:
+          this.addChatLine(`<span class="sys">Unknown command. Try /help</span>`);
+          return;
+      }
+    }
+    this.addChatLine(`<b>${this.escape(p?.name ?? 'you')}</b>: ${this.escape(text)}`);
   }
 
   escape(s) {
@@ -59,8 +119,15 @@ export class Hud {
     this.el.hud.hidden = true;
   }
 
-  showDeath(score) {
-    this.el.deathStats.textContent = `Final score: ${formatMass(score)} mass. You got eaten!`;
+  showDeath(stats) {
+    // stats: { mass, cellsEaten, timeAlive, bestRank, coins }
+    document.getElementById('dsMass').textContent = formatMass(stats.mass);
+    document.getElementById('dsCells').textContent = String(stats.cellsEaten);
+    const mins = Math.floor(stats.timeAlive / 60);
+    const secs = Math.floor(stats.timeAlive % 60);
+    document.getElementById('dsTime').textContent = `${mins}:${String(secs).padStart(2, '0')}`;
+    document.getElementById('dsRank').textContent = `#${stats.bestRank || '–'}`;
+    document.getElementById('dsCoins').textContent = String(stats.coins);
     this.el.deathOverlay.hidden = false;
   }
   hideDeath() {
@@ -71,70 +138,16 @@ export class Hud {
     this.el.actionSkin.style.background = color;
   }
 
-  // ---------- powerups ----------
-  buildPowerupBar() {
-    // icon, name, coin cost, inventory key — effects wired in main.js
-    this.powerups = [
-      { key: 'speed', icon: '⚡', cost: 5900, label: '2x Speed' },
-      { key: 'recombine', icon: '🧲', cost: 9000, label: 'Recombine' },
-      { key: 'growth', icon: '🧪', cost: 8000, label: '+1000 Mass' },
-      { key: 'freeze', icon: '❄️', cost: 8000, label: 'Freeze' },
-      { key: 'virus', icon: '🦠', cost: 38000, label: 'Spawn Virus' },
-      { key: 'shield', icon: '🛡️', cost: 12000, label: 'Virus Shield' },
-      { key: 'portal', icon: '🌀', cost: 15000, label: 'Portal' },
-      { key: 'push', icon: '💥', cost: 3000, label: 'Push 360°' },
-    ];
-    this.inventory = { speed: 1, recombine: 1, growth: 1, freeze: 1, virus: 0, shield: 0, portal: 0, push: 1 };
-    this.onUsePowerup = null; // set by main
-
-    this.el.powerupBar.innerHTML = '';
-    for (const p of this.powerups) {
-      const btn = document.createElement('button');
-      btn.className = 'powerup' + (this.inventory[p.key] > 0 ? '' : ' empty');
-      btn.title = `${p.label} — ${p.cost} coins`;
-      btn.innerHTML = `<span>${p.icon}</span><span class="cost">${p.cost}</span><span class="count">${this.inventory[p.key]}</span>`;
-      btn.addEventListener('click', () => {
-        if (this.inventory[p.key] > 0) {
-          this.inventory[p.key]--;
-          this.onUsePowerup?.(p.key);
-          this.refreshPowerupBar();
-        }
-      });
-      btn.dataset.key = p.key;
-      this.el.powerupBar.appendChild(btn);
-    }
-  }
-
-  refreshPowerupBar() {
-    for (const btn of this.el.powerupBar.children) {
-      const key = btn.dataset.key;
-      const n = this.inventory[key];
-      btn.classList.toggle('empty', n <= 0);
-      btn.querySelector('.count').textContent = String(n);
-    }
-  }
-
-  // Eating gold drops occasionally grants a powerup (called from main on coin gain).
-  maybeGrantPowerup(rand) {
-    if (rand() < 0.02) {
-      const key = this.powerups[Math.floor(rand() * this.powerups.length)].key;
-      this.inventory[key]++;
-      this.refreshPowerupBar();
-      this.addChatLine(`<span class="sys">Found powerup: ${key}</span>`);
-    }
-  }
-
   // ---------- per-frame ----------
   update(dt, fps) {
     const p = this.world.player;
-    if (!p) return;
-    const totalMass = p.cells.reduce((s, c) => s + c.mass, 0);
+    const totalMass = p ? p.cells.reduce((s, c) => s + c.mass, 0) : 0;
 
     this.el.massValue.textContent = formatMass(totalMass);
-    this.el.coinCount.textContent = String(p.coins);
+    this.el.coinCount.textContent = String(p?.coins ?? 0);
     this.el.fpsValue.textContent = String(fps);
     this.el.pingValue.textContent = String(8 + Math.floor(Math.random() * 10)); // simulated
-    this.el.cellCountValue.textContent = String(p.cells.length);
+    this.el.cellCountValue.textContent = String(p?.cells.length ?? 0);
 
     // leaderboard ~4Hz
     this.lbTimer -= dt;
@@ -146,10 +159,10 @@ export class Hud {
       const myRank = rows.findIndex((r) => r.isPlayer);
       let html = '';
       top.forEach((r, i) => {
-        html += `<li class="${r.isPlayer ? 'me' : ''}"><span>${i + 1}. <span class="nm">${this.escape(r.name)}</span></span><span>${formatMass(r.mass)}</span></li>`;
+        html += `<li class="${r.isPlayer ? 'me' : ''}"><span>${i + 1}. <span class="nm">${this.escape(r.name)}</span></span></li>`;
       });
-      if (myRank >= 10) {
-        html += `<li class="me"><span>${myRank + 1}. <span class="nm">${this.escape(p.name)}</span></span><span>${formatMass(totalMass)}</span></li>`;
+      if (p && myRank >= 10) {
+        html += `<li class="me"><span>${myRank + 1}. <span class="nm">${this.escape(p.name)}</span></span></li>`;
       }
       this.el.leaderboardList.innerHTML = html;
     }

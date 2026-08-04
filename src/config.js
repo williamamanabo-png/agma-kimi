@@ -1,16 +1,20 @@
-// All gameplay tunables in one place. Values tuned to match agma.io feel per
-// docs/agma_reference_spec.md (size+40-style radius scaling, mass-scaled zoom).
+// All gameplay tunables in one place.
+// Constants marked [bundle-verified] come from de-obfuscating agma's ag306.js
+// client (2026-08-04, /tmp/agma-deobf/FINDINGS.md). NOTE: agma is
+// server-authoritative — movement/split/merge/virus physics never reach the
+// client, so those stay tuned-by-feel (flagged [guessed]).
 
 export const CONFIG = {
   world: {
-    width: 6000,
-    height: 6000,
-    // 5x5 minimap sectors A1-E5 => each sector 1200x1200
-    sectorSize: 1200,
-    foodTarget: 700,        // pellets kept alive on the map
-    foodPerSecond: 40,      // passive respawn rate when below target
-    virusTarget: 40,
-    botCount: 18,
+    // [bundle-verified] default border packet: (0,0)-(10000,10000)
+    width: 10000,
+    height: 10000,
+    // 5x5 minimap sectors A1-E5 => each sector 2000x2000
+    sectorSize: 2000,
+    foodTarget: 700,        // [guessed] pellets kept alive on the map
+    foodPerSecond: 40,      // [guessed] passive respawn rate when below target
+    virusTarget: 40,        // [guessed]
+    botCount: 18,           // [guessed]
   },
 
   mass: {
@@ -18,75 +22,84 @@ export const CONFIG = {
     botStartMin: 60,
     botStartMax: 400,
     foodValue: 3.2,
-    ejectValue: 14,
-    ejectCost: 16,          // mass lost per eject
-    minEject: 36,           // need at least this much mass to eject
-    minSplit: 64,           // need at least this much mass to split
-    maxCells: 16,
-    decayThreshold: 1000,   // mass above this decays slowly
-    decayPerSecond: 0.0016, // fraction of mass per second above threshold
-    virusEatBonus: 80,      // mass gained when a big-enough cell eats a virus
-    virusMinEatRadius: 1.25,// cell must be this multiple of virus radius to eat it
+    ejectValue: 14,         // [guessed — server-side in agma]
+    ejectCost: 16,          // [guessed]
+    minEject: 36,           // [guessed]
+    minSplit: 64,           // [guessed]
+    maxCells: 16,           // [confirmed in bundle strings, still server-enforced]
+    decayThreshold: 1000,   // [guessed]
+    decayPerSecond: 0.0016, // [guessed]
+    virusMinEatRadius: 1.25,// [guessed] cell must be this multiple of virus radius to eat it
   },
 
   radius: {
-    // agma: rendered radius ~ sqrt(mass) * k (+offset). sqrt keeps 2D-area ∝ mass.
-    k: 4.2,
-    offset: 10,
-    virus: 68,
-    ejected: 12,
-    foodMin: 6,
-    foodMax: 10,
+    // [bundle-verified] mass = size²/100  ⇔  radius(size) = 10·√mass.
+    // Rendered radius IS size; the "size+40" from grss.js is only a
+    // frustum-cull margin, NOT the radius formula.
+    virus: 110,             // [guessed — server-side] sized so spawn cells pop, not eat
   },
 
   speed: {
-    // base world-units/sec for a fresh cell; falls off with radius.
-    base: 330,
+    // [guessed — server-side in agma] base world-units/sec; falls off with radius.
+    base: 550,
     minFactor: 0.32,        // biggest cells move at base*minFactor
-    radiusForMin: 420,      // radius at which minFactor is reached
-    slowNearMouse: 90,      // full speed only when mouse is farther than this (screen px)
-    splitImpulse: 620,      // initial velocity of the split-off half
+    radiusForMin: 700,      // radius at which minFactor is reached
+    slowNearMouse: 150,     // full speed only when target is farther than this (world units)
+    splitImpulse: 1000,     // [guessed] initial velocity of the split-off half
     splitFriction: 5.2,     // 1/s exponential damping on impulse
-    ejectImpulse: 780,
+    ejectImpulse: 1300,     // [guessed]
     ejectFriction: 4.0,
   },
 
   merge: {
-    cooldownSeconds: 14,    // after split, before recombine allowed
-    cooldownPerMass: 0.012, // +seconds per unit of cell mass (bigger cells wait longer)
+    // [guessed — server-side; NO client trace in the bundle]
+    cooldownSeconds: 14,
+    cooldownPerMass: 0.012,
     cooldownCap: 30,
     overlapFactor: 0.55,    // centers closer than (r1+r2)*this -> merge
   },
 
   eat: {
-    // one circle eats another if eater's center reaches within eatFactor * eaten radius
-    // while being at least sizeFactor bigger.
+    // [guessed] one circle eats another if clearly bigger and close enough.
     sizeFactor: 1.18,
     reachFactor: 0.35,
   },
 
   camera: {
-    // zoom = clamp(zoomBase / pow(totalRadius, zoomPow), min, max), lerped.
-    zoomBase: 5.4,
-    zoomPow: 0.42,
-    zoomMin: 0.18,
-    zoomMax: 1.15,
-    lerp: 4.5,              // 1/s smoothing
+    // [bundle-verified] zoom target:
+    //   Σsize = sum of own cells' radii
+    //   Σsize > 64 ? (64/Σsize)^(1/2.5) : 1        (exponent 1/2.5 = 0.4)
+    //   × max(h/1080, w/1920)   (desktop aspect multiplier)
+    //   × userZoom              (mouse wheel, ×(10/9) per notch)
+    zoomThreshold: 64,
+    zoomExp: 1 / 2.5,
+    refW: 1920,
+    refH: 1080,
+    // [bundle-verified] frame-normalized exponential smoothing:
+    //   J = (1000/60)/clamp(dtMs,1,1000); val = (J*k*val + target)/(J*k+1)
+    //   zoom k=9 (~150ms), pan k=3 (~50ms)
+    smoothZoom: 9,
+    smoothPan: 3,
+    // [bundle-verified] wheel: userZoom *= exp(deltaY * 0.0008780042971485523)
+    // (= ×(10/9) per 120-delta notch), clamped ≤ 4/viewScale
+    wheelFactor: 0.0008780042971485523,
+    userZoomMin: 0.25,
   },
 
   bots: {
     thinkInterval: 0.35,    // seconds between AI decisions
-    chaseRange: 900,
-    fleeRange: 650,
+    chaseRange: 1500,
+    fleeRange: 1100,
     splitChaseOdds: 0.15,   // chance per think tick to split toward prey
     respawnSeconds: 3,
   },
 
   colors: {
     bg: '#ffffff',
-    grid: '#e8e8e8',
-    gridLine: '#d4d4d4',
-    equator: '#f44336',
+    // soft alternating rounded-square pattern (light greys)
+    tileA: '#f5f5f5',
+    tileB: '#eaeaea',
+    gridLine: '#e0e0e0',
     virus: '#2ee62e',
     virusStroke: '#19b319',
     ejected: '#7ecfff',
@@ -103,13 +116,13 @@ export const CONFIG = {
   },
 };
 
+// [bundle-verified] mass = size²/100 ⇔ radius = 10·√mass
 export function massToRadius(mass) {
-  return Math.sqrt(mass) * CONFIG.radius.k + CONFIG.radius.offset;
+  return 10 * Math.sqrt(Math.max(0, mass));
 }
 
 export function radiusToMass(radius) {
-  const r = Math.max(0, radius - CONFIG.radius.offset) / CONFIG.radius.k;
-  return r * r;
+  return (radius * radius) / 100;
 }
 
 export function cellSpeed(radius) {

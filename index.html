@@ -12,8 +12,11 @@
   <!-- ===== In-game HUD ===== -->
   <div id="hud" hidden>
     <div id="statsLeft">
-      <div id="levelBadge">1 / menu</div>
-      <div id="xpLine"><span id="coinCount">0</span> coins</div>
+      <div id="levelBadgeRow">
+        <button id="menuReturnBtn" title="Back to menu">☰ menu</button>
+        <span id="levelBadge">1</span>
+      </div>
+      <div id="xpLine"><span class="coinIcon">●</span> <span id="coinCount">0</span></div>
       <div id="massLabel">Mass: <span id="massValue">0</span></div>
     </div>
 
@@ -24,34 +27,95 @@
       <span>Cells: <span id="cellCountValue">0</span></span>
     </div>
 
-    <div id="leaderboard">
-      <div id="leaderboardTitle">Leaderboard</div>
-      <ol id="leaderboardList"></ol>
+    <!-- Daily Challenge card (extreme left) -->
+    <div id="dailyChallenge">
+      <div id="dcHeader">★★★ <span>Daily Challenge</span></div>
+      <div id="dcTask">Drop 15 gold blocks in the map (buy them from the shop)</div>
+      <div id="dcProgress">Progress: <b>0/15</b></div>
+      <div id="dcBarWrap"><div id="dcBar"></div><span id="dcPct">0%</span></div>
+      <div id="dcFooter">
+        <span id="dcTimer">◷ 11h 45m</span>
+        <span id="dcRewards">
+          <span class="dcR dcStar">+3</span>
+          <span class="dcR dcCoin">+30</span>
+          <span class="dcR dcXp">+2%</span>
+        </span>
+      </div>
+      <button id="dcCheck">Check Reward</button>
+    </div>
+
+    <div id="topRight">
+      <button id="friendsBtn" title="Friendlist">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="#9aa0a8"><path d="M8 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3zM8 13c-2.7 0-6 1.3-6 4v3h12v-3c0-2.7-3.3-4-6-4zm8 0c-.5 0-1 .1-1.5.2A4.7 4.7 0 0 1 16 17v3h6v-3c0-2.7-3.3-4-6-4z"/></svg>
+      </button>
+      <div id="leaderboard">
+        <div id="leaderboardTitle"><span class="lbIcon">●</span> Leaderboard</div>
+        <ol id="leaderboardList"></ol>
+      </div>
     </div>
 
     <div id="chatBox">
       <div id="chatStatus">Agma.io : Connected to server EU | CRAZY 2 Dynamic Map</div>
       <div id="chatLog"></div>
-      <div id="chatTabs">
+      <div id="chatTabsRow">
+        <span class="chatEye">👁</span>
         <button class="chatTab active" data-tab="public">Public</button>
         <button class="chatTab" data-tab="party">Party</button>
         <button class="chatTab" data-tab="private">Private</button>
+        <button id="chatWrench" title="Chat settings">🔧</button>
       </div>
-      <input id="chatInput" type="text" placeholder="Press Enter To Chat" maxlength="80" />
+      <div id="chatInputRow">
+        <input id="chatInput" type="text" placeholder="Press Enter To Chat" maxlength="80" />
+        <button id="chatEmoji" title="Emoji">🙂</button>
+        <button id="chatHelpBtn" title="Chat commands">?</button>
+      </div>
+      <div id="chatCmdPanel" hidden>
+        <p class="cmdHeader">Chat Commands</p>
+        <table>
+          <tr><td><kbd>/help</kbd></td><td>Show list of commands</td></tr>
+          <tr><td><kbd>/claim</kbd></td><td>Claim free coins every day</td></tr>
+          <tr><td><kbd>/level</kbd></td><td>Shout your level in the game</td></tr>
+          <tr><td><kbd>/rank</kbd></td><td>Shout your rank in the game</td></tr>
+          <tr><td><kbd>/hours</kbd></td><td>Shout total time spent online</td></tr>
+          <tr><td><kbd>/stats</kbd></td><td>Shout your battleroyale stats</td></tr>
+          <tr><td><kbd>/coins</kbd></td><td>Shout your coins in the game</td></tr>
+          <tr><td><kbd>/pm username</kbd></td><td>Private message a friend</td></tr>
+          <tr><td><kbd>/party message</kbd></td><td>Message all party members</td></tr>
+          <tr><td><kbd>/ping</kbd></td><td>Show your ping</td></tr>
+          <tr><td><kbd>/fps</kbd></td><td>Show your FPS</td></tr>
+        </table>
+        <p class="cmdHeader">Dances</p>
+        <table>
+          <tr><td><kbd>/spin</kbd></td><td>Spin your cells</td></tr>
+          <tr><td><kbd>/shake</kbd></td><td>Shake your cells</td></tr>
+        </table>
+      </div>
     </div>
 
+    <!-- action bar: skin preview + '+' + snowflake + shop card -->
     <div id="actionBar">
       <div id="actionSkin"></div>
-      <div id="powerupBar"></div>
+      <button class="abItem" id="abAdd" title="Add powerup">＋</button>
+      <button class="abItem" id="abFreeze" title="Freeze powerup">❄</button>
+      <button class="abItem" id="abShop" title="Shop">🛒<span class="abCount" id="abShopCount">3</span></button>
     </div>
 
     <canvas id="minimap" width="150" height="150"></canvas>
 
     <div id="deathOverlay" hidden>
       <div id="deathCard">
-        <h1>K.O.</h1>
-        <p id="deathStats"></p>
-        <button id="respawnBtn">Play Again</button>
+        <h1>GAME OVER</h1>
+        <div id="deathStatsGrid">
+          <div class="dsRow"><span>Mass eaten</span><b id="dsMass">0</b></div>
+          <div class="dsRow"><span>Cells eaten</span><b id="dsCells">0</b></div>
+          <div class="dsRow"><span>Time alive</span><b id="dsTime">0:00</b></div>
+          <div class="dsRow"><span>Best position</span><b id="dsRank">#–</b></div>
+          <div class="dsRow"><span>Coins earned</span><b id="dsCoins">0</b></div>
+        </div>
+        <div id="deathBtns">
+          <button id="respawnBtn">CONTINUE</button>
+          <button id="deathMenuBtn">MENU</button>
+        </div>
       </div>
     </div>
   </div>
@@ -202,6 +266,66 @@
         </div>
         <div class="skin-subcategory" id="skinSubcat">Popular</div>
       </div>
+    </div>
+  </div>
+
+  <!-- ===== Shop modal ===== -->
+  <div id="shopModal" hidden>
+    <div id="shopCard">
+      <button id="shopClose">✕</button>
+      <div id="shopHeader">
+        <span id="shopTitle">SHOP</span>
+        <nav id="shopTabs">
+          <button class="shopTab active" data-shop="general">🎒 General</button>
+          <button class="shopTab" data-shop="skins">👕 Skins</button>
+          <button class="shopTab" data-shop="wearables">🎩 Wearables</button>
+          <button class="shopTab" data-shop="abilities">⚡ Abilities</button>
+          <button class="shopTab" data-shop="minions">🤖 Minions/Bots</button>
+          <button class="shopTab" data-shop="coins">🪙 Coins</button>
+        </nav>
+      </div>
+      <div id="shopBody">
+        <aside id="shopLeft">
+          <div id="shopCoinsRow"><span>Coins</span><b id="shopCoinCount">400</b></div>
+          <div id="shopAnnounce">
+            <p class="annTitle">Announcement</p>
+            <div class="annBox">▸ Gold Blocks now drop bonus coins!</div>
+          </div>
+          <div class="shopLeftBtns">
+            <button class="slBtn">Bots</button>
+            <button class="slBtn">Coins</button>
+            <button class="slBtn">Items</button>
+            <button class="slBtn">Gold Membership</button>
+          </div>
+          <div class="shopLeftBtns">
+            <button class="slBtn green">[+1K Coins] Watch Advert</button>
+            <button class="slBtn yellow">[Free Rewards] Invite Friends</button>
+          </div>
+        </aside>
+        <div id="shopItems"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== How to play modal ===== -->
+  <div id="howToModal" hidden>
+    <div id="howToCard">
+      <button id="howToClose">✕</button>
+      <h2>How to play agma.io</h2>
+      <div id="howToLangs">
+        <button class="langBtn active">English</button><button class="langBtn">Spanish</button><button class="langBtn">Italian</button><button class="langBtn">Russian</button><button class="langBtn">Turkish</button><button class="langBtn">Dutch</button><button class="langBtn">Tagalog (Filipino)</button><button class="langBtn">Japanese</button>
+      </div>
+      <p>Agma is a simple multiplayer game (but with very advanced features) where you eat food and other players to grow larger. The purpose of the game is to grow large by eating other smaller cells and dominate the server. As you grow larger, you will reach the leaderboard (top right of your screen). Depending on which server you play on, there are different ways and techniques.</p>
+      <h3 class="htBlue">Controls:</h3>
+      <p>Press <b>SPACE</b> to split your cells. <b>W</b> to feed. You can also hold <b>W</b> or <b>Z</b> to autofeed and autosplit. Use your mouse to control where your cell moves.</p>
+      <h3 class="htGreen">Powerups:</h3>
+      <p>Powerups help you reach the leaderboard, are incredibly satisfying, and make you feel powerful. Powerups will display in the bottom of your screen, in your inventory. If you are a new player, you will not have any powerups, so you will need to either farm them in the game, or collect coins in game and buy them from the shop. As you play, you will level up your account if you are registered and logged in.</p>
+      <h3 class="htPurple">Servers:</h3>
+      <p>The easiest servers to start playing on are "Crazy", and "Selffeed" servers. You will see all the servers in the serverlist on the right side of the menu. Click on a server and you will connect to it. Selffeed servers are easy to play on because you only need to hold W and Z keys on your keyboard at the same time to grow large! Very simple. Once you are large, you can try to split and eat other players, but you must time it correctly or they will eat you first!</p>
+      <h3 class="htGold">Friends:</h3>
+      <p>Agma is great to play with friends and teammates. You can chat, add friends to your friendlist (button located at the top right of the screen, left from the leaderboard), and private chat with friends. You can right click another player's cells in the game OR the player's name in the chat, and select the option "invite to party". You will then be in the same squad/group/party as that player and you can see each other on the map (located at the bottom right), speak privately in the Party chat, and team on the server.</p>
+      <h3 class="htRed">Advanced:</h3>
+      <p>You can also learn more advanced tips, tricks, secrets by reading a know-all agma guide written by our staff member Shade and the agma community.</p>
     </div>
   </div>
 

@@ -310,20 +310,40 @@ export class World {
       const dx = target.x - c.x;
       const dy = target.y - c.y;
       const d = Math.max(1, Math.sqrt(dx * dx + dy * dy));
-      c.mass -= CONFIG.mass.ejectCost;
-      const f = new Food(
-        c.x + (dx / d) * (c.radius + CONFIG.radius.ejected + 4),
-        c.y + (dy / d) * (c.radius + CONFIG.radius.ejected + 4),
-        {
-          ejected: true,
-          vx: (dx / d) * CONFIG.speed.ejectImpulse,
-          vy: (dy / d) * CONFIG.speed.ejectImpulse,
-        },
-      );
-      this.foods.push(f);
+      this.spawnEjected(c, dx / d, dy / d);
       did = true;
     }
     return did;
+  }
+
+  // [bundle-verified: "W360" = burst eject in all directions] (V key)
+  burstEjectOwner(owner) {
+    if (!owner || owner.dead) return false;
+    const N = 8;
+    let did = false;
+    for (const c of owner.cells) {
+      if (c.mass < CONFIG.mass.minEject * 2) continue;
+      for (let i = 0; i < N; i++) {
+        const ang = (i / N) * Math.PI * 2;
+        this.spawnEjected(c, Math.cos(ang), Math.sin(ang));
+      }
+      did = true;
+    }
+    return did;
+  }
+
+  spawnEjected(c, nx, ny) {
+    c.mass -= CONFIG.mass.ejectCost;
+    const pellet = new Food(
+      c.x + nx * (c.radius + 20),
+      c.y + ny * (c.radius + 20),
+      {
+        ejected: true,
+        vx: nx * CONFIG.speed.ejectImpulse,
+        vy: ny * CONFIG.speed.ejectImpulse,
+      },
+    );
+    this.foods.push(pellet);
   }
 
   // ---------- merging own cells ----------
