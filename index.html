@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>agma.io — free multiplayer blob game (replica)</title>
+  <title>Agma.io - A free multiplayer MMO game</title>
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
@@ -19,7 +19,7 @@
 
     <div id="statsTop">
       <span>FPS: <span id="fpsValue">60</span></span>
-      <span>Ping: <span id="pingValue">12</span></span>
+      <span>Ping: <span id="pingValue">12</span>ms</span>
       <span>Top Mass: <span id="topMassValue">0</span></span>
       <span>Cells: <span id="cellCountValue">0</span></span>
     </div>
@@ -30,13 +30,13 @@
     </div>
 
     <div id="chatBox">
-      <div id="chatStatus">Agma.io : Connected to server Crazy EU #1</div>
+      <div id="chatStatus">Agma.io : Connected to server EU | CRAZY 2 Dynamic Map</div>
+      <div id="chatLog"></div>
       <div id="chatTabs">
         <button class="chatTab active" data-tab="public">Public</button>
         <button class="chatTab" data-tab="party">Party</button>
         <button class="chatTab" data-tab="private">Private</button>
       </div>
-      <div id="chatLog"></div>
       <input id="chatInput" type="text" placeholder="Press Enter To Chat" maxlength="80" />
     </div>
 
@@ -56,49 +56,153 @@
     </div>
   </div>
 
-  <!-- ===== Menu: three-panel flow like agma ===== -->
+  <!-- ===== Menu: matches real agma layout (login | main | server) ===== -->
   <div id="menu">
-    <!-- Panel 1: login / guest -->
-    <section id="loginPanel" class="panel">
-      <h1 class="logo">agma<span>.io</span></h1>
-      <div id="previewSkin" class="cellPreview"></div>
-      <input id="nick" type="text" maxlength="16" placeholder="Nickname" autocomplete="off" />
-      <button id="guestBtn" class="bigBtn">PLAY AS GUEST</button>
-    </section>
+    <img id="menuLogo" src="/img/agmalogo_a.png" alt="Agma.io" />
 
-    <!-- Panel 2: main menu with skins -->
-    <section id="mainPanel" class="panel" hidden>
-      <h1 class="logo small">agma<span>.io</span></h1>
-      <nav id="skinTabs">
-        <button class="skinTab active" data-cat="popular">Popular</button>
-        <button class="skinTab" data-cat="new">New</button>
-        <button class="skinTab" data-cat="animals">Animals</button>
-        <button class="skinTab" data-cat="flags">Flags</button>
-        <button class="skinTab" data-cat="memes">Memes</button>
-      </nav>
-      <div id="skinGridWrap">
-        <div id="skinGrid"></div>
-        <div class="skin-tab-pager">
-          <button id="skinPrev" aria-label="Previous skins">&lt;</button>
-          <span id="skinPageLabel">1 / 1</span>
-          <button id="skinNext" aria-label="Next skins">&gt;</button>
+    <!-- LEFT: login panel -->
+    <section id="loginPanel" class="menu-panel">
+      <div class="tabRow">
+        <button class="mTab active" id="loginTab">Login</button>
+        <button class="mTab" id="regTab">Register</button>
+      </div>
+
+      <div id="loginForm">
+        <input id="loginUser" type="text" placeholder="Username" maxlength="20" />
+        <input id="loginPass" type="password" placeholder="Enter password" maxlength="25" />
+        <button id="loginBtn" class="orangeBtn">Login</button>
+        <div class="formLinks">
+          <p>Don't have an account? <a href="#" id="regNow">REGISTER NOW</a></p>
+          <p>Forgot your password? <a href="#">Click to Reset</a></p>
+        </div>
+        <div id="guestRow">
+          <button id="guestBtn" class="guestBtn">PLAY AS GUEST</button>
         </div>
       </div>
-      <div class="skin-subcategory" id="skinSubcat">Solid colors</div>
-      <button id="playBtn" class="bigBtn">PLAY</button>
+
+      <div id="regForm" hidden>
+        <input type="text" placeholder="Username" maxlength="20" />
+        <input type="password" placeholder="Password" maxlength="25" />
+        <input type="password" placeholder="Confirm password" maxlength="25" />
+        <button class="orangeBtn" id="regBtn">Register</button>
+        <div class="formLinks">
+          <p>Already registered? <a href="#" id="loginNow">LOGIN</a></p>
+        </div>
+      </div>
+
+      <div id="shoutout">
+        Random G-Member Shoutout Of the Day:
+        <div><button class="shoutName">Boxing</button><button class="shoutGift">Gift $</button></div>
+      </div>
     </section>
 
-    <!-- Panel 3: server select -->
-    <section id="serverPanel" class="panel" hidden>
-      <h2>Select Server</h2>
-      <nav id="regionTabs">
-        <button class="regionTab active" data-region="europe">Europe</button>
-        <button class="regionTab" data-region="na">North America</button>
-        <button class="regionTab" data-region="asia">Asia</button>
-      </nav>
-      <ul id="serverList"></ul>
-      <button id="backToMain" class="linkBtn">back</button>
+    <!-- CENTER: main panel -->
+    <section id="mainPanel" class="menu-panel">
+      <div id="cellExampleMenu" class="cell-example">
+        <div id="previewSkin" class="skin-example"></div>
+      </div>
+
+      <input id="nick" type="text" placeholder="Nickname" maxlength="24" />
+
+      <div id="playRow">
+        <button id="playBtn" class="playBtn">Play</button>
+        <button id="spectateBtn" class="spectBtn" title="Spectate">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="#ffeb2f"><path d="M12 5c-5 0-9.3 3-11 7 1.7 4 6 7 11 7s9.3-3 11-7c-1.7-4-6-7-11-7zm0 11.5A4.5 4.5 0 1 1 16.5 12 4.5 4.5 0 0 1 12 16.5zm0-7.2A2.7 2.7 0 1 0 14.7 12 2.7 2.7 0 0 0 12 9.3z"/></svg>
+        </button>
+      </div>
+
+      <button id="skinsBtn" class="circleBtn" title="Skins">Skins</button>
+      <button id="howToBtn" class="circleBtn qBtn" title="How to play">?</button>
+
+      <div id="shopRow">
+        <button id="shopBtn" class="shopBtn">SHOP</button>
+        <button id="vipBtn" class="goldBtn">Become a<br /><b>Gold Member</b></button>
+      </div>
+
+      <div id="menuNews">
+        <span class="newsMore">Click to see more</span>
+        16 Feb 2026: FPS++, Mobile+, Secret World &amp; Steal Pows,Bots
+      </div>
+
+      <div id="mobileNav">
+        <button id="mobileLoginBtn" class="mobLogin">Login</button>
+        <button id="mobileServerBtn" class="mobServer">Servers</button>
+      </div>
+
+      <div id="socialRow">
+        <span class="soc soc-yt" title="YouTube"><svg viewBox="0 0 24 24" width="16" height="16" fill="#fff"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.28 5 12 5 12 5s-6.28 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.76 1.77C5.72 19 12 19 12 19s6.28 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg></span>
+        <span class="soc soc-dc" title="Discord"><svg viewBox="0 0 24 24" width="16" height="16" fill="#fff"><path d="M19.3 5.3A16 16 0 0 0 15.4 4l-.5 1a14.7 14.7 0 0 0-5.8 0L8.6 4a16 16 0 0 0-3.9 1.3A17.3 17.3 0 0 0 2.6 18a16 16 0 0 0 4.9 2.5l1-1.6a10 10 0 0 1-1.6-.8l.4-.3a11.3 11.3 0 0 0 9.4 0l.4.3-1.6.8 1 1.6a16 16 0 0 0 4.9-2.5 17.3 17.3 0 0 0-2.1-12.7zM9.7 15.3c-.9 0-1.7-.9-1.7-1.9s.8-1.9 1.7-1.9 1.8.9 1.7 1.9c0 1-.8 1.9-1.7 1.9zm4.6 0c-.9 0-1.7-.9-1.7-1.9s.8-1.9 1.7-1.9 1.8.9 1.7 1.9c0 1-.8 1.9-1.7 1.9z"/></svg></span>
+        <span class="soc soc-fb" title="Facebook"><svg viewBox="0 0 24 24" width="16" height="16" fill="#fff"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9a17 17 0 0 0-2-.1c-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7z"/></svg></span>
+        <span class="soc soc-ig" title="Instagram"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r="1.1" fill="#fff" stroke="none"/></svg></span>
+        <span class="soc soc-tt" title="TikTok"><svg viewBox="0 0 24 24" width="16" height="16" fill="#fff"><path d="M16.6 3c.4 1.9 1.7 3.4 3.9 3.6v2.9c-1.5 0-2.9-.5-3.9-1.3v5.9A5.9 5.9 0 1 1 10.7 8v3.1a2.9 2.9 0 1 0 2.9 2.9V3z"/></svg></span>
+      </div>
+
+      <div id="menuFooter">
+        <span>FAQ?/Help</span><span>Terms</span><span>Privacy ⚙</span>
+      </div>
     </section>
+
+    <!-- RIGHT: server panel -->
+    <section id="serverPanel" class="menu-panel">
+      <div class="tabRow three">
+        <button class="mTab active" data-stab="servers">Servers</button>
+        <button class="mTab" data-stab="hiscores">Hiscores</button>
+        <button class="mTab" data-stab="settings">Settings</button>
+      </div>
+
+      <div id="serverTabPage">
+        <div id="regionTabs">
+          <button class="regionTab active" data-region="europe">Europe</button>
+          <button class="regionTab" data-region="na">North America</button>
+          <button class="regionTab" data-region="asia">Asia</button>
+        </div>
+        <table id="serverTable">
+          <thead>
+            <tr><th>Server</th><th>Players</th><th>Game Mode</th></tr>
+          </thead>
+          <tbody id="serverList"></tbody>
+        </table>
+      </div>
+
+      <div id="hiscoresPage" hidden>
+        <ol class="hisList">
+          <li>SURAJ <span>38,240</span></li>
+          <li>kimorley <span>31,877</span></li>
+          <li>Swlfyy <span>29,450</span></li>
+          <li>Temprix <span>27,001</span></li>
+          <li>lektro <span>25,566</span></li>
+        </ol>
+      </div>
+
+      <div id="settingsPage" hidden>
+        <label class="setRow"><input type="checkbox" checked /> Show names</label>
+        <label class="setRow"><input type="checkbox" checked /> Show mass</label>
+        <label class="setRow"><input type="checkbox" checked /> Show grid</label>
+        <label class="setRow"><input type="checkbox" /> Dark map</label>
+        <label class="setRow"><input type="checkbox" /> Low graphics</label>
+      </div>
+    </section>
+
+    <!-- Skins modal -->
+    <div id="skinsModal" hidden>
+      <div id="skinsCard">
+        <button id="skinsClose">✕</button>
+        <nav id="skinTabs">
+          <button class="skinTab active" data-cat="free">Free</button>
+          <button class="skinTab" data-cat="level">Level</button>
+          <button class="skinTab" data-cat="buy">Buy</button>
+          <button class="skinTab" data-cat="gold">Gold</button>
+          <button class="skinTab" data-cat="custom">Custom</button>
+        </nav>
+        <div id="skinGrid"></div>
+        <div class="skin-tab-pager">
+          <button id="skinPrev" class="pagerBtn">Prev</button>
+          <span id="skinPageLabel">Page 1 / 1</span>
+          <button id="skinNext" class="pagerBtn">Next</button>
+        </div>
+        <div class="skin-subcategory" id="skinSubcat">Popular</div>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="/src/main.js"></script>

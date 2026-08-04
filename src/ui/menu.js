@@ -1,7 +1,9 @@
 import { CONFIG } from '../config.js';
 import { pick } from '../utils.js';
 
-// Three-panel menu flow: #loginPanel → #mainPanel → #serverPanel.
+// Menu matching the real agma layout: three side-by-side panels
+// (#loginPanel | #mainPanel | #serverPanel) + skins modal.
+// Guest play flow: nick → #playBtn → spawn. No login required.
 // onPlay({ name, color, serverLabel }) fires when PLAY is clicked.
 export class Menu {
   constructor(onPlay) {
@@ -13,53 +15,73 @@ export class Menu {
       serverPanel: document.getElementById('serverPanel'),
       nick: document.getElementById('nick'),
       guestBtn: document.getElementById('guestBtn'),
-      previewSkin: document.getElementById('previewSkin'),
       playBtn: document.getElementById('playBtn'),
+      spectateBtn: document.getElementById('spectateBtn'),
+      previewSkin: document.getElementById('previewSkin'),
+      skinsBtn: document.getElementById('skinsBtn'),
+      skinsModal: document.getElementById('skinsModal'),
+      skinsClose: document.getElementById('skinsClose'),
       skinGrid: document.getElementById('skinGrid'),
       skinPageLabel: document.getElementById('skinPageLabel'),
       skinSubcat: document.getElementById('skinSubcat'),
       serverList: document.getElementById('serverList'),
-      backToMain: document.getElementById('backToMain'),
+      loginTab: document.getElementById('loginTab'),
+      regTab: document.getElementById('regTab'),
+      loginForm: document.getElementById('loginForm'),
+      regForm: document.getElementById('regForm'),
     };
 
     this.skinColor = pick(CONFIG.colors.playerSkins);
     this.skinPage = 0;
-    this.skinCat = 'popular';
+    this.skinCat = 'free';
     this.serverRegion = 'europe';
-    this.selectedServer = null;
+    // real default from live capture: EU | CRAZY 2 Dynamic Map
+    this.selectedServer = { name: 'EU | CRAZY 2 Dynamic Map', mode: 'Free For All' };
 
+    // skin catalog (Free/Level/Buy/Gold/Custom tabs like the real site)
     this.skinsByCat = {
-      popular: ['#64c9ff', '#f44336', '#4caf50', '#ff8a00', '#bc80ff', '#ff6d8d', '#73ffd0', '#ffd668'],
-      new: ['#9fc5e8', '#6fa8dc', '#c96d0e', '#0aff0a', '#f2fbff', '#b5b9c0'],
-      animals: ['🐸', '🦊', '🐼', '🐙', '🦁', '🐷'],
-      flags: ['🇬🇧', '🇺🇸', '🇩🇪', '🇫🇷', '🇧🇷', '🇯🇵'],
-      memes: ['😂', '💩', '👽', '🤡', '😎', '🍕'],
+      free: ['#64c9ff', '#f44336', '#4caf50', '#ff8a00', '#bc80ff', '#ff6d8d', '#73ffd0', '#ffd668',
+        '🐸', '🦊', '🐼', '🐙', '🍕', '💩', '😂', '👽'],
+      level: ['#9fc5e8', '#6fa8dc', '#c96d0e', '#0aff0a', '#f2fbff', '#b5b9c0', '🦁', '🐷'],
+      buy: ['🇬🇧', '🇺🇸', '🇩🇪', '🇫🇷', '🇧🇷', '🇯🇵', '🤡', '😎'],
+      gold: ['#ffd700', '#ffdf6b', '#c9a227', '🏆', '👑', '💰'],
+      custom: ['🎨'],
     };
-    this.subcats = {
-      popular: 'Solid colors',
-      new: 'Fresh drops',
-      animals: 'Critters',
-      flags: 'National',
-      memes: 'Dank',
-    };
+    this.subcats = { free: 'Popular', level: 'Level skins', buy: 'Shop skins', gold: 'Gold member', custom: 'Upload your own' };
+
+    // server list mirrored from the live capture (EU), plausible variants for others
     this.servers = {
       europe: [
-        { name: 'Crazy EU #1', mode: 'Crazy', players: 342 },
-        { name: 'Selffeed EU #2', mode: 'Selffeed', players: 187 },
-        { name: 'Battle Royale EU #1', mode: 'Battle Royale', players: 96 },
-        { name: 'Infection EU #3', mode: 'Infection', players: 54 },
+        { name: 'EU | Infection (Beta)', players: '16/150', mode: 'Infection' },
+        { name: 'EU | Battle Royale', players: '5/200', mode: 'Battle Royale' },
+        { name: 'EU | TEAM Selffeed Royale', players: '9/200', mode: 'Battle Royale' },
+        { name: 'EU | CRAZY 2 Dynamic Map', players: '28/150', mode: 'Free For All' },
+        { name: 'EU | PopSplit Paradise', players: '10/150', mode: 'Free For All' },
+        { name: 'EU | Instant', players: '35/150', mode: 'Free For All' },
+        { name: 'EU | Supersonic/Minions', players: '6/150', mode: 'Free For All' },
+        { name: 'EU | SlowSplit VirusFarm', players: '11/150', mode: 'Experimental' },
+        { name: 'EU | Gigantic', players: '7/150', mode: 'Experimental' },
+        { name: 'EU | Gig 2 [128x]', players: '26/150', mode: 'Experimental' },
+        { name: 'EU | Gig 3 [No Pows]', players: '24/150', mode: 'Experimental' },
+        { name: 'EU | MegaSplit', players: '54/150', mode: 'Experimental' },
+        { name: 'EU | Selffeed On Redbull', players: '23/150', mode: 'Selffeed' },
+        { name: 'EU | Selffeed EU', players: '30/100', mode: 'Selffeed' },
       ],
       na: [
-        { name: 'Crazy NA #1', mode: 'Crazy', players: 411 },
-        { name: 'Selffeed NA #1', mode: 'Selffeed', players: 143 },
-        { name: 'Battle Royale NA #2', mode: 'Battle Royale', players: 78 },
-        { name: 'Infection NA #1', mode: 'Infection', players: 39 },
+        { name: 'NA | CRAZY 2 Dynamic Map', players: '41/150', mode: 'Free For All' },
+        { name: 'NA | Battle Royale', players: '12/200', mode: 'Battle Royale' },
+        { name: 'NA | Instant', players: '22/150', mode: 'Free For All' },
+        { name: 'NA | Gigantic', players: '9/150', mode: 'Experimental' },
+        { name: 'NA | MegaSplit', players: '33/150', mode: 'Experimental' },
+        { name: 'NA | Selffeed NA', players: '18/100', mode: 'Selffeed' },
+        { name: 'NA | Infection (Beta)', players: '8/150', mode: 'Infection' },
       ],
       asia: [
-        { name: 'Crazy AS #1', mode: 'Crazy', players: 268 },
-        { name: 'Selffeed AS #1', mode: 'Selffeed', players: 92 },
-        { name: 'Battle Royale AS #1', mode: 'Battle Royale', players: 61 },
-        { name: 'Infection AS #2', mode: 'Infection', players: 33 },
+        { name: 'AS | CRAZY 2 Dynamic Map', players: '19/150', mode: 'Free For All' },
+        { name: 'AS | Battle Royale', players: '4/200', mode: 'Battle Royale' },
+        { name: 'AS | Instant', players: '14/150', mode: 'Free For All' },
+        { name: 'AS | MegaSplit', players: '21/150', mode: 'Experimental' },
+        { name: 'AS | Selffeed AS', players: '11/100', mode: 'Selffeed' },
       ],
     };
 
@@ -70,16 +92,42 @@ export class Menu {
   }
 
   wire() {
-    this.el.guestBtn.addEventListener('click', () => this.showPanel('main'));
-
-    this.el.playBtn.addEventListener('click', () => {
-      const name = this.el.nick.value.trim() || 'Guest';
-      const server = this.selectedServer?.name ?? 'Crazy EU #1';
-      this.el.menu.hidden = true;
-      this.onPlay({ name, color: this.skinColor, serverLabel: server });
+    // login/register tabs (visual only — guest play needs no account)
+    this.el.loginTab.addEventListener('click', () => this.showLoginForm(true));
+    this.el.regTab.addEventListener('click', () => this.showLoginForm(false));
+    document.getElementById('regNow').addEventListener('click', (e) => {
+      e.preventDefault();
+      this.showLoginForm(false);
+    });
+    document.getElementById('loginNow').addEventListener('click', (e) => {
+      e.preventDefault();
+      this.showLoginForm(true);
     });
 
-    this.el.backToMain.addEventListener('click', () => this.showPanel('main'));
+    // guest button: jump straight to the center panel nick field
+    this.el.guestBtn.addEventListener('click', () => {
+      this.el.nick.focus();
+      this.el.nick.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    // PLAY
+    this.el.playBtn.addEventListener('click', () => this.play());
+    this.el.nick.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') this.play();
+      e.stopPropagation();
+    });
+    this.el.spectateBtn.addEventListener('click', () => this.play(true));
+
+    // skins modal
+    this.el.skinsBtn.addEventListener('click', () => {
+      this.el.skinsModal.hidden = false;
+    });
+    this.el.skinsClose.addEventListener('click', () => {
+      this.el.skinsModal.hidden = true;
+    });
+    this.el.skinsModal.addEventListener('click', (e) => {
+      if (e.target === this.el.skinsModal) this.el.skinsModal.hidden = true;
+    });
 
     document.querySelectorAll('.skinTab').forEach((tab) => {
       tab.addEventListener('click', () => {
@@ -88,15 +136,6 @@ export class Menu {
         this.skinCat = tab.dataset.cat;
         this.skinPage = 0;
         this.renderSkins();
-      });
-    });
-
-    document.querySelectorAll('.regionTab').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.regionTab').forEach((t) => t.classList.remove('active'));
-        tab.classList.add('active');
-        this.serverRegion = tab.dataset.region;
-        this.renderServers();
       });
     });
 
@@ -109,19 +148,50 @@ export class Menu {
       this.renderSkins();
     });
 
-    // server panel is reachable from main panel by double-clicking PLAY label row;
-    // keep the flow login → main → server via a small link under PLAY:
-    const serverLink = document.createElement('button');
-    serverLink.className = 'linkBtn';
-    serverLink.textContent = 'choose server';
-    serverLink.addEventListener('click', () => this.showPanel('server'));
-    this.el.playBtn.insertAdjacentElement('afterend', serverLink);
+    // region tabs
+    document.querySelectorAll('.regionTab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.regionTab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        this.serverRegion = tab.dataset.region;
+        this.renderServers();
+      });
+    });
+
+    // mobile nav: Login / Servers buttons swap the visible panel
+    document.getElementById('mobileLoginBtn').addEventListener('click', () => {
+      this.el.menu.classList.toggle('mobile-show-login');
+      this.el.menu.classList.remove('mobile-show-server');
+    });
+    document.getElementById('mobileServerBtn').addEventListener('click', () => {
+      this.el.menu.classList.toggle('mobile-show-server');
+      this.el.menu.classList.remove('mobile-show-login');
+    });
+
+    // server panel top tabs (Servers / Hiscores / Settings)
+    document.querySelectorAll('#serverPanel .mTab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('#serverPanel .mTab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        const which = tab.dataset.stab;
+        document.getElementById('serverTabPage').hidden = which !== 'servers';
+        document.getElementById('hiscoresPage').hidden = which !== 'hiscores';
+        document.getElementById('settingsPage').hidden = which !== 'settings';
+      });
+    });
   }
 
-  showPanel(which) {
-    this.el.loginPanel.hidden = which !== 'login';
-    this.el.mainPanel.hidden = which !== 'main';
-    this.el.serverPanel.hidden = which !== 'server';
+  showLoginForm(login) {
+    this.el.loginForm.hidden = !login;
+    this.el.regForm.hidden = login;
+    this.el.loginTab.classList.toggle('active', login);
+    this.el.regTab.classList.toggle('active', !login);
+  }
+
+  play(spectate = false) {
+    const name = this.el.nick.value.trim() || 'Guest';
+    this.el.menu.hidden = true;
+    this.onPlay({ name, color: this.skinColor, serverLabel: this.selectedServer.name, spectate });
   }
 
   renderSkins() {
@@ -138,34 +208,34 @@ export class Menu {
       if (s.startsWith('#')) {
         div.style.background = s;
       } else {
-        div.style.background = '#222';
-        div.style.fontSize = '26px';
         div.textContent = s;
       }
       div.addEventListener('click', () => {
-        if (s.startsWith('#')) this.skinColor = s;
-        document.querySelectorAll('.skin').forEach((el) => el.classList.remove('selected'));
+        if (s.startsWith('#')) {
+          this.skinColor = s;
+          this.updatePreview();
+        }
+        this.el.skinGrid.querySelectorAll('.skin').forEach((el) => el.classList.remove('selected'));
         div.classList.add('selected');
-        this.updatePreview();
       });
       this.el.skinGrid.appendChild(div);
     }
-    this.el.skinPageLabel.textContent = `${this.skinPage + 1} / ${pages}`;
+    this.el.skinPageLabel.textContent = `Page ${this.skinPage + 1} / ${pages}`;
     this.el.skinSubcat.textContent = this.subcats[this.skinCat] ?? '';
   }
 
   renderServers() {
     this.el.serverList.innerHTML = '';
     for (const s of this.servers[this.serverRegion] ?? []) {
-      const li = document.createElement('li');
-      li.innerHTML = `<span>${s.name}</span><span class="mode">${s.mode}</span><span class="players">${s.players} playing</span>`;
-      li.addEventListener('click', () => {
+      const tr = document.createElement('tr');
+      if (s.name === this.selectedServer.name) tr.classList.add('active');
+      tr.innerHTML = `<td>${s.name}</td><td>${s.players}</td><td>${s.mode}</td>`;
+      tr.addEventListener('click', () => {
         this.selectedServer = s;
-        this.el.serverList.querySelectorAll('li').forEach((el) => el.classList.remove('selected'));
-        li.classList.add('selected');
-        this.showPanel('main');
+        this.el.serverList.querySelectorAll('tr').forEach((el) => el.classList.remove('active'));
+        tr.classList.add('active');
       });
-      this.el.serverList.appendChild(li);
+      this.el.serverList.appendChild(tr);
     }
   }
 
@@ -175,7 +245,6 @@ export class Menu {
 
   show() {
     this.el.menu.hidden = false;
-    this.showPanel('login');
   }
 
   hide() {
