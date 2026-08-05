@@ -32,6 +32,10 @@ export class Hud {
     this.prevMass = null;
     this.lbPrevNames = null;
 
+    // live-feel bot chat feed
+    this.botChatTimer = null;
+    this.startBotChat();
+
     // chat input + commands
     this.el.chatInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && this.el.chatInput.value.trim()) {
@@ -126,6 +130,45 @@ export class Hud {
     this.el.chatLog.appendChild(div);
     while (this.el.chatLog.children.length > 12) this.el.chatLog.firstChild.remove();
     this.el.chatLog.scrollTop = this.el.chatLog.scrollHeight;
+  }
+
+  // ---------- simulated live chat ----------
+  // Recurring self-scheduling timer (random 6-12s gap). Skips firing while the
+  // death overlay is up or the tab is hidden; cheap guards, no per-frame work.
+  startBotChat() {
+    if (this.botChatTimer !== null) return;
+    const tick = () => {
+      this.botChatTimer = setTimeout(tick, 6000 + Math.random() * 6000);
+      if (document.hidden) return;
+      if (!this.el.deathOverlay.hidden) return;
+      this.pushBotChatLine();
+    };
+    this.botChatTimer = setTimeout(tick, 6000 + Math.random() * 6000);
+  }
+
+  botChatNames() {
+    const bots = this.world.bots;
+    if (Array.isArray(bots) && bots.length) {
+      return bots.map((b) => b?.name).filter((n) => typeof n === 'string' && n);
+    }
+    return ['yowy', 'sweatlord', 'macro', 'xXslayerXx', 'noobcake', 'plitka', 'zer0', 'agario.pro'];
+  }
+
+  pushBotChatLine() {
+    const LINES = [
+      'nice split', 'lol', 'come here', 'gg', 'teams?', 'nice one', 'oops', 'run!',
+      'feed me', 'let\u2019s go', 'trick split', 'watch out', 'free mass', 'rekt', 'ez',
+      'split running', 'lollll', 'wow', 'brb', 'follow me',
+    ];
+    const names = this.botChatNames();
+    const name = names[Math.floor(Math.random() * names.length)];
+    const msg = LINES[Math.floor(Math.random() * LINES.length)];
+    // ~30% of lines get a role icon; ~20% get a smiley before the text
+    const icon = Math.random() < 0.3 ? (Math.random() < 0.6 ? '👑' : '💀') : '';
+    const em = Math.random() < 0.2 ? ['😂', '😅', '😎', '🔥'][Math.floor(Math.random() * 4)] : '';
+    const cls = Math.random() < 0.4 ? (Math.random() < 0.5 ? 'nmPink' : 'nmBlue') : '';
+    const nameHtml = cls ? `<span class="${cls}">${this.escape(name)}</span>` : `<b>${this.escape(name)}</b>`;
+    this.addChatLine(`${icon ? icon + ' ' : ''}${nameHtml} : ${em ? em + ' ' : ''}${this.escape(msg)}`);
   }
 
   show() {

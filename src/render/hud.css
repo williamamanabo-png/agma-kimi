@@ -209,6 +209,9 @@
   padding: 2px 2px;
 }
 #chatLog .sys { color: #9fc5e8; }
+#chatLog .agma { color: #5cb85c; }
+#chatLog .nmPink { color: #ff6d8d; font-weight: 700; }
+#chatLog .nmBlue { color: #9fc5e8; font-weight: 700; }
 #chatTabsRow { display: flex; gap: 4px; align-items: center; margin-bottom: 4px; }
 .chatEye { color: #888; }
 .chatTab {
