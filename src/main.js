@@ -43,7 +43,7 @@ function startGame({ name, color, serverLabel }) {
   inGame = true;
 }
 
-const menu = new Menu(startGame);
+const menu = new Menu(startGame, { openShop: (tab) => openShopRef(tab) });
 menu.show();
 document.body.classList.add('menu-mode');
 // HUD stays visible behind the menu — real agma shows the live game
@@ -231,6 +231,10 @@ const loop = new GameLoop(
 
 loop.start();
 
+// openShop is wired into Menu above via a late-bound ref (Menu is constructed
+// before initShop runs) — the ref is assigned right after initShop returns.
+let openShopRef = () => {};
+
 // --- shop + action bar modules (see src/ui/shop.js, src/ui/actionbar.js) ---
 // inventory lives across lives (like an agma account)
 const inventory = { speed: 1, recombine: 1, growth: 0, freeze: 1, push: 1, virus: 0, shield: 0, portal: 0, frozenVirus: 0, goldBlock: 0, mothercell: 0 };
@@ -241,6 +245,7 @@ const { openShop } = initShop({
   inventory,
   onInventoryChanged: () => actionbar.renderActionBar(),
 });
+openShopRef = openShop;
 const actionbar = initActionBar({
   world,
   inventory,
