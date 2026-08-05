@@ -1,4 +1,6 @@
 // Fixed-timestep-ish loop: update with clamped dt, render every rAF.
+// Falls back to setTimeout when rAF is throttled (background/occluded tab) so
+// the sim (and merge timers) keep advancing even when the tab isn't visible.
 export class GameLoop {
   constructor(update, render) {
     this.update = update;
@@ -8,17 +10,25 @@ export class GameLoop {
     this.fps = 60;
     this._frameAcc = 0;
     this._frameCount = 0;
+    this._lastRafAt = 0;
+    this._watchdog = null;
   }
 
   start() {
     if (this.running) return;
     this.running = true;
     this.last = performance.now();
+    this._lastRafAt = this.last;
     requestAnimationFrame((t) => this.tick(t));
+    // watchdog: if no rAF for >250ms (throttled background tab), drive via setTimeout
+    this._watchdog = setInterval(() => {
+      if (performance.now() - this._lastRafAt > 250) this.tick(performance.now());
+    }, 250);
   }
 
   tick(now) {
     if (!this.running) return;
+    this._lastRafAt = performance.now();
     let dt = (now - this.last) / 1000;
     this.last = now;
     dt = Math.min(dt, 1 / 20); // clamp big tab-switch gaps

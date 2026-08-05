@@ -121,4 +121,11 @@ export function installProbe({ world, camera }) {
 
   // expose CONFIG for harness diagnostics (read-only usage)
   window.__AGMA_CONFIG = CONFIG;
+  // debug: player cell merge timers / positions (localhost-only, for fidelity tuning)
+  window.__debugCells = function () {
+    return (world.player?.cells ?? []).map((c) => ({
+      id: c.id, x: Math.round(c.x), y: Math.round(c.y),
+      r: Math.round(c.radius), mergeTimer: +c.mergeTimer.toFixed(2),
+    }));
+  };
 }
