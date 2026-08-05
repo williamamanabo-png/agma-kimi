@@ -121,6 +121,16 @@ export function installProbe({ world, camera }) {
 
   // expose CONFIG for harness diagnostics (read-only usage)
   window.__AGMA_CONFIG = CONFIG;
+  // debug: zoom internals (localhost-only)
+  window.__debugZoom = function () {
+    return {
+      userZoom: +camera.userZoom.toFixed(4),
+      zoom: +camera.zoom.toFixed(4),
+      target: +camera.computeTarget(109.5, window.innerWidth, window.innerHeight).toFixed(4),
+      userZoomMin: CONFIG.camera.userZoomMin,
+    };
+  };
+
   // debug: player cell merge timers / positions (localhost-only, for fidelity tuning)
   window.__debugCells = function () {
     return (world.player?.cells ?? []).map((c) => ({

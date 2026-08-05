@@ -30,16 +30,44 @@ export class Input {
       this.mouseY = e.clientY;
     });
 
+    const handleWheel = (e) => {
+      // normalize: Firefox reports deltaY in LINES (±3/notch), Chrome/Edge in
+      // pixels (±120/notch), Safari trackpad pinch sends gesture/wheel with
+      // small fractional deltas. Normalize all to ~pixels-per-notch.
+      let dy = e.deltaY;
+      if (e.deltaMode === 1) dy *= 33; // lines → pixels
+      else if (e.deltaMode === 2) dy *= 800; // pages → pixels
+      this.onWheel?.(dy);
+    };
+    window.addEventListener('wheel', handleWheel, { passive: true });
+    // Trackpad PINCH: browsers deliver it as wheel with ctrlKey=true and also
+    // trigger native page-zoom unless preventDefault'd (needs passive:false).
+    // Pinch deltas are small, so scale them up for a natural feel.
     window.addEventListener(
       'wheel',
       (e) => {
-        // normalize: Firefox reports deltaY in LINES (±3/notch), Chrome in
-        // pixels (±120/notch) — without this, zoom barely moves on Firefox
-        const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
-        this.onWheel?.(dy);
+        if (!e.ctrlKey) return;
+        e.preventDefault(); // block browser page-zoom
+        this.onWheel?.(e.deltaY * 4);
       },
-      { passive: true },
+      { passive: false },
     );
+    // Safari trackpad pinch → gesture events
+    window.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+    window.addEventListener('gesturechange', (e) => {
+      e.preventDefault();
+      if (typeof e.scale === 'number') {
+        this.onWheel?.((1 - e.scale) * 400);
+      }
+    }, { passive: false });
+
+    // keyboard zoom fallback (+ / - keys) so zoom is never blocked by input device.
+    // NOTE: in applyWheel, LARGER userZoom = zoomed IN. So '-' (out) needs +120, '+' (in) needs -120.
+    window.addEventListener('keydown', (e) => {
+      if (typing()) return;
+      if (e.code === 'Equal' || e.code === 'NumpadAdd') this.onWheel?.(120); // zoom IN (userZoom up)
+      else if (e.code === 'Minus' || e.code === 'NumpadSubtract') this.onWheel?.(-120); // zoom OUT (userZoom down)
+    });
 
     window.addEventListener('keydown', (e) => {
       if (typing()) return;
