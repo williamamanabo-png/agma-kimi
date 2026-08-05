@@ -408,3 +408,20 @@
   body.menu-mode #chatBox { display: none; }
   body.menu-mode #statsLeft { transform: scale(0.8); transform-origin: top left; }
 }
+
+/* spectate banner (real agma: thin top-center strip in spectate mode) */
+#spectateBanner {
+  position: absolute;
+  top: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 8px 20px;
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 22;
+}
+#spectateBanner[hidden] { display: none; }

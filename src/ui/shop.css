@@ -483,6 +483,13 @@
   border-color: rgba(255, 166, 0, 0.5);
   background: rgba(0, 0, 0, 0.35);
 }
+/* Custom tab: thumbnail of the currently equipped uploaded skin */
+.shopCustomPreview .shopSkinCircle {
+  border-color: #ffd700;
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.55), inset 0 0 6px rgba(255, 215, 0, 0.25);
+  background-color: #111;
+}
+.shopCustomPreview .shopSkinName { color: #ffd700; font-weight: 700; }
 
 /* Orange pager (First/Prev/Next/Last) — extends the shared skin-tab-pager base */
 .shopSkinsPanel .skin-tab-pager {

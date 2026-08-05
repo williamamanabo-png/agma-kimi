@@ -157,6 +157,10 @@ export class Hud {
     }
   }
 
+  setSpectate(on) {
+    document.getElementById('spectateBanner').hidden = !on;
+  }
+
   // Integrator hook: main.js calls hud.setCamera(camera) so the minimap can
   // draw the viewport rect. All camera use is guarded for null until wired.
   setCamera(camera) {

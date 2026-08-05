@@ -30,7 +30,19 @@ let runStats = { massEaten: 0, cellsEaten: 0, spawnedAt: 0, bestRank: 0 };
 const playerTarget = { x: CONFIG.world.width / 2, y: CONFIG.world.height / 2 };
 world.playerTarget = playerTarget;
 
-function startGame({ name, color, serverLabel }) {
+function startGame({ name, color, serverLabel, spectate }) {
+  if (spectate) {
+    // spectate mode: no player spawn; follow bots; show the spectate banner
+    spectateMode = true;
+    inGame = false;
+    document.body.classList.remove('menu-mode');
+    hud.show();
+    hud.setSpectate(true);
+    document.getElementById('chatStatus').textContent = `Agma.io : Spectating ${serverLabel}`;
+    return;
+  }
+  spectateMode = false;
+  hud.setSpectate(false);
   // if the player picked a skin image in the shop, use it as the cell skin
   const picked = getSelectedSkinRef?.();
   const skin = picked?.img ? { color: color, img: picked.img } : { color, img: null };
@@ -53,9 +65,10 @@ document.body.classList.add('menu-mode');
 // (leaderboard/minimap/stats/chat) behind the panels.
 hud.show();
 
-// spectate camera for the menu background live game
+// spectate camera for the menu background live game + spectate mode
 let spectateTarget = null; // bot being followed
 let spectateTimer = 0;
+let spectateMode = false; // true when the player clicked the spectate (eye) button
 
 // --- input actions ---
 input.onSplit = () => {

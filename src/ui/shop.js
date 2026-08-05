@@ -198,15 +198,59 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
 
     if (skinSubTab === 'custom') {
       // Real agma: custom skins are user uploads, not a browsable catalog.
+      // The renderer does `img.src = path`, so a data URL works directly as
+      // the skin image — no server round-trip needed.
+      const MAX_CUSTOM_SKIN_BYTES = 2 * 1024 * 1024;
+
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = 'image/*';
+      fileInput.hidden = true;
+      fileInput.addEventListener('change', () => {
+        const file = fileInput.files && fileInput.files[0];
+        fileInput.value = ''; // allow re-picking the same file
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          hud.addChatLine('<span class="sys">Custom skin must be an image file.</span>');
+          return;
+        }
+        if (file.size > MAX_CUSTOM_SKIN_BYTES) {
+          hud.addChatLine('<span class="sys">Custom skin image is too large — max 2MB.</span>');
+          return;
+        }
+        const reader = new FileReader();
+        reader.addEventListener('load', () => {
+          selectedSkin = { id: 'custom', name: 'Custom Skin', img: reader.result };
+          hud.addChatLine('<span class="sys">Custom skin equipped!</span>');
+          renderSkinBrowser();
+        });
+        reader.readAsDataURL(file);
+      });
+
       const upload = document.createElement('div');
       upload.className = 'shopSkinTile shopSkinUpload';
       upload.innerHTML =
         '<div class="shopSkinCircle uploadCircle">+</div>' +
         '<div class="shopSkinName">Upload your own skin</div>';
-      upload.addEventListener('click', () => {
-        hud.addChatLine('<span class="sys">Custom skin upload requires an agma.io account — not available in this replica.</span>');
-      });
+      upload.addEventListener('click', () => fileInput.click());
       grid.appendChild(upload);
+
+      // Thumbnail preview of the currently equipped custom skin (replaced on
+      // re-upload since selectedSkin is overwritten with the latest data URL).
+      if (selectedSkin && selectedSkin.id === 'custom' && selectedSkin.img) {
+        const preview = document.createElement('div');
+        preview.className = 'shopSkinTile shopCustomPreview selected';
+        const circle = document.createElement('div');
+        circle.className = 'shopSkinCircle';
+        circle.style.backgroundImage = `url("${selectedSkin.img}")`;
+        const name = document.createElement('div');
+        name.className = 'shopSkinName';
+        name.textContent = selectedSkin.name;
+        preview.appendChild(circle);
+        preview.appendChild(name);
+        grid.appendChild(preview);
+      }
+
       panel.appendChild(grid);
       shopItems.appendChild(panel);
       return;
