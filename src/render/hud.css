@@ -125,9 +125,9 @@
   transform: translateX(-50%);
   display: flex;
   gap: 18px;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.3);
   color: #ddd;
-  padding: 6px 16px;
+  padding: 4px 14px;
   border-radius: 8px;
   font-size: 13px;
   white-space: nowrap;
@@ -135,7 +135,7 @@
 
 #leaderboard {
   width: 210px;
-  background: rgba(0, 0, 0, 0.25);
+  background: rgba(0, 0, 0, 0.22);
   border-radius: 2px;
   padding: 8px 12px;
   color: #eee;
@@ -150,7 +150,7 @@
   align-items: center;
   gap: 8px;
 }
-.lbIcon { color: var(--accent-blue); font-size: 20px; }
+.lbIcon { color: var(--accent-blue); font-size: 14px; }
 #leaderboardList { list-style: none; font-size: 13px; }
 #leaderboardList li {
   display: flex;

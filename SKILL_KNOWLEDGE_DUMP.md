@@ -142,3 +142,4 @@ Per-round scores appended here.
 | 18:10 | 0de1f3e..HEAD | skins flow complete | Skins btn→shop(skins tab) w/ real tab icons; catalog browser (202 real skins, pager); selected skin renders on cell + action-bar preview |
 | 18:40 | c8677fb..07e2f9d | **STRUCT 63.3%** (login 42.1/main 69.5/server 62.6/dc **79.3**) | G1/G2/G3 round; mobile menu fixed; chrome IoU 38.7% |
 | 19:00 | 07e2f9d..9c7026f | **STRUCT 64.0%** (login 37.7/main 71.1/server 68.1/dc 79.0), chrome IoU **43.1%** | G4 geometry (352px/3px). Real panel geometry measured from screenshot: 352w centered, x 190-542/544-896/925-1278. Login still content-light — needs inner-element density, not geometry. |
+| 19:35 | 17542ea..HEAD | **STRUCT 68.2%** (login 56.4/main 71.1/server 68.1/dc 77.2), chrome IoU **47.8%**, FIDELITY 43.2% | H1/H2 + login transparency insight. KEY: real login panel is 38% dark (transparent middle), replica was 90% (solid card) — matching DENSITY not just geometry is what moved it. |

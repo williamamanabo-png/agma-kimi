@@ -205,6 +205,31 @@ export class Menu {
         document.getElementById('settingsPage').hidden = which !== 'settings';
       });
     });
+
+    // settings toggles: flip body classes so the game/theme can react
+    // (defaults mirror the real site: names, mass, grid, animations on)
+    const settingClass = {
+      showNames: 'no-names',
+      showMass: 'no-mass',
+      showGrid: 'no-grid',
+      showSkins: 'no-skins',
+      showMinimap: 'no-minimap',
+      transparentVirus: 'transparent-viruses',
+      darkTheme: 'dark-map',
+      lowGraphics: 'low-graphics',
+      animations: 'no-animations',
+      showFps: 'no-fps',
+    };
+    document.querySelectorAll('#settingsPage [data-setting]').forEach((input) => {
+      const cls = settingClass[input.dataset.setting];
+      if (!cls) return;
+      // negative-polarity classes (no-*) apply when the box is unchecked
+      const negative = cls.startsWith('no-');
+      document.body.classList.toggle(cls, negative ? !input.checked : input.checked);
+      input.addEventListener('change', () => {
+        document.body.classList.toggle(cls, negative ? !input.checked : input.checked);
+      });
+    });
   }
 
   showLoginForm(login) {

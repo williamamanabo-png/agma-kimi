@@ -238,21 +238,46 @@
       </div>
 
       <div id="hiscoresPage" hidden>
+        <div class="hisHead"><span>User</span><span>Level</span></div>
         <ol class="hisList">
-          <li>SURAJ <span>38,240</span></li>
-          <li>kimorley <span>31,877</span></li>
-          <li>Swlfyy <span>29,450</span></li>
-          <li>Temprix <span>27,001</span></li>
-          <li>lektro <span>25,566</span></li>
+          <li><b class="hisName">SURAJ</b> <span class="hisLvl">Lvl 212</span></li>
+          <li><b class="hisName">kimorley</b> <span class="hisLvl">Lvl 187</span></li>
+          <li><b class="hisName">Swlfyy</b> <span class="hisLvl">Lvl 174</span></li>
+          <li><b class="hisName">Temprix</b> <span class="hisLvl">Lvl 163</span></li>
+          <li><b class="hisName">lektro</b> <span class="hisLvl">Lvl 151</span></li>
+          <li><b class="hisName">Magical</b> <span class="hisLvl">Lvl 142</span></li>
+          <li><b class="hisName">brewery</b> <span class="hisLvl">Lvl 135</span></li>
+          <li><b class="hisName">Geldy</b> <span class="hisLvl">Lvl 128</span></li>
+          <li><b class="hisName">deniz</b> <span class="hisLvl">Lvl 121</span></li>
+          <li><b class="hisName">Nom nom</b> <span class="hisLvl">Lvl 114</span></li>
         </ol>
+        <p class="hisNote">Inactive users past 4 months are not shown</p>
       </div>
 
       <div id="settingsPage" hidden>
-        <label class="setRow"><input type="checkbox" checked /> Show names</label>
-        <label class="setRow"><input type="checkbox" checked /> Show mass</label>
-        <label class="setRow"><input type="checkbox" checked /> Show grid</label>
-        <label class="setRow"><input type="checkbox" /> Dark map</label>
-        <label class="setRow"><input type="checkbox" /> Low graphics</label>
+        <p class="setGroup">Visual</p>
+        <label class="setRow"><input type="checkbox" data-setting="showNames" checked /> Show names</label>
+        <label class="setRow"><input type="checkbox" data-setting="showMass" checked /> Show mass</label>
+        <label class="setRow"><input type="checkbox" data-setting="showGrid" checked /> Show grid / map borders</label>
+        <label class="setRow"><input type="checkbox" data-setting="showSkins" checked /> Show skins</label>
+        <label class="setRow"><input type="checkbox" data-setting="showMinimap" checked /> Show minimap</label>
+        <label class="setRow"><input type="checkbox" data-setting="transparentVirus" /> Transparent viruses</label>
+        <label class="setRow"><input type="checkbox" data-setting="darkTheme" /> Dark theme</label>
+        <p class="setGroup">Performance</p>
+        <label class="setRow"><input type="checkbox" data-setting="lowGraphics" /> Low graphics / performance</label>
+        <label class="setRow"><input type="checkbox" data-setting="animations" checked /> Animations</label>
+        <label class="setRow"><input type="checkbox" data-setting="showFps" checked /> Show FPS / ping</label>
+        <p class="setGroup">Controls</p>
+        <div class="keyTable">
+          <div class="keyRow"><span>Split</span><kbd>SPACE</kbd></div>
+          <div class="keyRow"><span>Feed</span><kbd>W</kbd></div>
+          <div class="keyRow"><span>Autosplit</span><kbd>Z</kbd></div>
+          <div class="keyRow"><span>Double split</span><kbd>D</kbd></div>
+          <div class="keyRow"><span>Triple split</span><kbd>T</kbd></div>
+          <div class="keyRow"><span>Freeze cell</span><kbd>F</kbd></div>
+          <div class="keyRow"><span>Recombine</span><kbd>E</kbd></div>
+          <div class="keyRow"><span>2x Speed</span><kbd>S</kbd></div>
+        </div>
       </div>
     </section>
 

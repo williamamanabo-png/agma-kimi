@@ -321,13 +321,62 @@
 #serverTable tbody tr { cursor: pointer; }
 #serverTable tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
 #serverTable tbody tr.active { background: rgba(255, 152, 0, 0.35); color: #fff; }
-.hisList { list-style: none; font-size: 14px; }
-.hisList li { padding: 7px 6px; border-bottom: 1px solid rgba(255,255,255,0.05); color: #c9cdd4; counter-increment: his; }
+/* hiscores: User | Level header + ranked list, top 3 rows highlighted gold */
+.hisHead {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 6px 6px;
+  color: #ffc107;
+  font-size: 13px;
+  font-weight: 700;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.hisHead span:first-child { margin-left: 22px; }
+.hisList { list-style: none; font-size: 14px; counter-reset: his; }
+.hisList li { padding: 6px 6px; border-bottom: 1px solid rgba(255,255,255,0.05); color: #c9cdd4; counter-increment: his; }
 .hisList li::before { content: counter(his) ". "; color: #ff9800; font-weight: 700; }
-.hisList { counter-reset: his; }
-.hisList span { float: right; color: #ffd700; }
-.setRow { display: block; padding: 7px 4px; font-size: 14px; color: #c9cdd4; cursor: pointer; }
-.setRow input { margin-right: 8px; }
+.hisList .hisName { font-weight: 400; }
+.hisList .hisLvl { float: right; color: #4caf50; font-weight: 700; }
+.hisList li:nth-child(-n + 3) .hisName { color: #ffd700; font-weight: 700; }
+.hisList li:nth-child(-n + 3) .hisLvl { color: #ffd700; }
+.hisList li:nth-child(1)::before { content: "🥇 "; }
+.hisList li:nth-child(2)::before { content: "🥈 "; }
+.hisList li:nth-child(3)::before { content: "🥉 "; }
+.hisNote { margin-top: 10px; font-size: 11px; font-style: italic; color: #8b8b8b; }
+
+/* settings: grouped toggle rows + controls key table */
+.setGroup {
+  margin: 12px 0 2px;
+  color: #64c9ff;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  padding-bottom: 3px;
+}
+.setGroup:first-child { margin-top: 0; }
+.setRow { display: block; padding: 6px 4px; font-size: 14px; color: #c9cdd4; cursor: pointer; }
+.setRow:hover { color: #fff; }
+.setRow input { margin-right: 8px; accent-color: #ff9800; }
+.keyTable { padding: 4px; font-size: 13px; color: #c9cdd4; }
+.keyRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px 0;
+}
+.keyRow kbd {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 1px 8px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffd700;
+}
 
 /* skins modal */
 #skinsModal {

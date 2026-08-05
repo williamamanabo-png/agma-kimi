@@ -255,10 +255,10 @@ export class Hud {
     // dark 5x5 sector grid with A-E / 1-5 labels
     ctx.fillStyle = 'rgba(10,10,12,0.85)';
     ctx.fillRect(0, 0, size, size);
-    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
     ctx.lineWidth = 1;
     ctx.font = '7px sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
     for (let i = 0; i <= 5; i++) {
       ctx.beginPath();
       ctx.moveTo(i * sector, 0);
@@ -289,16 +289,16 @@ export class Hud {
       // highlight the sector containing the camera center
       const secX = clamp(Math.floor(cam.x / CONFIG.world.sectorSize), 0, 4);
       const secY = clamp(Math.floor(cam.y / CONFIG.world.sectorSize), 0, 4);
-      ctx.fillStyle = 'rgba(100,201,255,0.12)';
+      ctx.fillStyle = 'rgba(100,201,255,0.16)';
       ctx.fillRect(secX * sector + 1, secY * sector + 1, sector - 2, sector - 2);
 
-      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
       ctx.lineWidth = 1.2;
       ctx.strokeRect(clamp(vx, 0, size), clamp(vy, 0, size), Math.min(vw, size - vx), Math.min(vh, size - vy));
     }
 
-    // bot dots (grey)
-    ctx.fillStyle = 'rgba(200,200,200,0.7)';
+    // bot dots (white)
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
     for (const b of this.world.bots) {
       if (b.dead) continue;
       const c = b.centroid;
