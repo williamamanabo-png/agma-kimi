@@ -15,6 +15,19 @@ export class Bot {
     this.frozenTimer = 0; // powerup: frozen bots stop moving
     this.dead = false;
     this.respawnTimer = 0;
+    this.rollPersonality();
+  }
+
+  // Each spawn gets a fresh personality so the world feels like a lobby of
+  // different players, not N copies of one AI. Re-rolled on respawn.
+  rollPersonality() {
+    const r = Math.random;
+    this.aggression = r(); // 0 = passive farmer, 1 = relentless hunter
+    this.caution = r();    // 0 = oblivious, 1 = flees at the first shadow
+    this.greed = r();      // food-seek focus: high = bee-lines pellets
+    this.style =
+      this.aggression >= 0.66 ? 'hunter' :
+      this.aggression <= 0.33 ? 'farmer' : 'opportunist';
   }
 
   get totalMass() {
@@ -58,15 +71,30 @@ export class Bot {
     const me = this.centroid;
     const world = this.world;
     const myMass = this.totalMass;
+    const eat = CONFIG.eat.sizeFactor;
+    const cells = [...world.allCells()];
 
-    // 1) Flee: nearest bigger cell that can eat us.
+    // Personality-derived ranges. Cautious bots see danger early; aggressive
+    // bots see dinner far away.
+    const fleeRange = CONFIG.bots.fleeRange * (1 + 0.7 * this.caution);
+    const chaseRange = CONFIG.bots.chaseRange * (0.35 + 0.85 * this.aggression);
+
+    // 1) Flee: nearest cell that can eat us (or whose split half could).
+    // Margin: threat radius + closing buffer — start running before it's on us.
     let fleeThreat = null;
-    let fleeD2 = CONFIG.bots.fleeRange * CONFIG.bots.fleeRange;
-    for (const other of world.allCells()) {
+    let fleeD2 = Infinity;
+    for (const other of cells) {
       if (other.owner === this) continue;
-      if (other.mass < myMass * CONFIG.eat.sizeFactor) continue;
+      const canEatMe = other.mass >= myMass * eat;
+      // If we're big, only worry about cells whose split half can eat us.
+      const splitThreat = other.mass / 2 >= myMass * eat && other.mass < CONFIG.mass.decayThreshold;
+      if (!canEatMe && !splitThreat) continue;
+      // A bot mid-split (small halves, merge timer running) can't catch us — ignore.
+      if (!canEatMe && other.owner.cells && other.owner.cells.some((c) => c.mergeTimer > 0)) continue;
       const d2 = dist2(me.x, me.y, other.x, other.y);
-      if (d2 < fleeD2) {
+      const margin = other.radius + 120 + 250 * this.caution;
+      const r = fleeRange + margin;
+      if (d2 < r * r && d2 < fleeD2) {
         fleeD2 = d2;
         fleeThreat = other;
       }
@@ -75,17 +103,36 @@ export class Bot {
       const dx = me.x - fleeThreat.x;
       const dy = me.y - fleeThreat.y;
       const d = Math.max(1, Math.sqrt(dx * dx + dy * dy));
-      this.targetX = me.x + (dx / d) * 700;
-      this.targetY = me.y + (dy / d) * 700;
+      // Jitter so we don't pin ourselves into a corner/wall running straight.
+      const jitter = randRange(-0.45, 0.45);
+      const cos = Math.cos(jitter);
+      const sin = Math.sin(jitter);
+      const nx = (dx / d) * cos - (dy / d) * sin;
+      const ny = (dx / d) * sin + (dy / d) * cos;
+      let tx = me.x + nx * 800;
+      let ty = me.y + ny * 800;
+      // Border panic: steer along the wall instead of into it.
+      const pad = 250;
+      if (tx < pad) tx = pad + randRange(0, 300);
+      if (tx > CONFIG.world.width - pad) tx = CONFIG.world.width - pad - randRange(0, 300);
+      if (ty < pad) ty = pad + randRange(0, 300);
+      if (ty > CONFIG.world.height - pad) ty = CONFIG.world.height - pad - randRange(0, 300);
+      this.targetX = tx;
+      this.targetY = ty;
       return;
     }
 
-    // 2) Chase: nearest smaller cell worth eating.
+    // 2) Chase: nearest smaller cell worth eating — only if it's actually
+    // eatable and its split half couldn't turn the tables on us.
+    // Low-aggression bots also skip prey that's barely worth the trip.
+    const minPreyMass = 8 + (1 - this.aggression) * myMass * 0.15;
     let prey = null;
-    let preyD2 = CONFIG.bots.chaseRange * CONFIG.bots.chaseRange;
-    for (const other of world.allCells()) {
+    let preyD2 = chaseRange * chaseRange;
+    for (const other of cells) {
       if (other.owner === this) continue;
-      if (other.mass * CONFIG.eat.sizeFactor > myMass) continue;
+      if (other.mass * eat > myMass) continue;      // we can't eat it
+      if (other.mass < minPreyMass) continue;        // not worth it
+      if (other.mass / 2 * eat > myMass / Math.max(1, this.cells.length)) continue; // risky
       const d2 = dist2(me.x, me.y, other.x, other.y);
       if (d2 < preyD2) {
         preyD2 = d2;
@@ -93,24 +140,29 @@ export class Bot {
       }
     }
     if (prey) {
-      this.targetX = prey.x;
-      this.targetY = prey.y;
-      // Occasionally split to grab prey.
+      // Lead the target slightly instead of chasing its current position.
+      this.targetX = prey.x + (prey.vx || 0) * 0.4;
+      this.targetY = prey.y + (prey.vy || 0) * 0.4;
+      // Split to grab prey: odds and reach scale with aggression.
+      const splitOdds = CONFIG.bots.splitChaseOdds * (0.15 + 1.7 * this.aggression);
+      const splitDist = 350 * (0.7 + 0.6 * this.aggression);
       if (
         this.cells.length < 4 &&
         myMass > CONFIG.mass.minSplit * 2 &&
-        Math.random() < CONFIG.bots.splitChaseOdds &&
-        preyD2 < 350 * 350
+        Math.random() < splitOdds &&
+        preyD2 < splitDist * splitDist &&
+        prey.mass * eat < myMass / 2 // the half we throw must be able to eat it
       ) {
         world.splitOwner(this);
       }
       return;
     }
 
-    // 3) Wander toward food clusters (sample a few foods, head to nearest-ish).
+    // 3) Farm: head to food. High greed = tight bee-line, low greed = wander.
+    const samples = 4 + Math.round(this.greed * 4);
     let best = null;
     let bestD2 = Infinity;
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < samples; i++) {
       const f = world.randomFood();
       if (!f) break;
       const d2 = dist2(me.x, me.y, f.x, f.y);
@@ -119,9 +171,10 @@ export class Bot {
         best = f;
       }
     }
+    const wander = 150 + (1 - this.greed) * 600;
     if (best) {
-      this.targetX = best.x + randRange(-150, 150);
-      this.targetY = best.y + randRange(-150, 150);
+      this.targetX = best.x + randRange(-wander, wander);
+      this.targetY = best.y + randRange(-wander, wander);
     } else {
       this.targetX = randRange(0, CONFIG.world.width);
       this.targetY = randRange(0, CONFIG.world.height);

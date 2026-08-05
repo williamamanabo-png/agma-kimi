@@ -40,7 +40,10 @@ export class Cell {
     let my = 0;
     if (d > 1) {
       // Slow down as we near the target so the cell "centers" under the cursor.
-      const proximity = Math.min(1, d / CONFIG.speed.slowNearMouse);
+      // Smoothstep ease: zero slope at the full-speed edge (no braking kink)
+      // and a soft asymptotic settle on the cursor. First-order, no overshoot.
+      const t = Math.min(1, d / CONFIG.speed.slowNearMouse);
+      const proximity = t * t * (3 - 2 * t);
       mx = (dx / d) * spd * proximity;
       my = (dy / d) * spd * proximity;
     }

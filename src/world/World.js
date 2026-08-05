@@ -45,6 +45,7 @@ export class World {
   respawnBot(bot) {
     bot.dead = false;
     bot.cells = [];
+    if (bot.rollPersonality) bot.rollPersonality(); // fresh playstyle per life
     this.placeOwnerWithCell(bot, randRange(CONFIG.mass.botStartMin, CONFIG.mass.botStartMax));
   }
 

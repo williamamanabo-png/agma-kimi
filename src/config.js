@@ -44,9 +44,9 @@ export const CONFIG = {
     base: 550,
     minFactor: 0.32,        // biggest cells move at base*minFactor
     radiusForMin: 700,      // radius at which minFactor is reached
-    slowNearMouse: 150,     // full speed only when target is farther than this (world units)
-    splitImpulse: 1000,     // [guessed] initial velocity of the split-off half
-    splitFriction: 5.2,     // 1/s exponential damping on impulse
+    slowNearMouse: 200,     // full speed only when target is farther than this (world units)
+    splitImpulse: 1250,     // [guessed] initial velocity of the split-off half
+    splitFriction: 4.6,     // 1/s exponential damping; pop distance = impulse/friction (~272)
     ejectImpulse: 1300,     // [guessed]
     ejectFriction: 4.0,
   },
