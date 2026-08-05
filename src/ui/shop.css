@@ -9,6 +9,14 @@
   z-index: 45;
 }
 #shopModal[hidden] { display: none; }
+/* Fade + slide-down each time the modal opens (replays when [hidden] is removed) */
+#shopModal:not([hidden]) #shopCard {
+  animation: shopIn 0.3s ease-out;
+}
+@keyframes shopIn {
+  from { opacity: 0; transform: translateY(-25px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 #shopCard {
   position: relative;
   width: min(880px, 94vw);
@@ -33,7 +41,7 @@
 }
 #shopClose:hover { color: #ff9eb3; }
 
-/* ----- Header: dark-brown wooden bar with gold shimmering SHOP ----- */
+/* ----- Header: dark-brown wooden bar with gold SHOP title image ----- */
 #shopHeader {
   display: flex;
   align-items: center;
@@ -49,22 +57,11 @@
     0 2px 6px rgba(0, 0, 0, 0.5);
 }
 #shopTitle {
-  position: relative;
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  background: linear-gradient(100deg,
-    #b8860b 0%, #ffd54f 22%, #fff6c8 38%, #ffd54f 52%, #b8860b 70%, #ffd54f 100%);
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 2px 0 #3a1c05) drop-shadow(0 0 6px rgba(255, 200, 60, 0.25));
-  animation: shopShimmer 3.2s linear infinite;
-}
-@keyframes shopShimmer {
-  0% { background-position: 120% 0; }
-  100% { background-position: -120% 0; }
+  max-width: 190px;
+  height: auto;
+  object-fit: contain;
+  align-self: center;
+  filter: drop-shadow(0 2px 0 rgba(58, 28, 5, 0.9)) drop-shadow(0 0 6px rgba(255, 200, 60, 0.25));
 }
 #shopTabs { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
 .shopTab {
@@ -78,7 +75,7 @@
   border-radius: 6px;
   cursor: pointer;
   font-size: 13px;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  transition: all 0.5s ease;
 }
 /* Real agma tab icons (bootstrap2.css ::before pattern, keyed off data-shop) */
 .shopTab::before {
@@ -106,7 +103,8 @@
 .shopTab:hover {
   background: rgba(255, 180, 60, 0.18);
   color: #ffe2ae;
-  transform: translateY(-1px);
+  transform: translateY(-1px) scale(1.05);
+  filter: brightness(1.2);
 }
 .shopTab.active {
   background: linear-gradient(180deg, rgba(255, 170, 40, 0.4), rgba(200, 110, 10, 0.35));
@@ -259,10 +257,10 @@
   text-align: center;
   color: #222;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .shopItem:hover {
-  transform: translateY(-4px);
+  transform: translateY(-3px);
   box-shadow:
     0 8px 18px rgba(0, 0, 0, 0.5),
     0 0 0 1px rgba(255, 190, 60, 0.5),
@@ -296,31 +294,33 @@
 }
 .shopItem .price.free { color: #2e7d32; }
 .buyBtn {
-  background: linear-gradient(180deg, #a9825a 0%, #8d6e63 45%, #6d4c41 100%);
-  color: #ffe082;
-  border: 1px solid #4e342e;
+  background: url('/img/buy.png') no-repeat center / contain;
+  background-color: transparent;
+  color: #ffcd2e;
+  border: 0;
   border-radius: 5px;
-  padding: 4px 18px;
+  padding: 8px 26px;
   font-weight: 700;
+  text-transform: uppercase;
   cursor: pointer;
   font-size: 12px;
-  box-shadow: inset 0 1px 0 rgba(255, 224, 178, 0.45), 0 2px 3px rgba(0, 0, 0, 0.3);
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
   transition: filter 0.12s ease, transform 0.12s ease;
 }
 .buyBtn:hover { filter: brightness(1.15); }
 .buyBtn:active { transform: translateY(1px); }
 .buyBtn.bought { animation: buyPulse 0.65s ease; }
 @keyframes buyPulse {
-  0% { box-shadow: 0 0 0 0 rgba(105, 240, 174, 0.8), inset 0 1px 0 rgba(255, 224, 178, 0.45); }
-  40% { background: linear-gradient(180deg, #43a047, #2e7d32); color: #e8f5e9; }
-  100% { box-shadow: 0 0 0 12px rgba(105, 240, 174, 0), inset 0 1px 0 rgba(255, 224, 178, 0.45); }
+  0% { filter: brightness(1); }
+  40% { filter: brightness(1.6) hue-rotate(60deg); }
+  100% { filter: brightness(1); }
 }
 .buyBtn.denied {
   background: #b71c1c;
   color: #ffcdd2;
-  border-color: #7f0000;
+  border: 1px solid #7f0000;
   font-size: 10px;
+  text-transform: none;
   animation: deniedShake 0.4s ease;
 }
 @keyframes deniedShake {

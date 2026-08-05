@@ -83,7 +83,7 @@ export const CONFIG = {
     // [bundle-verified] wheel: userZoom *= exp(deltaY * 0.0008780042971485523)
     // (= ×(10/9) per 120-delta notch), clamped ≤ 4/viewScale
     wheelFactor: 0.0008780042971485523,
-    userZoomMin: 0.25,
+    userZoomMin: 0.08,
   },
 
   bots: {

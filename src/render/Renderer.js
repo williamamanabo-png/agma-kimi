@@ -1,5 +1,17 @@
 import { CONFIG } from '../config.js';
 
+// lighten (amt > 0, toward white) or darken (amt < 0, toward black) a
+// #rrggbb color by |amt| in [0,1]; returns null for non-hex input.
+function shade(hex, amt) {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  const target = amt < 0 ? 0 : 255;
+  const p = Math.abs(amt);
+  const ch = (v) => Math.round(v + (target - v) * p);
+  return `rgb(${ch((n >> 16) & 255)},${ch((n >> 8) & 255)},${ch(n & 255)})`;
+}
+
 // Canvas renderer: white map, light-grey rounded grid, red equator line,
 // foods, viruses (spiky polygons), cells with name + mass text.
 export class Renderer {
@@ -67,6 +79,10 @@ export class Renderer {
       ctx.fillStyle = f.color;
       ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
       ctx.fill();
+      // very subtle darker rim so pellets read solid, not flat (~1px on screen)
+      ctx.strokeStyle = shade(f.color, -0.25) ?? 'rgba(0,0,0,0.22)';
+      ctx.lineWidth = 1 / cam.zoom;
+      ctx.stroke();
       // ejected pellets are ownable mass in agma: subtle outline ring
       if (f.ejected) {
         ctx.beginPath();
@@ -122,8 +138,8 @@ export class Renderer {
   }
 
   drawBorder(ctx) {
-    ctx.strokeStyle = '#f44336';
-    ctx.lineWidth = 8 / this.camera.zoom;
+    ctx.strokeStyle = '#f44336'; // red-orange, as in live captures
+    ctx.lineWidth = 6 / this.camera.zoom; // ~6px on screen at any zoom
     ctx.strokeRect(0, 0, CONFIG.world.width, CONFIG.world.height);
   }
 
@@ -155,8 +171,14 @@ export class Renderer {
       ctx.quadraticCurveTo(v.x + Math.cos(a2 - 0.1) * r * 0.95, v.y + Math.sin(a2 - 0.1) * r * 0.95, v2x, v2y);
     }
     ctx.closePath();
-    ctx.fillStyle = v.color;
+    // subtle radial gradient: lighter green core -> CONFIG.colors.virus edge
+    const grad = ctx.createRadialGradient(v.x, v.y, r * 0.15, v.x, v.y, r);
+    grad.addColorStop(0, shade(v.color, 0.4) ?? v.color);
+    grad.addColorStop(0.7, shade(v.color, 0.12) ?? v.color);
+    grad.addColorStop(1, v.color);
+    ctx.fillStyle = grad;
     ctx.fill();
+    // darker green rim
     ctx.strokeStyle = v.stroke;
     ctx.lineWidth = 6 / this.camera.zoom;
     ctx.stroke();
@@ -184,26 +206,45 @@ export class Renderer {
 
     ctx.save();
     if (spawnK < 1) ctx.globalAlpha = spawnK; // fade in alongside the scale-in
+    // subtle radial gradient (~12% lighter toward center-top) for a soft
+    // 3D-ball feel instead of a flat fill
+    const grad = ctx.createRadialGradient(
+      c.x, c.y - r * 0.3, r * 0.1,
+      c.x, c.y, r,
+    );
+    grad.addColorStop(0, shade(c.color, 0.12) ?? c.color);
+    grad.addColorStop(1, c.color);
     ctx.beginPath();
     ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
     if (c.skinImg) {
       const img = this.skinImage(c.skinImg);
       if (img && img.complete && img.naturalWidth > 0) {
-        ctx.fillStyle = c.color;
+        ctx.fillStyle = grad;
         ctx.fill();
         ctx.clip();
         ctx.drawImage(img, c.x - r, c.y - r, r * 2, r * 2);
+        // soft highlight overlay on top of the skin — shades the ball without
+        // replacing the image
+        const hl = ctx.createRadialGradient(
+          c.x, c.y - r * 0.3, r * 0.1,
+          c.x, c.y, r,
+        );
+        hl.addColorStop(0, 'rgba(255,255,255,0.2)');
+        hl.addColorStop(0.55, 'rgba(255,255,255,0)');
+        hl.addColorStop(1, 'rgba(0,0,0,0.08)');
+        ctx.fillStyle = hl;
+        ctx.fillRect(c.x - r, c.y - r, r * 2, r * 2);
         ctx.restore();
         ctx.save();
         if (spawnK < 1) ctx.globalAlpha = spawnK;
         ctx.beginPath();
         ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
       } else {
-        ctx.fillStyle = c.color;
+        ctx.fillStyle = grad;
         ctx.fill();
       }
     } else {
-      ctx.fillStyle = c.color;
+      ctx.fillStyle = grad;
       ctx.fill();
     }
     // subtle darker ring, not a thick border (live capture: barely-there)
@@ -220,7 +261,10 @@ export class Renderer {
     const screenR = size * this.camera.zoom;
     const showText = screenR > (single ? 10 : 20) && (size > 60 || (single && size >= 30));
     if (showText) {
-      const fontPx = Math.max(12, r * 0.36);
+      // cap the font in SCREEN space (~64px) — without this a mega-cell draws
+      // ~800px-font stroked text every frame and tanks the frame rate.
+      const maxWorldFont = 64 / Math.max(this.camera.zoom, 1e-4);
+      const fontPx = Math.min(Math.max(12, r * 0.36), maxWorldFont);
       ctx.font = `bold ${fontPx}px ${CONFIG.ui.canvasFont}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
