@@ -36,6 +36,23 @@
 /* tab rows */
 .tabRow { display: flex; gap: 4px; margin-bottom: 12px; }
 .tabRow.three .mTab { flex: 1; }
+/* login panel: real site uses a dark full-width segmented control at the very top */
+#loginPanel .tabRow.loginTabs {
+  gap: 0;
+  margin: -12px -14px 12px; /* bleed to panel edges: control spans full width */
+  background: #141519;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 6px 6px 0 0;
+  overflow: hidden;
+}
+#loginPanel .tabRow.loginTabs .mTab {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 12px 0;
+  font-size: 15px;
+}
+#loginPanel .tabRow.loginTabs .mTab.active { background: #1e2026; }
 .mTab {
   flex: 1;
   background: rgba(0, 0, 0, 0.35);
@@ -48,14 +65,21 @@
 }
 .mTab.active { background: rgba(0, 0, 0, 0.6); color: #ff9800; font-weight: 700; }
 
+/* login panel: tall dark panel, shoutout pinned to the bottom */
+#loginPanel {
+  display: flex;
+  flex-direction: column;
+  min-height: 520px;
+}
+
 /* login form */
 #loginPanel input {
   width: 100%;
   padding: 10px 12px;
   margin-bottom: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 4px;
-  background: rgba(0, 0, 0, 0.5);
+  background: #1a1a1d;
   color: #fff;
   font-size: 14px;
   outline: none;
@@ -90,13 +114,14 @@
 }
 .guestBtn:hover { background: rgba(76, 175, 80, 0.1); }
 #shoutout {
-  margin-top: 18px;
+  margin-top: auto; /* pin to panel bottom like the real tall login panel */
   padding: 10px;
-  border: 1px solid rgba(255, 215, 0, 0.25);
+  border: 1px solid rgba(255, 215, 0, 0.4);
   border-radius: 5px;
-  background: rgba(255, 215, 0, 0.06);
-  font-size: 12px;
-  color: #ffd700;
+  background: rgba(30, 30, 47, 0.85);
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+  font-size: 13px;
+  color: #ffcc33;
   text-align: center;
 }
 #shoutout > div { margin-top: 8px; display: flex; gap: 8px; justify-content: center; }
@@ -107,8 +132,20 @@
   font-weight: 700;
   cursor: pointer;
 }
-.shoutName { background: #ffd700; color: #5a4400; }
-.shoutGift { background: #4caf50; color: #fff; }
+.shoutName {
+  background: linear-gradient(180deg, #f5e052, #d4ba00);
+  color: #111;
+  border: 2px solid #ffe600;
+  border-radius: 3px;
+  box-shadow: 0 0 15px rgba(255, 230, 0, 0.5);
+}
+.shoutGift {
+  background: linear-gradient(180deg, #0bfa4c, #09be34);
+  color: #0f0f0f;
+  border: 2px solid #00ff2a;
+  border-radius: 8px;
+  box-shadow: 0 0 12px rgba(0, 255, 42, 0.5);
+}
 
 /* center / main panel */
 #mainPanel { text-align: center; }
@@ -388,5 +425,6 @@ body.menu-mode #massLabel { display: none; }
   #menu.mobile-show-login #mobileNav,
   #menu.mobile-show-server #mobileNav { display: none; }
   #mobileNav { display: flex; }
-  .circleBtn { right: -40px; }
+  .circleBtn { right: 6px; top: 8px; }
+  .qBtn { top: 74px; }
 }

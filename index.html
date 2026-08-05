@@ -104,17 +104,26 @@
 
     <div id="deathOverlay" hidden>
       <div id="deathCard">
-        <h1>GAME OVER</h1>
+        <h1>K.O.</h1>
+        <div id="dsLevelRow">
+          <span id="dsLevelBadge" title="Level">1</span>
+          <div id="dsXpWrap">
+            <div id="dsXpBarWrap"><div id="dsXpBar"></div></div>
+            <span id="dsXpPct">0%</span>
+          </div>
+        </div>
         <div id="deathStatsGrid">
+          <div class="dsRow"><span><img class="dsIcon" src="/img/svg/time_played.svg" alt="" /> Time played</span><b id="dsTime">0:00</b></div>
+          <div class="dsRow"><span><img class="dsIcon" src="/img/svg/rank.svg" alt="" /> Your rank</span><b id="dsRank">#–</b></div>
           <div class="dsRow"><span>Mass eaten</span><b id="dsMass">0</b></div>
           <div class="dsRow"><span>Cells eaten</span><b id="dsCells">0</b></div>
-          <div class="dsRow"><span>Time alive</span><b id="dsTime">0:00</b></div>
-          <div class="dsRow"><span>Best position</span><b id="dsRank">#–</b></div>
           <div class="dsRow"><span>Coins earned</span><b id="dsCoins">0</b></div>
         </div>
         <div id="deathBtns">
-          <button id="respawnBtn">CONTINUE</button>
-          <button id="deathMenuBtn">MENU</button>
+          <button id="deathMenuBtn" title="Back to menu"><img src="/img/svg/logout_user.svg" alt="Menu" /></button>
+          <button id="dsWheelBtn" class="dsIconBtn" title="Wheel of Fortune" disabled><img src="/img/svg/wheel.svg" alt="Wheel" /></button>
+          <button id="dsFriendsBtn" class="dsIconBtn" title="Friendlist" disabled><img src="/img/svg/friendlist_icon.svg" alt="Friends" /></button>
+          <button id="respawnBtn" title="Respawn"><img src="/img/svg/user_respawn.svg" alt="Respawn" /></button>
         </div>
       </div>
     </div>
@@ -126,7 +135,7 @@
 
     <!-- LEFT: login panel -->
     <section id="loginPanel" class="menu-panel">
-      <div class="tabRow">
+      <div class="tabRow loginTabs">
         <button class="mTab active" id="loginTab">Login</button>
         <button class="mTab" id="regTab">Register</button>
       </div>
@@ -155,7 +164,7 @@
       </div>
 
       <div id="shoutout">
-        Random G-Member Shoutout Of the Day:
+        🎉 Random G-Member Shoutout Of the Day:
         <div><button class="shoutName">Boxing</button><button class="shoutGift">Gift $</button></div>
       </div>
     </section>

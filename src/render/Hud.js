@@ -138,6 +138,10 @@ export class Hud {
     document.getElementById('dsTime').textContent = `${mins}:${String(secs).padStart(2, '0')}`;
     document.getElementById('dsRank').textContent = `#${stats.bestRank || '–'}`;
     document.getElementById('dsCoins').textContent = String(stats.coins);
+    // dashboard row: level badge + xp bar derived from run earnings
+    const xpPct = clamp(Math.round(((stats.mass + stats.coins * 10) % 1000) / 10), 3, 100);
+    document.getElementById('dsXpBar').style.width = `${xpPct}%`;
+    document.getElementById('dsXpPct').textContent = `${xpPct}%`;
     this.el.deathOverlay.hidden = false;
   }
   hideDeath() {

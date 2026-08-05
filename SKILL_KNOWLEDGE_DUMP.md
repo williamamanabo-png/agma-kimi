@@ -139,3 +139,4 @@ Per-round scores appended here.
 |---|---|---|---|
 | 17:00 | 42ecece | 37.7% | baseline after subagent polish round |
 | 17:35 | a84a8d0..af1ef49 | STRUCT 47.4% (login 42.3/main 69.4/server 62.6/dc 15.1) | F1/F2/F3 real-CSS round; structural metric added — content-noisy region scores are misleading, STRUCT is primary |
+| 18:10 | 0de1f3e..HEAD | skins flow complete | Skins btn→shop(skins tab) w/ real tab icons; catalog browser (202 real skins, pager); selected skin renders on cell + action-bar preview |
