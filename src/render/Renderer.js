@@ -141,13 +141,9 @@ export class Renderer {
     ctx.strokeStyle = '#f44336'; // red-orange, as in live captures
     ctx.lineWidth = 6 / this.camera.zoom; // ~6px on screen at any zoom
     ctx.strokeRect(0, 0, CONFIG.world.width, CONFIG.world.height);
-    // real agma draws a red VERTICAL line down the map's horizontal center
-    // (visible in how_to_play.png at x=718). The earlier doc wrongly claimed a
-    // horizontal equator line; the correct line is vertical.
-    ctx.beginPath();
-    ctx.moveTo(CONFIG.world.width / 2, 0);
-    ctx.lineTo(CONFIG.world.width / 2, CONFIG.world.height);
-    ctx.stroke();
+    // NOTE: no center line. Verified 2026-08-05 by scanning the real capture
+    // (agma_menu_desktop.png) — zero red columns/rows across the play area.
+    // The line seen in how_to_play.png was a transient element, not a feature.
   }
 
   drawVirus(ctx, v, now) {
