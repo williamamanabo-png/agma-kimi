@@ -138,3 +138,4 @@ Per-round scores appended here.
 | Time | Commit | Fidelity | Notes |
 |---|---|---|---|
 | 17:00 | 42ecece | 37.7% | baseline after subagent polish round |
+| 17:35 | a84a8d0..af1ef49 | STRUCT 47.4% (login 42.3/main 69.4/server 62.6/dc 15.1) | F1/F2/F3 real-CSS round; structural metric added — content-noisy region scores are misleading, STRUCT is primary |

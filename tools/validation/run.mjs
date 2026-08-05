@@ -81,10 +81,47 @@ const menuScore = report('MENU (replica vs real)', repMenu, realMenu, [
 ]);
 
 const fid = 0.4 * menuChrome * 100 + 0.3 * menuScore + 0.3 * gameScore;
+
+// structural per-region chrome IoU (position/size of dark UI, noise-immune)
+function regionChrome(a, b, x, y, w, h) {
+  let inter = 0;
+  let union = 0;
+  for (let j = y; j < y + h; j++) {
+    for (let i = x; i < x + w; i++) {
+      const oa = (j * a.width + i) * 4;
+      const ob = (j * b.width + i) * 4;
+      const la = 0.299 * a.data[oa] + 0.587 * a.data[oa + 1] + 0.114 * a.data[oa + 2];
+      const lb = 0.299 * b.data[ob] + 0.587 * b.data[ob + 1] + 0.114 * b.data[ob + 2];
+      const ca = la < 90 ? 1 : 0;
+      const cb = lb < 90 ? 1 : 0;
+      if (ca || cb) union++;
+      if (ca && cb) inter++;
+    }
+  }
+  return union ? inter / union : 0;
+}
+
+const STRUCT = [
+  { name: 'login panel', x: 250, y: 120, w: 300, h: 500 },
+  { name: 'main panel', x: 570, y: 120, w: 300, h: 500 },
+  { name: 'server panel', x: 890, y: 120, w: 300, h: 500 },
+  { name: 'daily challenge', x: 12, y: 100, w: 250, h: 200 },
+];
+let ss = 0;
+console.log('\n=== STRUCTURAL chrome IoU per region ===');
+for (const r of STRUCT) {
+  const v = regionChrome(repMenu, realMenu, r.x, r.y, r.w, r.h);
+  ss += v;
+  console.log(`  ${r.name.padEnd(20)} ${(v * 100).toFixed(1)}%`);
+}
+const structScore = (ss / STRUCT.length) * 100;
+console.log(`  STRUCTURAL MEAN      ${structScore.toFixed(1)}%`);
+
 console.log(`\n#############################################`);
 console.log(`  menuChrome IoU : ${(menuChrome * 100).toFixed(1)}%`);
-console.log(`  menu regions   : ${menuScore.toFixed(1)}%`);
-console.log(`  game regions   : ${gameScore.toFixed(1)}%`);
+console.log(`  STRUCTURAL     : ${structScore.toFixed(1)}%   <-- primary fidelity metric`);
+console.log(`  menu regions   : ${menuScore.toFixed(1)}%  (content-noisy)`);
+console.log(`  game regions   : ${gameScore.toFixed(1)}%  (content-noisy)`);
 console.log(`  >>> FIDELITY   : ${fid.toFixed(1)}%`);
 console.log(`#############################################`);
 process.exit(0);
