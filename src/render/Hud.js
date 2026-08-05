@@ -61,10 +61,16 @@ export class Hud {
           document.getElementById('chatCmdPanel').hidden = false;
           this.addChatLine('<span class="sys">Commands listed in the panel.</span>');
           return;
-        case '/claim':
-          this.world.wallet += 100;
-          this.addChatLine('<span class="sys">Claimed 100 free daily coins!</span>');
+        case '/claim': {
+          // real agma: +2000 free coins, daily-login streak, broadcast-style system message
+          this.claimStreak = (this.claimStreak ?? 0) + 1;
+          this.world.wallet += 2000;
+          const name = this.escape(this.world.player?.name ?? 'you');
+          this.addChatLine(
+            `<span class="sys">📣 ${name} just claimed +2000 free coins using the /claim command. Daily login streak: ${this.claimStreak} day${this.claimStreak === 1 ? '' : 's'}.</span>`,
+          );
           return;
+        }
         case '/rank': {
           const rows = this.world.leaderboard();
           const rank = rows.findIndex((r) => r.isPlayer) + 1;
