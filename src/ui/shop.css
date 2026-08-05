@@ -250,13 +250,16 @@
 /* ----- Item cards: light, colored art, gold price w/ coin, wooden Buy ----- */
 .shopItem {
   position: relative;
-  background: linear-gradient(180deg, #fdfdff 0%, #cfe3f7 55%, #b7d6f2 100%);
-  border: 1px solid rgba(90, 130, 170, 0.45);
+  background: linear-gradient(180deg, #f2fbff 0%, #dbeaf5 58%, #c2ddf0 100%);
+  border: 1px solid rgba(90, 130, 170, 0.5);
   border-radius: 8px;
   padding: 10px;
   text-align: center;
   color: #222;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -8px 14px rgba(120, 160, 200, 0.22);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .shopItem:hover {
@@ -264,18 +267,34 @@
   box-shadow:
     0 8px 18px rgba(0, 0, 0, 0.5),
     0 0 0 1px rgba(255, 190, 60, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -8px 14px rgba(120, 160, 200, 0.28);
 }
 .shopItem .itemArt {
-  width: 64px;
-  height: 64px;
+  width: 60px;
+  height: 60px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+  margin: 2px auto 0;
+  display: block;
+  filter:
+    drop-shadow(0 3px 3px rgba(20, 40, 70, 0.35))
+    drop-shadow(0 0 5px rgba(255, 255, 255, 0.55));
   transition: transform 0.16s ease;
 }
 .shopItem:hover .itemArt { transform: scale(1.08); }
-.shopItem h4 { font-size: 12px; margin: 6px 0 2px; color: #1a1a1a; }
-.shopItem .sub { font-size: 10px; color: #5c6b7a; min-height: 12px; }
+.shopItem h4 {
+  font-size: 12px;
+  font-weight: 800;
+  margin: 6px 0 2px;
+  color: #14405f;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.shopItem .sub {
+  font-size: 10px;
+  font-style: italic;
+  color: #6b7c8c;
+  min-height: 12px;
+}
 .shopItem .price {
   display: inline-flex;
   align-items: center;
@@ -288,8 +307,8 @@
   text-shadow: 0 1px 0 rgba(255, 240, 180, 0.8);
 }
 .shopItem .price .coinIco {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   object-fit: contain;
 }
 .shopItem .price.free { color: #2e7d32; }
@@ -329,6 +348,43 @@
   40% { transform: translateX(4px); }
   60% { transform: translateX(-3px); }
   80% { transform: translateX(3px); }
+}
+
+/* ----- Wearables tab: paginated card grid ----- */
+.shopWearablesPanel {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.shopWearableGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  padding: 2px;
+}
+.wearableItem .wearableOwned {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(30, 90, 40, 0.92);
+  border: 1px solid rgba(140, 220, 150, 0.6);
+  border-radius: 4px;
+  color: #d7ffd9;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 5px;
+  pointer-events: none;
+}
+.shopWearablesPanel .skin-tab-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid rgba(255, 166, 0, 0.22);
+  border-bottom: 0;
 }
 
 /* ----- Styled tooltip ----- */

@@ -253,7 +253,7 @@ export class Hud {
     ctx.clearRect(0, 0, size, size);
 
     // dark 5x5 sector grid with A-E / 1-5 labels
-    ctx.fillStyle = 'rgba(10,10,12,0.85)';
+    ctx.fillStyle = 'rgba(8,8,10,0.9)';
     ctx.fillRect(0, 0, size, size);
     ctx.strokeStyle = 'rgba(255,255,255,0.3)';
     ctx.lineWidth = 1;
@@ -297,17 +297,7 @@ export class Hud {
       ctx.strokeRect(clamp(vx, 0, size), clamp(vy, 0, size), Math.min(vw, size - vx), Math.min(vh, size - vy));
     }
 
-    // bot dots (white)
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    for (const b of this.world.bots) {
-      if (b.dead) continue;
-      const c = b.centroid;
-      ctx.beginPath();
-      ctx.arc(c.x * sx, c.y * sy, 1.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // player dot (bright green)
+    // player dot only (real minimap shows own cell color, no other entities)
     const p = this.world.player;
     if (p && p.cells.length) {
       let x = 0;
@@ -318,7 +308,7 @@ export class Hud {
       }
       x /= p.cells.length;
       y /= p.cells.length;
-      ctx.fillStyle = '#0aff0a';
+      ctx.fillStyle = p.color || '#0aff0a';
       ctx.beginPath();
       ctx.arc(clamp(x * sx, 2, size - 2), clamp(y * sy, 2, size - 2), 2.6, 0, Math.PI * 2);
       ctx.fill();

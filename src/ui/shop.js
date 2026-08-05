@@ -1,5 +1,5 @@
 import './shop.css';
-import { SKIN_CATALOG, COLOR_SKINS } from './skins-data.js';
+import { SKIN_CATALOG, COLOR_SKINS, WEARABLES } from './skins-data.js';
 
 // Shop module — owns the shop modal DOM inside #shopModal.
 // API surface (stable, consumed by main.js):
@@ -27,10 +27,9 @@ export const SHOP_ITEMS = {
   // The Skins tab renders the SKIN_CATALOG browser (sub-tabs + pager) instead
   // of purchasable item cards, so it has no entries here.
   skins: [],
-  wearables: [
-    { name: 'Hats', sub: '(coming soon)', price: 5000, img: '/img/agmalogo_a.png', tip: 'Wearable hats for your cell.', grant: null },
-    { name: 'Crowns', sub: '(coming soon)', price: 12000, img: '/img/agmalogo_a.png', tip: 'Royal crowns.', grant: null },
-  ],
+  // The Wearables tab renders the full WEARABLES catalog (74 items) as a
+  // paginated card grid, so it has no stub entries here.
+  wearables: [],
   abilities: [
     { name: 'Max Split (Z)', sub: '', price: 0, img: '/img/store/speed-min.png', tip: 'Split to the max instantly.', grant: null },
     { name: 'Double Split (D)', sub: '', price: 0, img: '/img/store/speed-min.png', tip: 'Split into 4 pieces.', grant: null },
@@ -244,12 +243,110 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     shopItems.appendChild(panel);
   }
 
+  // ----- Wearables tab: paginated card grid over the full WEARABLES catalog -----
+  const WEARABLE_PAGE_SIZE = 16;
+  let wearablePage = 0;
+  const wearableCounts = {}; // wearable id -> owned count (inventory display only)
+
+  function wearableCard(w) {
+    const div = document.createElement('div');
+    div.className = 'shopItem wearableItem';
+    div.innerHTML =
+      `<img class="itemArt" src="${w.img}" alt="">` +
+      `<h4>${w.name}</h4>` +
+      `<div class="sub">Wearable</div>` +
+      `<span class="price"><img class="coinIco" src="/img/coinShop.png" alt="">${w.price.toLocaleString()}</span>` +
+      `<button class="buyBtn">Buy</button>` +
+      `<span class="wearableOwned" hidden></span>`;
+    div.addEventListener('mouseenter', () => showTooltip(div, `${w.name} — wearable for your cell.`));
+    div.addEventListener('mouseleave', hideTooltip);
+    const ownedBadge = div.querySelector('.wearableOwned');
+    const syncOwned = () => {
+      const n = wearableCounts[w.id] ?? 0;
+      ownedBadge.hidden = n === 0;
+      ownedBadge.textContent = `Owned: ${n}`;
+    };
+    syncOwned();
+    const buyBtn = div.querySelector('.buyBtn');
+    buyBtn.addEventListener('click', () => {
+      if (w.price > world.wallet) {
+        buyBtn.textContent = 'Not enough coins';
+        buyBtn.classList.add('denied');
+        setTimeout(() => {
+          buyBtn.textContent = 'Buy';
+          buyBtn.classList.remove('denied');
+        }, 900);
+        return;
+      }
+      world.wallet -= w.price;
+      document.getElementById('shopCoinCount').textContent = world.wallet.toLocaleString();
+      wearableCounts[w.id] = (wearableCounts[w.id] ?? 0) + 1;
+      syncOwned();
+      buyBtn.classList.remove('bought');
+      void buyBtn.offsetWidth; // restart the pulse animation on repeat buys
+      buyBtn.classList.add('bought');
+      setTimeout(() => buyBtn.classList.remove('bought'), 700);
+      hud.addChatLine(`<span class="sys">Purchased ${w.name}!</span>`);
+    });
+    return div;
+  }
+
+  function renderWearableBrowser() {
+    shopItems.innerHTML = '';
+    const panel = document.createElement('div');
+    panel.className = 'shopWearablesPanel';
+
+    const grid = document.createElement('div');
+    grid.className = 'shopWearableGrid';
+    const pageCount = Math.max(1, Math.ceil(WEARABLES.length / WEARABLE_PAGE_SIZE));
+    wearablePage = Math.min(Math.max(wearablePage, 0), pageCount - 1);
+    const pageItems = WEARABLES.slice(
+      wearablePage * WEARABLE_PAGE_SIZE,
+      (wearablePage + 1) * WEARABLE_PAGE_SIZE,
+    );
+    for (const w of pageItems) grid.appendChild(wearableCard(w));
+    panel.appendChild(grid);
+
+    // Orange pager: First / Prev / Page X / Y / Next / Last
+    const pager = document.createElement('div');
+    pager.className = 'skin-tab-pager';
+    const addPagerBtn = (label, target, disabled) => {
+      const b = document.createElement('button');
+      b.className = 'skin-tab-pager-btn';
+      b.textContent = label;
+      b.disabled = disabled;
+      b.addEventListener('click', () => {
+        wearablePage = target;
+        renderWearableBrowser();
+      });
+      pager.appendChild(b);
+    };
+    const atFirst = wearablePage === 0;
+    const atLast = wearablePage >= pageCount - 1;
+    addPagerBtn('First', 0, atFirst);
+    addPagerBtn('Prev', wearablePage - 1, atFirst);
+    const pageLabel = document.createElement('span');
+    pageLabel.className = 'skin-tab-pager-label';
+    pageLabel.textContent = `Page ${wearablePage + 1} / ${pageCount}`;
+    pager.appendChild(pageLabel);
+    addPagerBtn('Next', wearablePage + 1, atLast);
+    addPagerBtn('Last', pageCount - 1, atLast);
+    panel.appendChild(pager);
+
+    shopItems.appendChild(panel);
+  }
+
   // ----- Item grid -----
   function renderShopItems() {
     document.getElementById('shopCoinCount').textContent = world.wallet.toLocaleString();
     if (currentShopTab === 'skins') {
       hideTooltip();
       renderSkinBrowser();
+      return;
+    }
+    if (currentShopTab === 'wearables') {
+      hideTooltip();
+      renderWearableBrowser();
       return;
     }
     shopItems.innerHTML = '';

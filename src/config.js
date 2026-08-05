@@ -56,7 +56,10 @@ export const CONFIG = {
     cooldownSeconds: 14,
     cooldownPerMass: 0.012,
     cooldownCap: 30,
-    overlapFactor: 0.55,    // centers closer than (r1+r2)*this -> merge
+    overlapFactor: 0.7,     // centers closer than (r1+r2)*this -> merge (0.55 needed a deep stack parallel cursor-chasing never produces)
+    repelStiffness: 12,     // 1/s relaxation: own cells stay solid (no overlap) while mergeTimer > 0
+    attractSpeed: 170,      // world-units/s per cell: gentle pull once both cells are merge-ready
+    attractRangeFactor: 1.6,// pull applies when centers closer than (r1+r2)*this
   },
 
   eat: {

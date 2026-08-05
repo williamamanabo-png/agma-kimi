@@ -123,6 +123,7 @@ export class World {
 
     this.resolveEating();
     this.resolveViruses();
+    this.resolveOwnCellCollisions(dt);
     this.resolveMerges();
     this.applyDecay(dt);
 
@@ -365,6 +366,49 @@ export class World {
   }
 
   // ---------- merging own cells ----------
+  // While either mergeTimer runs, own cells are solid to each other (split
+  // halves separate, then rest edge-to-edge like in agma). Once both are
+  // merge-ready, a gentle pull brings them into the overlap resolveMerges
+  // needs — cells chasing the same cursor otherwise drift in parallel at
+  // identical speed and never meet.
+  resolveOwnCellCollisions(dt) {
+    for (const o of this.allOwners()) {
+      const cells = o.cells;
+      for (let i = 0; i < cells.length; i++) {
+        for (let j = i + 1; j < cells.length; j++) {
+          const a = cells[i];
+          const b = cells[j];
+          let dx = b.x - a.x;
+          let dy = b.y - a.y;
+          let d = Math.sqrt(dx * dx + dy * dy);
+          const rSum = a.radius + b.radius;
+          if (a.mergeTimer > 0 || b.mergeTimer > 0) {
+            // cooldown: push apart until edges touch
+            if (d >= rSum) continue;
+            if (d < 1e-4) { dx = 1; dy = 0; d = 1; } // fresh split shares one center
+            const step = ((rSum - d) / 2) * Math.min(1, CONFIG.merge.repelStiffness * dt);
+            const nx = dx / d;
+            const ny = dy / d;
+            a.x -= nx * step;
+            a.y -= ny * step;
+            b.x += nx * step;
+            b.y += ny * step;
+          } else {
+            // merge-ready: pull together so contact actually happens
+            if (d >= rSum * CONFIG.merge.attractRangeFactor || d < 1e-4) continue;
+            const step = Math.min(d / 2, CONFIG.merge.attractSpeed * dt);
+            const nx = dx / d;
+            const ny = dy / d;
+            a.x += nx * step;
+            a.y += ny * step;
+            b.x -= nx * step;
+            b.y -= ny * step;
+          }
+        }
+      }
+    }
+  }
+
   resolveMerges() {
     for (const o of this.allOwners()) {
       if (o.cells.length < 2) continue;
@@ -377,8 +421,12 @@ export class World {
         for (let j = i + 1; j < sorted.length; j++) {
           const b = sorted[j];
           if (absorbed.has(b.id) || b.mergeTimer > 0) continue;
+          const dSq = dist2(a.x, a.y, b.x, b.y);
           const reach = (a.radius + b.radius) * CONFIG.merge.overlapFactor;
-          if (dist2(a.x, a.y, b.x, b.y) < reach * reach) {
+          const bigR = Math.max(a.radius, b.radius);
+          // merge on real overlap: edges well crossed, or the smaller
+          // cell's center inside the bigger one
+          if (dSq < reach * reach || dSq < bigR * bigR) {
             a.addMass(b.mass);
             absorbed.add(b.id);
           }
