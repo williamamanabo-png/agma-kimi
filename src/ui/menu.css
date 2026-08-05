@@ -33,6 +33,21 @@
   box-shadow: 0 6px 30px rgba(0, 0, 0, 0.5);
 }
 
+
+/* real login panel is NOT a solid card: transparent middle, dark form top +
+   shoutout card bottom (matches real 38% dark density vs solid 90%) */
+#loginPanel {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+#loginPanel .tabRow.loginTabs,
+#loginForm, #regForm {
+  background: rgba(22, 25, 30, 0.82);
+  border-radius: 6px;
+}
+#loginForm, #regForm { padding: 12px 10px; }
+
 /* tab rows */
 .tabRow { display: flex; gap: 4px; margin-bottom: 12px; }
 .tabRow.three .mTab { flex: 1; }
