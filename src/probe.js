@@ -118,6 +118,9 @@ export function installProbe({ world, camera }) {
   window.__setSeed = function (n) {
     setSeed(n);
   };
+  window.__equipWearable = function (path) {
+    world.equipWearable(path);
+  };
 
   // expose CONFIG for harness diagnostics (read-only usage)
   window.__AGMA_CONFIG = CONFIG;
