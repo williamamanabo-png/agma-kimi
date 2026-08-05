@@ -144,8 +144,13 @@ export class Hud {
     this.el.deathOverlay.hidden = true;
   }
 
-  setSkin(color) {
-    this.el.actionSkin.style.background = color;
+  setSkin(skin) {
+    // skin: a color string OR a /skins/<id>_lo.png image path
+    if (skin && skin.startsWith('/')) {
+      this.el.actionSkin.style.background = `center / cover no-repeat url("${skin}")`;
+    } else {
+      this.el.actionSkin.style.background = skin;
+    }
   }
 
   // Integrator hook: main.js calls hud.setCamera(camera) so the minimap can

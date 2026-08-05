@@ -31,9 +31,12 @@ const playerTarget = { x: CONFIG.world.width / 2, y: CONFIG.world.height / 2 };
 world.playerTarget = playerTarget;
 
 function startGame({ name, color, serverLabel }) {
-  world.spawnPlayer(name, color);
+  // if the player picked a skin image in the shop, use it as the cell skin
+  const picked = getSelectedSkinRef?.();
+  const skin = picked?.img ? { color: color, img: picked.img } : { color, img: null };
+  world.spawnPlayer(name, skin);
   document.body.classList.remove('menu-mode');
-  hud.setSkin(color);
+  hud.setSkin(skin.img ?? skin.color);
   hud.show();
   hud.hideDeath();
   document.getElementById('chatStatus').textContent = `Agma.io : Connected to server ${serverLabel}`;
@@ -234,18 +237,20 @@ loop.start();
 // openShop is wired into Menu above via a late-bound ref (Menu is constructed
 // before initShop runs) — the ref is assigned right after initShop returns.
 let openShopRef = () => {};
+let getSelectedSkinRef = null;
 
 // --- shop + action bar modules (see src/ui/shop.js, src/ui/actionbar.js) ---
 // inventory lives across lives (like an agma account)
 const inventory = { speed: 1, recombine: 1, growth: 0, freeze: 1, push: 1, virus: 0, shield: 0, portal: 0, frozenVirus: 0, goldBlock: 0, mothercell: 0 };
 
-const { openShop } = initShop({
+const { openShop, getSelectedSkin } = initShop({
   world,
   hud,
   inventory,
   onInventoryChanged: () => actionbar.renderActionBar(),
 });
 openShopRef = openShop;
+getSelectedSkinRef = getSelectedSkin;
 const actionbar = initActionBar({
   world,
   inventory,

@@ -161,6 +161,17 @@ export class Renderer {
     ctx.stroke();
   }
 
+  skinImage(src) {
+    this._skinCache ??= new Map();
+    let img = this._skinCache.get(src);
+    if (!img) {
+      img = new Image();
+      img.src = src;
+      this._skinCache.set(src, img);
+    }
+    return img;
+  }
+
   drawCell(ctx, c, now) {
     // jelly wobble: ±2.5% sinusoidal radius, per-cell phase from id (render-only)
     const wobble = 1 + 0.025 * Math.sin(now * 2.1 + c.id * 1.7);
@@ -174,8 +185,26 @@ export class Renderer {
     if (spawnK < 1) ctx.globalAlpha = spawnK; // fade in alongside the scale-in
     ctx.beginPath();
     ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
-    ctx.fillStyle = c.color;
-    ctx.fill();
+    if (c.skinImg) {
+      const img = this.skinImage(c.skinImg);
+      if (img && img.complete && img.naturalWidth > 0) {
+        ctx.fillStyle = c.color;
+        ctx.fill();
+        ctx.clip();
+        ctx.drawImage(img, c.x - r, c.y - r, r * 2, r * 2);
+        ctx.restore();
+        ctx.save();
+        if (spawnK < 1) ctx.globalAlpha = spawnK;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+      } else {
+        ctx.fillStyle = c.color;
+        ctx.fill();
+      }
+    } else {
+      ctx.fillStyle = c.color;
+      ctx.fill();
+    }
     ctx.strokeStyle = 'rgba(0,0,0,0.18)';
     ctx.lineWidth = Math.max(2, r * 0.05);
     ctx.stroke();

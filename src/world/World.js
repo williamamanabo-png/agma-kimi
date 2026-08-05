@@ -52,13 +52,18 @@ export class World {
     const margin = 300;
     const x = randRange(margin, CONFIG.world.width - margin);
     const y = randRange(margin, CONFIG.world.height - margin);
-    owner.cells.push(new Cell({ owner, x, y, mass, color: owner.color, name: owner.name, isBot: owner instanceof Bot }));
+    const cell = new Cell({ owner, x, y, mass, color: owner.color, name: owner.name, isBot: owner instanceof Bot });
+    if (owner.skinImg) cell.skinImg = owner.skinImg;
+    owner.cells.push(cell);
   }
 
-  spawnPlayer(name, color) {
+  spawnPlayer(name, skin) {
+    // skin: { color, img? } — img is a /skins/<id>_lo.png path from the shop
+    const s = typeof skin === 'string' ? { color: skin, img: null } : skin;
     this.player = {
       name: name || 'Guest',
-      color,
+      color: s.color,
+      skinImg: s.img ?? null,
       cells: [],
       dead: false,
       coins: 0,

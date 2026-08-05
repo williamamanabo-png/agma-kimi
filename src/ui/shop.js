@@ -1,4 +1,5 @@
 import './shop.css';
+import { SKIN_CATALOG, COLOR_SKINS } from './skins-data.js';
 
 // Shop module — owns the shop modal DOM inside #shopModal.
 // API surface (stable, consumed by main.js):
@@ -23,10 +24,9 @@ export const SHOP_ITEMS = {
     { key: 'shield', name: 'Shield Powerup', sub: '(Protects against viruses and portals)', price: 15000, img: '/img/inv_shield5.png', tip: 'Blocks one virus split.', grant: 'shield' },
     { key: 'coinGen', name: 'Coin Generator', sub: '(max 5 per day)', price: 1000, img: '/img/gen_cash.png', tip: '+100 coins instantly.', grant: 'coinGen' },
   ],
-  skins: [
-    { name: 'Free Skins', sub: '', price: 0, img: '/img/agmalogo_a.png', tip: 'Browse the free skin catalog.', grant: null },
-    { name: 'Level Skins', sub: '', price: 0, img: '/img/agmalogo_a.png', tip: 'Unlocked by leveling up.', grant: null },
-  ],
+  // The Skins tab renders the SKIN_CATALOG browser (sub-tabs + pager) instead
+  // of purchasable item cards, so it has no entries here.
+  skins: [],
   wearables: [
     { name: 'Hats', sub: '(coming soon)', price: 5000, img: '/img/agmalogo_a.png', tip: 'Wearable hats for your cell.', grant: null },
     { name: 'Crowns', sub: '(coming soon)', price: 12000, img: '/img/agmalogo_a.png', tip: 'Royal crowns.', grant: null },
@@ -54,6 +54,13 @@ const SHOP_ANNOUNCEMENTS = [
   { img: '/img/megaphone_bg2.png', text: 'Wheel of Fortune: spin daily for free rewards!' },
 ];
 const ANNOUNCE_INTERVAL_MS = 5000;
+
+// Skin picked in the shop Skins tab; the integrator reads this to apply the
+// player's skin in-game.
+let selectedSkin = null;
+export function getSelectedSkin() {
+  return selectedSkin;
+}
 
 export function initShop({ world, hud, inventory, onInventoryChanged }) {
   const shopModal = document.getElementById('shopModal');
@@ -124,10 +131,128 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
   renderAnnouncement();
   startAnnounceTimer();
 
+  // ----- Skins tab: catalog browser (sub-tabs, circular tiles, orange pager) -----
+  const SKIN_PAGE_SIZE = 24;
+  const SKIN_SUBTABS = [
+    { key: 'free', label: 'Free' },
+    { key: 'level', label: 'Level' },
+    { key: 'buy', label: 'Buy' },
+    { key: 'gold', label: 'Gold' },
+    { key: 'custom', label: 'Custom' },
+  ];
+  let skinSubTab = 'free';
+  let skinPage = 0;
+
+  function skinTile(skinEntry) {
+    const tile = document.createElement('div');
+    tile.className = 'shopSkinTile';
+    if (selectedSkin && selectedSkin.id === skinEntry.id) tile.classList.add('selected');
+    const circle = document.createElement('div');
+    circle.className = 'shopSkinCircle';
+    if (skinEntry.color) {
+      circle.style.background = skinEntry.color;
+    } else {
+      const img = skinEntry.img ?? `/skins/${skinEntry.id}_lo.png`;
+      circle.style.backgroundImage = `url("${img}")`;
+    }
+    const name = document.createElement('div');
+    name.className = 'shopSkinName';
+    name.textContent = skinEntry.name;
+    tile.appendChild(circle);
+    tile.appendChild(name);
+    tile.addEventListener('click', () => {
+      selectedSkin = skinEntry;
+      renderSkinBrowser();
+    });
+    return tile;
+  }
+
+  function renderSkinBrowser() {
+    shopItems.innerHTML = '';
+    const panel = document.createElement('div');
+    panel.className = 'shopSkinsPanel';
+
+    // Sub-tab row: Free / Level / Buy / Gold / Custom
+    const subtabs = document.createElement('div');
+    subtabs.className = 'skin-subtabs';
+    for (const st of SKIN_SUBTABS) {
+      const btn = document.createElement('button');
+      btn.className = 'skin-subtab';
+      btn.textContent = st.label;
+      btn.classList.toggle('active', st.key === skinSubTab);
+      btn.addEventListener('click', () => {
+        skinSubTab = st.key;
+        skinPage = 0;
+        renderSkinBrowser();
+      });
+      subtabs.appendChild(btn);
+    }
+    panel.appendChild(subtabs);
+
+    const grid = document.createElement('div');
+    grid.className = 'shopSkinGrid';
+
+    if (skinSubTab === 'custom') {
+      // Real agma: custom skins are user uploads, not a browsable catalog.
+      const upload = document.createElement('div');
+      upload.className = 'shopSkinTile shopSkinUpload';
+      upload.innerHTML =
+        '<div class="shopSkinCircle uploadCircle">+</div>' +
+        '<div class="shopSkinName">Upload your own skin</div>';
+      upload.addEventListener('click', () => {
+        hud.addChatLine('<span class="sys">Custom skin upload requires an agma.io account — not available in this replica.</span>');
+      });
+      grid.appendChild(upload);
+      panel.appendChild(grid);
+      shopItems.appendChild(panel);
+      return;
+    }
+
+    const items = SKIN_CATALOG[skinSubTab] ?? [];
+    const pageCount = Math.max(1, Math.ceil(items.length / SKIN_PAGE_SIZE));
+    skinPage = Math.min(Math.max(skinPage, 0), pageCount - 1);
+    const pageItems = items.slice(skinPage * SKIN_PAGE_SIZE, (skinPage + 1) * SKIN_PAGE_SIZE);
+    for (const skinEntry of pageItems) grid.appendChild(skinTile(skinEntry));
+    panel.appendChild(grid);
+
+    // Orange pager: First / Prev / Page X / Y / Next / Last
+    const pager = document.createElement('div');
+    pager.className = 'skin-tab-pager';
+    const addPagerBtn = (label, target, disabled) => {
+      const b = document.createElement('button');
+      b.className = 'skin-tab-pager-btn';
+      b.textContent = label;
+      b.disabled = disabled;
+      b.addEventListener('click', () => {
+        skinPage = target;
+        renderSkinBrowser();
+      });
+      pager.appendChild(b);
+    };
+    const atFirst = skinPage === 0;
+    const atLast = skinPage >= pageCount - 1;
+    addPagerBtn('First', 0, atFirst);
+    addPagerBtn('Prev', skinPage - 1, atFirst);
+    const pageLabel = document.createElement('span');
+    pageLabel.className = 'skin-tab-pager-label';
+    pageLabel.textContent = `Page ${skinPage + 1} / ${pageCount}`;
+    pager.appendChild(pageLabel);
+    addPagerBtn('Next', skinPage + 1, atLast);
+    addPagerBtn('Last', pageCount - 1, atLast);
+    panel.appendChild(pager);
+
+    shopItems.appendChild(panel);
+  }
+
   // ----- Item grid -----
   function renderShopItems() {
-    shopItems.innerHTML = '';
     document.getElementById('shopCoinCount').textContent = world.wallet.toLocaleString();
+    if (currentShopTab === 'skins') {
+      hideTooltip();
+      renderSkinBrowser();
+      return;
+    }
+    shopItems.innerHTML = '';
     for (const item of SHOP_ITEMS[currentShopTab] ?? []) {
       const div = document.createElement('div');
       div.className = 'shopItem';
@@ -231,5 +356,5 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     }
   });
 
-  return { openShop, renderShopItems };
+  return { openShop, renderShopItems, getSelectedSkin };
 }
