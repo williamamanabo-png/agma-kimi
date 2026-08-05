@@ -40,14 +40,22 @@
   top: 88px;
   left: 12px;
   width: 250px;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(20, 20, 24, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 8px;
   padding: 10px 12px;
   color: #ddd;
   font-size: 12px;
 }
-#dcHeader { color: #ffd700; text-align: center; font-size: 13px; margin-bottom: 6px; }
-#dcHeader span { color: #fff; font-weight: 700; }
+#dcHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #ffd700;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+#dcHeader span { color: #ffd700; font-weight: 700; }
 #dcTask { color: #9fc5e8; margin-bottom: 6px; }
 #dcProgress { margin-bottom: 4px; }
 #dcBarWrap {
@@ -61,8 +69,18 @@
 #dcBar { height: 100%; width: 0%; background: linear-gradient(90deg, #4caf50, #8bc34a); }
 #dcPct { position: absolute; inset: 0; text-align: center; font-size: 11px; line-height: 16px; color: #fff; }
 #dcFooter { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-#dcTimer { color: #73ffd0; }
-.dcR { padding: 2px 6px; border-radius: 4px; font-weight: 700; margin-left: 3px; }
+#dcTimer { display: inline-flex; align-items: center; gap: 4px; color: #73ffd0; }
+#dcTimer img { width: 16px; height: 16px; }
+.dcR {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 700;
+  margin-left: 3px;
+}
+.dcR img { width: 14px; height: 14px; }
 .dcStar { background: rgba(255,215,0,0.2); color: #ffd700; }
 .dcCoin { background: rgba(255,138,0,0.2); color: #ff8a00; }
 .dcXp { background: rgba(100,201,255,0.2); color: #64c9ff; }
@@ -71,11 +89,13 @@
   padding: 6px 0;
   border: 0;
   border-radius: 5px;
-  background: rgba(255,255,255,0.12);
-  color: #9fc5e8;
+  background: #46586a;
+  color: #cfe3f5;
   cursor: pointer;
   font-size: 12px;
+  transition: background 0.15s ease;
 }
+#dcCheck:hover { background: #55697d; }
 
 /* top-right: friends icon + leaderboard */
 #topRight {
