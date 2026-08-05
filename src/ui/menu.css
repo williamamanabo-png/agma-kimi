@@ -40,19 +40,20 @@
 #loginPanel .tabRow.loginTabs {
   gap: 0;
   margin: -12px -14px 12px; /* bleed to panel edges: control spans full width */
-  background: #141519;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: #101014;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 6px 6px 0 0;
+  box-shadow: inset 0 0 3px 0 rgba(0, 0, 0, 0.85); /* real: 0 0 2px #2e3138 inset */
   overflow: hidden;
 }
 #loginPanel .tabRow.loginTabs .mTab {
-  background: transparent;
+  background: #131318; /* darker inactive segment */
   border: 0;
   border-radius: 0;
   padding: 12px 0;
   font-size: 15px;
 }
-#loginPanel .tabRow.loginTabs .mTab.active { background: #1e2026; }
+#loginPanel .tabRow.loginTabs .mTab.active { background: #1c1e24; }
 .mTab {
   flex: 1;
   background: rgba(0, 0, 0, 0.35);
@@ -72,35 +73,42 @@
   min-height: 560px;
 }
 
-/* login form */
+/* login form: real inputs are tall (~44px), near-black, with a subtle inner shadow */
 #loginPanel input {
   width: 100%;
+  height: 44px;
   padding: 10px 12px;
-  margin-bottom: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  margin-bottom: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 4px;
-  background: #1a1a1d;
+  background: #16161a;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
   color: #fff;
   font-size: 14px;
   outline: none;
+  box-sizing: border-box;
 }
 #loginPanel input:focus { border-color: #64c9ff; }
-.orangeBtn {
+/* real login/register submit: flat #e25e13, same orange family as PLAY */
+#loginPanel .orangeBtn {
   width: 100%;
-  padding: 11px 0;
+  height: 46px;
+  padding: 0;
   border: 0;
   border-radius: 4px;
-  background: linear-gradient(180deg, #ff9800 0%, #f57c00 100%);
+  background-color: #e25e13;
   color: #fff;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   cursor: pointer;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
-.orangeBtn:hover { filter: brightness(1.08); }
-.formLinks { margin-top: 10px; font-size: 12px; color: #8a8e96; }
-.formLinks a { color: #ff9800; text-decoration: none; }
-#guestRow { margin-top: 14px; text-align: center; }
+#loginPanel .orangeBtn:hover { filter: brightness(1.1); }
+/* real .hvnotact: two tight ~13px link lines directly under the button */
+#loginPanel .formLinks { margin-top: 12px; font-size: 13px; line-height: 1.5; color: #c9cdd4; }
+#loginPanel .formLinks p { margin: 0 0 2px; }
+#loginPanel .formLinks a { color: #ff9800; text-decoration: none; }
+#guestRow { margin-top: 12px; text-align: center; }
 /* real site has no guest CTA — keep the flow but make it a subtle link-style action */
 .guestBtn {
   padding: 4px 10px;
@@ -113,14 +121,15 @@
   cursor: pointer;
 }
 .guestBtn:hover { background: rgba(76, 175, 80, 0.1); }
+/* real #game-tips shoutout: dark #1e1e2f card, gold glow, pinned to panel bottom */
 #shoutout {
   margin-top: auto; /* pin to panel bottom like the real tall login panel */
   padding: 10px;
-  border: 1px solid rgba(255, 215, 0, 0.4);
+  border: 1px solid rgba(255, 215, 0, 0.25);
   border-radius: 5px;
-  background: rgba(30, 30, 47, 0.85);
+  background: #1e1e2f;
   box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
-  font-size: 13px;
+  font-size: 14px;
   color: #ffcc33;
   text-align: center;
 }

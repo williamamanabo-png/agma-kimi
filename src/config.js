@@ -105,8 +105,8 @@ export const CONFIG = {
     ejected: '#7ecfff',
     text: '#ffffff',
     textStroke: 'rgba(0,0,0,0.45)',
-    // food pellets: bright material-ish palette like agma
-    food: ['#f44336', '#ff8a00', '#ffd668', '#4caf50', '#64c9ff', '#bc80ff', '#ff6d8d', '#73ffd0'],
+    // food pellets: bright palette, hues sampled from live captures
+    food: ['#de4f2a', '#ff8a00', '#ffd668', '#72ed4a', '#67bef9', '#9323e7', '#dd3462', '#2c5fe8'],
     playerSkins: ['#64c9ff', '#f44336', '#ff8a00', '#4caf50', '#bc80ff', '#ff6d8d', '#73ffd0', '#ffd668'],
   },
 

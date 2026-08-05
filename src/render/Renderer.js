@@ -95,10 +95,11 @@ export class Renderer {
   }
 
   // Soft alternating rounded-square grey tiles (agma map pattern).
+  // Scale matched to live capture: ~260u pitch, ~240u squares, thin gutters.
   drawTiles(ctx, x0, y0, x1, y1) {
-    const step = 110; // tile pitch
-    const size = 92; // rounded square size
-    const rad = 14;
+    const step = 260; // tile pitch
+    const size = 240; // rounded square size
+    const rad = 26;
     const { tileA, tileB } = CONFIG.colors;
     for (let gx = Math.floor(x0 / step) * step; gx < x1 + step; gx += step) {
       for (let gy = Math.floor(y0 / step) * step; gy < y1 + step; gy += step) {
@@ -205,16 +206,19 @@ export class Renderer {
       ctx.fillStyle = c.color;
       ctx.fill();
     }
-    ctx.strokeStyle = 'rgba(0,0,0,0.18)';
-    ctx.lineWidth = Math.max(2, r * 0.05);
+    // subtle darker ring, not a thick border (live capture: barely-there)
+    ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+    ctx.lineWidth = Math.max(1.5, r * 0.025);
     ctx.stroke();
 
     // name + mass text (Ubuntu like agma's canvas text).
     // [bundle-verified gate]: text drawn when size*viewScale > (singleCell ? 10 : 20)
     // AND (size > 60, or singleCell && size >= 30).
     const single = c.owner.cells.length === 1;
-    const screenR = r * this.camera.zoom;
-    const showText = screenR > (single ? 10 : 20) && (r > 60 || (single && r >= 30));
+    // gate on base size (bundle uses this.size), not the wobble/pop-animated r
+    const size = c.radius;
+    const screenR = size * this.camera.zoom;
+    const showText = screenR > (single ? 10 : 20) && (size > 60 || (single && size >= 30));
     if (showText) {
       const fontPx = Math.max(12, r * 0.36);
       ctx.font = `bold ${fontPx}px ${CONFIG.ui.canvasFont}`;
@@ -223,15 +227,16 @@ export class Renderer {
       ctx.fillStyle = CONFIG.colors.text;
       ctx.strokeStyle = CONFIG.colors.textStroke;
       ctx.lineWidth = fontPx * 0.12;
-      ctx.strokeText(c.name, c.x, c.y - (r > 90 ? fontPx * 0.45 : 0));
-      ctx.fillText(c.name, c.x, c.y - (r > 90 ? fontPx * 0.45 : 0));
-      // split cells show mass under the name
-      if (!single && r > 90) {
+      // live capture: name stays centered; mass hangs below it (single cells too)
+      ctx.strokeText(c.name, c.x, c.y);
+      ctx.fillText(c.name, c.x, c.y);
+      if (size > 90) {
         const massStr = String(Math.floor(c.mass));
         const mFont = fontPx * 0.6;
         ctx.font = `bold ${mFont}px ${CONFIG.ui.canvasFont}`;
-        ctx.strokeText(massStr, c.x, c.y + fontPx * 0.6);
-        ctx.fillText(massStr, c.x, c.y + fontPx * 0.6);
+        ctx.lineWidth = mFont * 0.12;
+        ctx.strokeText(massStr, c.x, c.y + fontPx * 0.85);
+        ctx.fillText(massStr, c.x, c.y + fontPx * 0.85);
       }
     }
     ctx.restore();
