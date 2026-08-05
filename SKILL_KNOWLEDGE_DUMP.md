@@ -145,3 +145,27 @@ Per-round scores appended here.
 | 19:35 | 17542ea..HEAD | **STRUCT 68.2%** (login 56.4/main 71.1/server 68.1/dc 77.2), chrome IoU **47.8%**, FIDELITY 43.2% | H1/H2 + login transparency insight. KEY: real login panel is 38% dark (transparent middle), replica was 90% (solid card) — matching DENSITY not just geometry is what moved it. |
 | 20:00 | f2f3ba2..add3f14 | STRUCT 68.2% (steady; menu chrome unchanged by H3/H4 which target in-game) | H3 in-game HUD (transparent lb, white minimap dots) + H4 functional settings/hiscores. Menu STRUCT saturated at ~68%; remaining menu gap is content (live game behind panels) not structure. |
 | 21:30 | 0bcccc2..d6a3305 | (gameplay round) | Mega-cell lag (font cap 64px screen) + zoom-out 0.08 + merge-back watchdog + minimap real look + wearables (74) + vertical red center line. KEY DEBUG: headless/background tabs throttle rAF → sim froze → merge timers never ticked. Fixed with a setTimeout watchdog in GameLoop. Real agma keeps simulating in background tabs too. |
+
+---
+
+## 8. THE BIG MISS — shop content gap (2026-08-05) — skill lesson
+
+**What happened:** the replica's shop General tab had wrong items/prices/layout for many rounds despite "green" validation. Only caught when a LIVE spectate capture (/tmp/real_ingame.png) showed the real in-game shop.
+
+**Root causes:**
+1. Validated against the STALE 2026-07-21 static `shop_main.png` (different shop state), not the live shop.
+2. The chrome-IoU structural metric passes a shop with right structure but WRONG content — structure ≠ content.
+3. Never captured the live IN-GAME / SPECTATE states; only the menu + default shop.
+
+**The fix — fidelity validation needs THREE orthogonal checks, not one:**
+1. **Structure** — chrome-IoU (dark-UI layout mask). Catches geometry/position errors.
+2. **Content** — assert the actual item catalog / text / prices match the real DOM (a `shopdiff` that diffs SHOP_ITEMS names+prices against the real shop DOM's item list, not just element ids). Catches wrong-content-right-structure errors (this miss).
+3. **State coverage** — capture EVERY distinct UI state (menu, in-game HUD, spectate, each shop tab, settings, hiscores, death, leaderboard) not just the menu. Missing states = unvalidated surface.
+
+**For the skill (`comparing-game-replicas`):**
+- `score_similarity.js` should report structure and content as SEPARATE scores so a content gap can't hide behind a good structure score.
+- Add a "states to capture" checklist per game (menu/ingame/spectate/shop-tabs/settings/death) and require captures of all before scoring.
+- Prefer LIVE reference captures over stale static ones; re-capture when the target may have changed.
+- A "content parity" assertion (item names/prices/text vs real DOM) should be a first-class check alongside pixel-diff.
+
+**Meta-lesson for orchestration:** don't trust a single aggregate % — a green number masked a whole wrong catalog. Always have at least one content-level assertion per major UI surface.

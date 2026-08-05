@@ -259,6 +259,20 @@ export class Renderer {
     ctx.lineWidth = Math.max(1.5, r * 0.025);
     ctx.stroke();
 
+    // wearable (halo/hat/mask...) sits on the upper part of the blob, on top
+    // of fill + skin image. Per-cell: each own split piece draws a scaled copy.
+    // Width ~1.2r, centered ~0.5r above the cell center so the image bottom
+    // slightly overlaps the blob; aspect ratio preserved from the source.
+    const wearableSrc = c.owner.wearableImg;
+    if (wearableSrc) {
+      const wimg = this.skinImage(wearableSrc); // same cache as skins
+      if (wimg && wimg.complete && wimg.naturalWidth > 0) {
+        const w = r * 1.2;
+        const h = w * (wimg.naturalHeight / wimg.naturalWidth);
+        ctx.drawImage(wimg, c.x - w / 2, c.y - r * 0.5 - h / 2, w, h);
+      }
+    }
+
     // name + mass text (Ubuntu like agma's canvas text).
     // [bundle-verified gate]: text drawn when size*viewScale > (singleCell ? 10 : 20)
     // AND (size > 60, or singleCell && size >= 30).

@@ -64,6 +64,7 @@ export class World {
       name: name || 'Guest',
       color: s.color,
       skinImg: s.img ?? null,
+      wearableImg: null, // equipped wearable path ('/wearables/<id>_lo.png'), set via equipWearable
       cells: [],
       dead: false,
       coins: 0,
@@ -71,6 +72,14 @@ export class World {
       isPlayer: true,
     };
     this.placeOwnerWithCell(this.player, CONFIG.mass.playerStart);
+  }
+
+  // shop/test hook: equip a wearable image on the player. Renderer draws it
+  // on top of every own cell. Persists across respawn (respawnPlayer keeps
+  // the player object and only resets cells).
+  equipWearable(path) {
+    if (!this.player) return;
+    this.player.wearableImg = path;
   }
 
   respawnPlayer() {
