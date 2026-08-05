@@ -301,6 +301,21 @@ export class Hud {
       ctx.strokeRect(clamp(vx, 0, size), clamp(vy, 0, size), Math.min(vw, size - vx), Math.min(vh, size - vy));
     }
 
+    // subtle activity dots: viruses (green) + gold blocks (yellow), few and small
+    ctx.fillStyle = CONFIG.colors.virus;
+    for (const v of this.world.viruses) {
+      ctx.beginPath();
+      ctx.arc(clamp(v.x * sx, 1.5, size - 1.5), clamp(v.y * sy, 1.5, size - 1.5), 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#ffd700';
+    for (const f of this.world.foods) {
+      if (!f.gold) continue;
+      ctx.beginPath();
+      ctx.arc(clamp(f.x * sx, 1.5, size - 1.5), clamp(f.y * sy, 1.5, size - 1.5), 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     // player dot only (real minimap shows own cell color, no other entities)
     const p = this.world.player;
     if (p && p.cells.length) {
