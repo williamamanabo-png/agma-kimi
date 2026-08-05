@@ -331,6 +331,9 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
       document.getElementById('shopCoinCount').textContent = world.wallet.toLocaleString();
       wearableCounts[w.id] = (wearableCounts[w.id] ?? 0) + 1;
       syncOwned();
+      // equip it on the player's cell immediately (real agma: bought wearable is worn)
+      world.equipWearable?.(w.img);
+      hud.addChatLine(`<span class="sys">Equipped ${w.name} on your cell!</span>`);
       buyBtn.classList.remove('bought');
       void buyBtn.offsetWidth; // restart the pulse animation on repeat buys
       buyBtn.classList.add('bought');
