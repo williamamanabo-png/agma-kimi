@@ -73,9 +73,9 @@ const gameScore = report('IN-GAME (replica vs real)', repGame, realGame, [
 ]);
 
 const menuScore = report('MENU (replica vs real)', repMenu, realMenu, [
-  { name: 'login panel', x: 250, y: 120, w: 300, h: 500, weight: 3, tol: 40 },
-  { name: 'main panel', x: 570, y: 120, w: 300, h: 500, weight: 3, tol: 40 },
-  { name: 'server panel', x: 890, y: 120, w: 300, h: 500, weight: 3, tol: 40 },
+  { name: 'login panel', x: 190, y: 111, w: 352, h: 590, weight: 3, tol: 40 },
+  { name: 'main panel', x: 544, y: 111, w: 352, h: 590, weight: 3, tol: 40 },
+  { name: 'server panel', x: 925, y: 111, w: 353, h: 540, weight: 3, tol: 40 },
   { name: 'logo', x: 560, y: 20, w: 340, h: 110, weight: 2, tol: 48 },
   { name: 'daily challenge', x: 12, y: 100, w: 250, h: 200, weight: 2, tol: 40 },
 ]);
@@ -102,10 +102,10 @@ function regionChrome(a, b, x, y, w, h) {
 }
 
 const STRUCT = [
-  { name: 'login panel', x: 250, y: 120, w: 300, h: 500 },
-  { name: 'main panel', x: 570, y: 120, w: 300, h: 500 },
-  { name: 'server panel', x: 890, y: 120, w: 300, h: 500 },
-  { name: 'daily challenge', x: 12, y: 100, w: 250, h: 200 },
+  { name: 'login panel', x: 190, y: 111, w: 352, h: 590 },
+  { name: 'main panel', x: 544, y: 111, w: 352, h: 590 },
+  { name: 'server panel', x: 925, y: 111, w: 353, h: 540 },
+  { name: 'daily challenge', x: 12, y: 88, w: 250, h: 202 },
 ];
 let ss = 0;
 console.log('\n=== STRUCTURAL chrome IoU per region ===');
