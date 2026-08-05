@@ -254,9 +254,11 @@ export class Renderer {
       ctx.fillStyle = grad;
       ctx.fill();
     }
-    // subtle darker ring, not a thick border (live capture: barely-there)
+    // subtle darker ring, not a thick border (live capture: barely-there).
+    // zoom-compensated so it stays ~1.5px on screen at any radius/zoom —
+    // a radius-proportional width turns into a heavy band on mega-cells.
     ctx.strokeStyle = 'rgba(0,0,0,0.12)';
-    ctx.lineWidth = Math.max(1.5, r * 0.025);
+    ctx.lineWidth = 1.5 / this.camera.zoom;
     ctx.stroke();
 
     // wearable (halo/hat/mask...) sits on the upper part of the blob, on top
