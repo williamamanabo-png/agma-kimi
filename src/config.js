@@ -117,6 +117,21 @@ export const CONFIG = {
     font: '"Aller Bold", "Segoe UI", Ubuntu, sans-serif',
     canvasFont: 'Ubuntu, "Aller Bold", sans-serif',
   },
+
+  // Render-only animation timings (seconds). No physics effect.
+  anim: {
+    // eat pop: fast attack then cosine settle — reads as a "pop", not a swell
+    popAttack: 0.07,   // grow to peak
+    popSettle: 0.13,   // relax back to 1
+    popAmp: 0.14,      // peak scale bonus
+    // spawn: brief scale/fade-in, front-loaded ease so it feels quick
+    spawnDuration: 0.22,
+    spawnMinScale: 0.55, // start scale (was 0 — avoids invisible first frames)
+    wobbleAmp: 0.025,    // ±2.5% continuous jelly wobble
+    wobbleSpeed: 1.9,    // rad/s (~0.30 Hz — gentle)
+    virusPulseSpeed: 1.8,// rad/s (~0.29 Hz — slow breathing)
+    virusPulseAmp: 0.035,// ±3.5% spike-length breathing
+  },
 };
 
 // [bundle-verified] mass = size²/100 ⇔ radius = 10·√mass

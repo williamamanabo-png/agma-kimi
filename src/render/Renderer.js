@@ -152,7 +152,8 @@ export class Renderer {
     const spikes = v.spikes;
     // slow corona pulse (bundle: coronaSpikes oscillates ~±7.5% of spike len).
     // Render-only — v.radius itself is untouched.
-    const pulse = 1 + 0.0375 * (1 + Math.sin(now * 2.2 + (v.pulsePhase ?? 0)));
+    const A = CONFIG.anim;
+    const pulse = 1 + A.virusPulseAmp * (1 + Math.sin(now * A.virusPulseSpeed + (v.pulsePhase ?? 0)));
     const r = v.radius * pulse;
     ctx.beginPath();
     for (let i = 0; i < spikes; i++) {
@@ -199,16 +200,31 @@ export class Renderer {
   }
 
   drawCell(ctx, c, now) {
+    const A = CONFIG.anim;
     // jelly wobble: ±2.5% sinusoidal radius, per-cell phase from id (render-only)
-    const wobble = 1 + 0.025 * Math.sin(now * 2.1 + c.id * 1.7);
-    // eat pop: brief scale-up flash decaying over ~200ms
-    const pop = c.lastEatTime ? 1 + 0.12 * Math.max(0, 1 - (now - c.lastEatTime) / 0.2) : 1;
-    // spawn: scale in over ~300ms after creation
-    const spawnK = Math.min(1, (now - c.bornAt) / 0.3);
+    const wobble = 1 + A.wobbleAmp * Math.sin(now * A.wobbleSpeed + c.id * 1.7);
+    // eat pop: fast ease-out attack (~70ms up to +14%) then cosine settle
+    // (~130ms back) — reads as a snappy "pop", not a slow linear swell.
+    let pop = 1;
+    if (c.lastEatTime) {
+      const dt = now - c.lastEatTime;
+      if (dt >= 0 && dt < A.popAttack) {
+        const t = dt / A.popAttack;
+        pop = 1 + A.popAmp * (1 - (1 - t) * (1 - t));
+      } else if (dt < A.popAttack + A.popSettle) {
+        const u = (dt - A.popAttack) / A.popSettle;
+        pop = 1 + A.popAmp * 0.5 * (1 + Math.cos(Math.PI * u));
+      }
+    }
+    // spawn: front-loaded ease-out scale-in (fast appearance, soft landing).
+    // Starts at spawnMinScale so the cell is visible from its first frame.
+    const spawnT = Math.min(1, (now - c.bornAt) / A.spawnDuration);
+    const spawnEase = 1 - (1 - spawnT) ** 3;
+    const spawnK = A.spawnMinScale + (1 - A.spawnMinScale) * spawnEase;
     const r = c.radius * wobble * pop * spawnK;
 
     ctx.save();
-    if (spawnK < 1) ctx.globalAlpha = spawnK; // fade in alongside the scale-in
+    if (spawnT < 1) ctx.globalAlpha = spawnEase; // fade in alongside the scale-in
     // subtle radial gradient (~12% lighter toward center-top) for a soft
     // 3D-ball feel instead of a flat fill
     const grad = ctx.createRadialGradient(
