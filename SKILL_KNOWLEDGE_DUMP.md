@@ -123,3 +123,18 @@ File-scoped parallel subagents with exclusive ownership, integrator merges.
 - Real chat input: 400px wide, opacity .5, background #444.
 - Real PLAY/spectate buttons: exact CSS values above.
 - Mobile layout: center panel only + green Login / blue Servers buttons.
+
+---
+
+## 7. Fidelity tracking (overnight loop)
+
+Baseline 2026-08-04 ~17:00 PDT (commit 42ecece):
+- **FIDELITY 37.7%** (0.4·chromeIoU + 0.3·menuRegions + 0.3·gameRegions)
+- menuChrome IoU 35.0% · menu regions 40.9% · game regions 37.9% · DOM 88.9%
+
+Re-measure: `node tools/validation/run.mjs` (needs CDP :9224 + game :3001).
+Per-round scores appended here.
+
+| Time | Commit | Fidelity | Notes |
+|---|---|---|---|
+| 17:00 | 42ecece | 37.7% | baseline after subagent polish round |

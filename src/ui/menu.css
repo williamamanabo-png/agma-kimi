@@ -76,19 +76,19 @@
 .orangeBtn:hover { filter: brightness(1.08); }
 .formLinks { margin-top: 10px; font-size: 12px; color: #8a8e96; }
 .formLinks a { color: #ff9800; text-decoration: none; }
-#guestRow { margin-top: 14px; }
+#guestRow { margin-top: 14px; text-align: center; }
+/* real site has no guest CTA — keep the flow but make it a subtle link-style action */
 .guestBtn {
-  width: 100%;
-  padding: 10px 0;
-  border: 1px solid rgba(76, 175, 80, 0.5);
+  padding: 4px 10px;
+  border: 1px solid rgba(76, 175, 80, 0.35);
   border-radius: 4px;
-  background: rgba(76, 175, 80, 0.16);
-  color: #7dd87d;
-  font-size: 14px;
-  font-weight: 700;
+  background: transparent;
+  color: #6fae73;
+  font-size: 12px;
+  font-weight: 400;
   cursor: pointer;
 }
-.guestBtn:hover { background: rgba(76, 175, 80, 0.28); }
+.guestBtn:hover { background: rgba(76, 175, 80, 0.1); }
 #shoutout {
   margin-top: 18px;
   padding: 10px;
@@ -128,33 +128,36 @@
   display: block;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 4px;
-  background: rgba(0, 0, 0, 0.5);
+  background: #282934;
   color: #fff;
   font-size: 15px;
   text-align: center;
   outline: none;
 }
 #playRow { display: flex; gap: 8px; width: 80%; margin: 0 auto; }
+/* real .playgame2: flat orange, yellow uppercase label */
 .playBtn {
-  flex: 1;
-  padding: 12px 0;
+  width: 50%;
+  height: 38px;
+  padding: 0;
   border: 0;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #ff9800 0%, #f57c00 100%);
-  color: #fff;
-  font-size: 22px;
+  border-radius: 4px;
+  background-color: #e25e13;
+  color: #ffeb3b;
+  font-size: 19px;
   font-weight: 800;
-  letter-spacing: 2px;
+  letter-spacing: 0.13em;
   cursor: pointer;
   text-transform: uppercase;
-  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.4);
 }
 .playBtn:hover { filter: brightness(1.1); }
+/* real .spec2: flat darker orange, inline beside PLAY */
 .spectBtn {
-  width: 58px;
+  width: 48%;
+  height: 38px;
   border: 0;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #ff9800 0%, #f57c00 100%);
+  border-radius: 4px;
+  background-color: #e17232;
   color: #ffeb2f;
   font-size: 19px;
   cursor: pointer;
@@ -180,29 +183,20 @@
   color: #ff9800;
 }
 #shopRow { display: flex; gap: 8px; width: 80%; margin: 16px auto 0; }
-.shopBtn {
-  flex: 1;
-  height: 48px;
-  border: 2px solid #ffb300;
-  border-radius: 6px;
-  background: #5d2f0d center / cover no-repeat;
-  background-image: linear-gradient(180deg, rgba(255, 152, 0, 0.15), rgba(0, 0, 0, 0.2)), url("/img/shop.png");
-  color: transparent;
-  cursor: pointer;
-}
+/* real site: pure image buttons, no text; grow slightly on hover */
+.shopBtn,
 .goldBtn {
   flex: 1;
   height: 48px;
-  border: 2px solid #8d6e63;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #4e342e 0%, #3e2723 100%);
-  color: #ffd54f;
-  font-size: 12px;
-  font-weight: 700;
+  border: 0;
+  background: transparent center / contain no-repeat;
   cursor: pointer;
-  line-height: 1.15;
+  transition: all 0.3s ease;
 }
-.goldBtn b { color: #ffe082; font-size: 13px; }
+.shopBtn { background-image: url("/img/shopButton2.png"); }
+.goldBtn { background-image: url("/img/becomeGold2.png"); }
+.shopBtn:hover,
+.goldBtn:hover { transform: scale(1.15); }
 #menuNews {
   margin: 14px auto 0;
   width: 88%;

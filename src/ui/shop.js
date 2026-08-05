@@ -50,8 +50,8 @@ export const SHOP_ITEMS = {
 
 const SHOP_ANNOUNCEMENTS = [
   { img: '/img/store/goldore.png', text: 'Gold Blocks now drop bonus coins!' },
-  { img: '/img/store/ripple-virus.png', text: 'NEW: Ripple Virus — eject up to 10 at once!' },
-  { img: '/img/store/wheel_fortune_plusone.png', text: 'Wheel of Fortune: spin daily for free rewards!' },
+  { img: '/img/megaphone_bg2.png', text: 'NEW: Ripple Virus — eject up to 10 at once!' },
+  { img: '/img/megaphone_bg2.png', text: 'Wheel of Fortune: spin daily for free rewards!' },
 ];
 const ANNOUNCE_INTERVAL_MS = 5000;
 
@@ -180,6 +180,33 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     document.querySelectorAll('.shopTab').forEach((t) => t.classList.toggle('active', t.dataset.shop === tab));
     renderShopItems();
   }
+
+  // Tabs live in index.html with emoji prefixes; strip to clean labels so the
+  // real icons come from shop.css ::before rules keyed off data-shop.
+  const TAB_LABELS = {
+    general: 'General',
+    skins: 'Skins',
+    wearables: 'Wearables',
+    abilities: 'Abilities',
+    minions: 'Minions/Bots',
+    coins: 'Coins',
+  };
+  document.querySelectorAll('.shopTab').forEach((tab) => {
+    const label = TAB_LABELS[tab.dataset.shop];
+    if (label) tab.textContent = label;
+  });
+
+  // Tag the static left-panel buttons so shop.css can prefix real mini icons.
+  const LEFT_BTN_ICON_CLASS = {
+    Bots: 'slIcoBots',
+    Coins: 'slIcoCoins',
+    Items: 'slIcoItems',
+    'Gold Membership': 'slIcoGold',
+  };
+  document.querySelectorAll('#shopLeft .slBtn').forEach((btn) => {
+    const cls = LEFT_BTN_ICON_CLASS[btn.textContent.trim()];
+    if (cls) btn.classList.add(cls);
+  });
 
   document.querySelectorAll('.shopTab').forEach((tab) => {
     tab.addEventListener('click', () => {

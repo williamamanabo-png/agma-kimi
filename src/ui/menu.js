@@ -2,13 +2,22 @@ import './menu.css';
 import { CONFIG } from '../config.js';
 import { pick } from '../utils.js';
 
+// Optional dependency (owned by another agent) — guard for it missing.
+let SKIN_CATALOG = null;
+try {
+  ({ SKIN_CATALOG } = await import('./skins-data.js'));
+} catch {
+  SKIN_CATALOG = null;
+}
+
 // Menu matching the real agma layout: three side-by-side panels
 // (#loginPanel | #mainPanel | #serverPanel) + skins modal.
 // Guest play flow: nick → #playBtn → spawn. No login required.
 // onPlay({ name, color, serverLabel }) fires when PLAY is clicked.
 export class Menu {
-  constructor(onPlay) {
+  constructor(onPlay, { openShop } = {}) {
     this.onPlay = onPlay;
+    this.openShop = openShop;
     this.el = {
       menu: document.getElementById('menu'),
       loginPanel: document.getElementById('loginPanel'),
@@ -48,6 +57,17 @@ export class Menu {
       gold: ['#ffd700', '#ffdf6b', '#c9a227', '🏆', '👑', '💰'],
       custom: ['🎨'],
     };
+    // shared catalog from skins-data.js (when available): exposed for the shop
+    // and used to populate the fallback skins modal.
+    this.skinCatalog = SKIN_CATALOG ?? null;
+    if (this.skinCatalog) {
+      for (const [cat, items] of Object.entries(this.skinCatalog)) {
+        if (Array.isArray(items) && items.length) {
+          this.skinsByCat[cat] = items.map((item) =>
+            typeof item === 'string' ? item : (item.color ?? item.value ?? item.emoji ?? item.name));
+        }
+      }
+    }
     this.subcats = { free: 'Popular', level: 'Level skins', buy: 'Shop skins', gold: 'Gold member', custom: 'Upload your own' };
 
     // server list mirrored from the live capture (EU), plausible variants for others
@@ -119,9 +139,14 @@ export class Menu {
     });
     this.el.spectateBtn.addEventListener('click', () => this.play(true));
 
-    // skins modal
+    // real agma: the Skins circle button opens the SHOP on the skins tab;
+    // the separate skins modal is only a fallback until openShop is wired in.
     this.el.skinsBtn.addEventListener('click', () => {
-      this.el.skinsModal.hidden = false;
+      if (this.openShop) {
+        this.openShop('skins');
+      } else {
+        this.el.skinsModal.hidden = false;
+      }
     });
     this.el.skinsClose.addEventListener('click', () => {
       this.el.skinsModal.hidden = true;

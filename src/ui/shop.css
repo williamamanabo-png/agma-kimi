@@ -68,6 +68,9 @@
 }
 #shopTabs { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
 .shopTab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: rgba(0, 0, 0, 0.35);
   border: 1px solid rgba(255, 200, 120, 0.15);
   color: #d8c9b2;
@@ -77,6 +80,29 @@
   font-size: 13px;
   transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
+/* Real agma tab icons (bootstrap2.css ::before pattern, keyed off data-shop) */
+.shopTab::before {
+  content: "\00a0";
+  display: inline-block;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+.shopTab[data-shop="general"]::before {
+  background-image: url('/img/chest.png');
+  width: 20px;
+}
+.shopTab[data-shop="skins"]::before {
+  background-image: url('/img/shopskin.png');
+  border-radius: 50%;
+}
+.shopTab[data-shop="wearables"]::before { background-image: url('/img/store/santa_hat.png'); }
+.shopTab[data-shop="abilities"]::before { background-image: url('/img/abilities.png'); }
+.shopTab[data-shop="minions"]::before { background-image: url('/img/store/minions/minions_store.png'); }
+.shopTab[data-shop="coins"]::before { background-image: url('/img/coins/coins1.png'); }
 .shopTab:hover {
   background: rgba(255, 180, 60, 0.18);
   color: #ffe2ae;
@@ -107,6 +133,14 @@
   justify-content: space-between;
   color: #ffd700;
   font-size: 14px;
+}
+#shopCoinsRow span { display: inline-flex; align-items: center; gap: 6px; }
+#shopCoinsRow span::before {
+  content: "";
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  background: url('/img/coinShop.png') no-repeat center / contain;
 }
 
 /* ----- Announcement carousel ----- */
@@ -146,13 +180,13 @@
 .annContent {
   flex: 1;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 4px;
-  text-align: center;
+  gap: 7px;
+  text-align: left;
   animation: annFade 0.35s ease;
 }
 .annContent img {
+  flex-shrink: 0;
   width: 34px;
   height: 34px;
   object-fit: contain;
@@ -165,6 +199,9 @@
 
 .shopLeftBtns { display: flex; flex-direction: column; gap: 5px; }
 .slBtn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   background: rgba(255,255,255,0.08);
   border: 1px solid rgba(255,255,255,0.1);
   color: #ddd;
@@ -178,6 +215,24 @@
 .slBtn:hover { background: rgba(255,255,255,0.16); }
 .slBtn.green { color: #8bc34a; }
 .slBtn.yellow { color: #ffd700; }
+/* Real agma mini icons, class hooks added by shop.js (index.html untouched) */
+.slIcoBots::before,
+.slIcoCoins::before,
+.slIcoItems::before,
+.slIcoGold::before {
+  content: "";
+  display: inline-block;
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+.slIcoBots::before { background-image: url('/img/store/minions/minions_store.png'); }
+.slIcoCoins::before { background-image: url('/img/coinShop.png'); }
+.slIcoItems::before { background-image: url('/img/inv_speed.png'); }
+.slIcoGold::before { background-image: url('/img/chaticon_gold15.png'); }
 
 /* ----- Item grid + tab-switch transition ----- */
 #shopItems {
