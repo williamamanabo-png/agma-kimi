@@ -183,13 +183,25 @@ const loop = new GameLoop(
       if (spectateTimer <= 0 || !spectateTarget || spectateTarget.dead) {
         spectateTimer = 6;
         const alive = world.bots.filter((b) => !b.dead && b.cells.length);
-        alive.sort((a, b) => b.totalMass - a.totalMass);
-        spectateTarget = alive[Math.floor(Math.random() * Math.min(5, alive.length))] ?? null;
+        // prefer bots in open map (not near borders) so the menu background
+        // never shows the red world-border cross — real agma menu bg is open gameplay
+        const margin = 900;
+        const central = alive.filter((b) => {
+          const c = b.centroid;
+          return c.x > margin && c.x < CONFIG.world.width - margin && c.y > margin && c.y < CONFIG.world.height - margin;
+        });
+        const pool = central.length ? central : alive;
+        pool.sort((a, b) => b.totalMass - a.totalMass);
+        spectateTarget = pool[Math.floor(Math.random() * Math.min(5, pool.length))] ?? null;
       }
       if (spectateTarget) {
         const c = spectateTarget.centroid;
+        // clamp the camera target inside the world so borders never appear behind the menu
+        const margin = 700;
+        const tx = Math.min(CONFIG.world.width - margin, Math.max(margin, c.x));
+        const ty = Math.min(CONFIG.world.height - margin, Math.max(margin, c.y));
         const sumR = spectateTarget.cells.reduce((s, cl) => s + cl.radius, 0);
-        camera.update(dt, c.x, c.y, sumR, renderer.viewW, renderer.viewH);
+        camera.update(dt, tx, ty, sumR, renderer.viewW, renderer.viewH);
       }
       hud.update(dt, loop.fps);
       return;
