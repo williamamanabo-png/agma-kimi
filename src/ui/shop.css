@@ -709,21 +709,21 @@
 }
 .shopLoginBox h3 {
   margin: 0 0 12px;
-  color: #ffffff;
+  color: #575757; /* exact sampled real title grey rgb(87,87,87) */
   font-size: 27px;
   font-weight: 600;
 }
 .shopLoginBox p {
   margin: 0 0 20px;
-  color: #c8cdd4;
+  color: #797979; /* exact sampled real body grey rgb(121,121,121) */
   font-size: 14px;
   line-height: 1.5;
 }
 .shopLoginOk {
-  background: #5bc0de; /* real light-blue */
-  border: 1px solid rgba(0, 0, 0, 0.4);
+  background: #b8ddf2; /* exact sampled real OK button rgb(184,221,242) */
+  border: 1px solid rgba(0, 0, 0, 0.35);
   border-radius: 5px;
-  color: #fff;
+  color: #4a6a7a;
   font-weight: 600;
   font-size: 16px;
   padding: 8px 40px;
