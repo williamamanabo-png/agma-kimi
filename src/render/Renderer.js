@@ -183,49 +183,26 @@ export class Renderer {
   }
 
   drawVirus(ctx, v, now) {
-    // agma virus: many-fine-tooth buzz-saw. ~30 narrow teeth, each a curved
-    // hook swept clockwise — long shallow convex leading edge, steep concave
-    // trailing dip, tip leaning in the rotation direction. Teeth are short
-    // (valley ~0.83r), fill is flat green, rim a thin darker stroke.
-    const spikes = v.spikes;
-    // slow corona pulse (bundle: coronaSpikes oscillates ~±7.5% of spike len).
-    // Render-only — v.radius itself is untouched.
+    // The exact agma virus is an IMAGE (/img/store/virus3.png — the same art the
+    // shop's "Spawn Virus" item uses). Draw it instead of a canvas approximation.
+    // Keep the slow corona pulse (scale the image, render-only; v.radius untouched).
     const A = CONFIG.anim;
     const pulse = 1 + A.virusPulseAmp * (1 + Math.sin(now * A.virusPulseSpeed + (v.pulsePhase ?? 0)));
     const r = v.radius * pulse;
-    const step = (Math.PI * 2) / spikes;
-    const pt = (ang, rad) => [v.x + Math.cos(ang) * rad, v.y + Math.sin(ang) * rad];
-    ctx.beginPath();
-    for (let i = 0; i < spikes; i++) {
-      const a0 = i * step;          // this tooth's root angle
-      // sharp pointed tip, swept forward (clockwise) for the buzz-saw look
-      const [tx, ty] = pt(a0 + step * 0.42, r);
-      // deep valley before the next tooth (~0.72r) → visible gap between teeth
-      const [vx, vy] = pt(a0 + step * 0.9, r * 0.72);
-      // leading edge root (back of this tooth), starts the outward run
-      const [bx, by] = pt(a0 + step * 0.05, r * 0.78);
-      if (i === 0) ctx.moveTo(bx, by);
-      else ctx.lineTo(bx, by);
-      // convex leading edge sweeping out to the tip (bulges outward, curves forward)
-      const [c1x, c1y] = pt(a0 + step * 0.22, r * 0.98);
-      ctx.quadraticCurveTo(c1x, c1y, tx, ty);
-      // concave trailing edge dropping into the deep valley (the hook)
-      const [c2x, c2y] = pt(a0 + step * 0.62, r * 0.82);
-      ctx.quadraticCurveTo(c2x, c2y, vx, vy);
-      // shallow run along the valley floor back to the next tooth's base
-      const [nx, ny] = pt(a0 + step, r * 0.78);
-      ctx.quadraticCurveTo(pt(a0 + step * 0.95, r * 0.74)[0], pt(a0 + step * 0.95, r * 0.74)[1], nx, ny);
+    const img = this.skinImage('/img/store/virus3.png');
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(img, v.x - r, v.y - r, r * 2, r * 2);
+      return;
     }
-    ctx.closePath();
-    // flat fill — the real virus is a uniform green, not a shaded ball
+    // fallback: flat green spiky ball (until the image loads)
+    ctx.beginPath();
+    ctx.arc(v.x, v.y, r * 0.9, 0, Math.PI * 2);
     ctx.fillStyle = v.color;
     ctx.fill();
-    // thin darker rim (~2.5px on screen)
     ctx.strokeStyle = v.stroke;
     ctx.lineWidth = 2.5 / this.camera.zoom;
     ctx.stroke();
   }
-
   skinImage(src) {
     this._skinCache ??= new Map();
     let img = this._skinCache.get(src);
