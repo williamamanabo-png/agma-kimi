@@ -179,25 +179,18 @@
 
     <!-- CENTER: main panel (real agma: nick -> PLAY/spectate -> circles -> shop, no preview ball) -->
     <section id="mainPanel" class="menu-panel">
-      <input id="nick" type="text" placeholder="Nickname" maxlength="24" />
-
-      <div id="midRow">
-        <div id="playRow">
-          <button id="playBtn" class="playBtn">Play</button>
-          <button id="spectateBtn" class="spectBtn" title="Spectate">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="#ffeb2f"><path d="M12 5c-5 0-9.3 3-11 7 1.7 4 6 7 11 7s9.3-3 11-7c-1.7-4-6-7-11-7zm0 11.5A4.5 4.5 0 1 1 16.5 12 4.5 4.5 0 0 1 12 16.5zm0-7.2A2.7 2.7 0 1 0 14.7 12 2.7 2.7 0 0 0 12 9.3z"/></svg>
-          </button>
+      <div id="menuGrid">
+        <input id="nick" type="text" placeholder="Nickname" maxlength="24" />
+        <button id="skinsBtn" class="circleBtn" title="Skins">Skins</button>
+        <button id="playBtn" class="playBtn">Play</button>
+        <button id="spectateBtn" class="spectBtn" title="Spectate">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="#ffeb2f"><path d="M12 5c-5 0-9.3 3-11 7 1.7 4 6 7 11 7s9.3-3 11-7c-1.7-4-6-7-11-7zm0 11.5A4.5 4.5 0 1 1 16.5 12 4.5 4.5 0 0 1 12 16.5zm0-7.2A2.7 2.7 0 1 0 14.7 12 2.7 2.7 0 0 0 12 9.3z"/></svg>
+        </button>
+        <button id="howToBtn" class="circleBtn qBtn" title="How to play">?</button>
+        <div id="shopRow">
+          <button id="shopBtn" class="shopBtn" aria-label="SHOP"></button>
+          <button id="vipBtn" class="goldBtn" aria-label="Become a Gold Member"></button>
         </div>
-
-        <div id="circleCol">
-          <button id="skinsBtn" class="circleBtn" title="Skins">Skins</button>
-          <button id="howToBtn" class="circleBtn qBtn" title="How to play">?</button>
-        </div>
-      </div>
-
-      <div id="shopRow">
-        <button id="shopBtn" class="shopBtn" aria-label="SHOP"></button>
-        <button id="vipBtn" class="goldBtn" aria-label="Become a Gold Member"></button>
       </div>
 
       <div id="menuNews">

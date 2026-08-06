@@ -347,25 +347,15 @@ export class Hud {
     const sx = size / CONFIG.world.width;
     const sy = size / CONFIG.world.height;
 
-    // viewport rectangle + current-sector highlight (needs camera via setCamera)
+    // current-sector highlight only (needs camera via setCamera).
+    // NOTE: no viewport rectangle — the real agma minimap does NOT draw one.
     if (this.camera) {
       const cam = this.camera;
-      const viewW = window.innerWidth / cam.zoom;
-      const viewH = window.innerHeight / cam.zoom;
-      const vx = (cam.x - viewW / 2) * sx;
-      const vy = (cam.y - viewH / 2) * sy;
-      const vw = viewW * sx;
-      const vh = viewH * sy;
-
       // highlight the sector containing the camera center
       const secX = clamp(Math.floor(cam.x / CONFIG.world.sectorSize), 0, 4);
       const secY = clamp(Math.floor(cam.y / CONFIG.world.sectorSize), 0, 4);
       ctx.fillStyle = 'rgba(100,201,255,0.16)';
       ctx.fillRect(secX * sector + 1, secY * sector + 1, sector - 2, sector - 2);
-
-      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-      ctx.lineWidth = 1.2;
-      ctx.strokeRect(clamp(vx, 0, size), clamp(vy, 0, size), Math.min(vw, size - vx), Math.min(vh, size - vy));
     }
 
     // local-radar window: only entities within ~1.5x the player's current view

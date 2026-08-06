@@ -182,6 +182,29 @@
   min-height: 0;
   margin-top: -9px;
 }
+
+/* 3×3 control grid (nick / skins / play / spectate / ? / shop / gold):
+   row1: nick(1x1-2)   skins(1x3)
+   row2: play(2x1)     spectate(2x2)   ?(2x3-3x3)
+   row3: shop(3x1)     gold(3x2)       (? continues)
+   CSS grid — clean placement, no absolute overlap. */
+#menuGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 76px;
+  grid-template-rows: 38px 38px 48px;
+  gap: 10px 8px;
+  width: 315px;
+  margin: 9px auto 11px;
+  align-items: stretch;
+}
+#nick { grid-column: 1 / 3; grid-row: 1; width: 100%; margin: 0; }
+#skinsBtn { grid-column: 3; grid-row: 1; }
+#playBtn { grid-column: 1; grid-row: 2; }
+#spectateBtn { grid-column: 2; grid-row: 2; }
+#howToBtn { grid-column: 3; grid-row: 2 / 4; align-self: start; }
+#shopRow { grid-column: 1 / 3; grid-row: 3; display: flex; gap: 8px; width: 100%; margin: 0; }
+#shopBtn, #vipBtn { flex: 1; height: 48px; }
+
 #nick {
   width: 254px;
   height: 38px;
@@ -197,28 +220,10 @@
   outline: none;
   box-sizing: border-box;
 }
-/* mid band: PLAY+spectate on the left, the two circles in a reserved
-   76px-wide column on the right — flexbox, nothing overlaps */
-#midRow {
-  display: flex;
-  gap: 7px;
-  width: 91%;
-  margin: 0 auto;
-  align-items: flex-start;
-}
-#playRow { display: flex; gap: 7px; flex: 1; min-width: 0; }
-#circleCol {
-  width: 76px;
-  flex: 0 0 76px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
 /* real .playgame2: flat orange, yellow uppercase label */
 .playBtn {
-  width: 50%;
-  height: 38px;
+  width: 100%;
+  height: 100%;
   padding: 0;
   border: 0;
   border-radius: 4px;
@@ -233,8 +238,8 @@
 .playBtn:hover { filter: brightness(1.1); }
 /* real .spec2: flat darker orange, inline beside PLAY */
 .spectBtn {
-  width: 48%;
-  height: 38px;
+  width: 100%;
+  height: 100%;
   border: 0;
   border-radius: 4px;
   background-color: #e17232;
@@ -254,6 +259,7 @@
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  justify-self: center;
 }
 .qBtn {
   width: 62px;
@@ -261,7 +267,7 @@
   font-size: 30px;
   color: #ff9800;
 }
-#shopRow { display: flex; gap: 8px; width: 82%; margin: 10px auto 0; }
+#shopRow { display: flex; gap: 8px; width: 100%; margin: 0; }
 /* real site: pure image buttons, no text; grow slightly on hover */
 .shopBtn,
 .goldBtn {
