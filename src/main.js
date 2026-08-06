@@ -196,10 +196,15 @@ const loop = new GameLoop(
       }
       if (spectateTarget) {
         const c = spectateTarget.centroid;
-        // clamp the camera target inside the world so borders never appear behind the menu
-        const margin = 700;
-        const tx = Math.min(CONFIG.world.width - margin, Math.max(margin, c.x));
-        const ty = Math.min(CONFIG.world.height - margin, Math.max(margin, c.y));
+        // clamp the camera target so the world BORDER never appears behind the menu.
+        // margin must exceed half the current view width/height in world units,
+        // else a border still slides into frame at wide zoom.
+        const halfViewW = renderer.viewW / 2 / Math.max(camera.zoom, 0.05);
+        const halfViewH = renderer.viewH / 2 / Math.max(camera.zoom, 0.05);
+        const marginX = Math.min(CONFIG.world.width / 2, halfViewW + 100);
+        const marginY = Math.min(CONFIG.world.height / 2, halfViewH + 100);
+        const tx = Math.min(CONFIG.world.width - marginX, Math.max(marginX, c.x));
+        const ty = Math.min(CONFIG.world.height - marginY, Math.max(marginY, c.y));
         const sumR = spectateTarget.cells.reduce((s, cl) => s + cl.radius, 0);
         camera.update(dt, tx, ty, sumR, renderer.viewW, renderer.viewH);
       }
