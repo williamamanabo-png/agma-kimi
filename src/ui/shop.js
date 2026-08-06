@@ -428,11 +428,9 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
       return;
     }
     if (currentShopTab === 'coins') {
-      // Real agma coins tab: the General catalogue renders (dimmed) behind a
-      // "Login first" popup — buying coins needs a real account.
-      currentShopTab = 'general';           // render general catalogue behind
-      renderShopItems();
-      currentShopTab = 'coins';             // keep coins the active tab
+      // Real agma coins tab: a "Login first" popup overlays WHATEVER catalogue the
+      // user was already viewing (the previous tab's content stays behind it).
+      // So: don't re-render — just show the popup over the current content.
       document.querySelectorAll('.shopTab').forEach((t) => t.classList.toggle('active', t.dataset.shop === 'coins'));
       showLoginNotice('Please log in on agma or register a new user account to use this functionality');
       return;
