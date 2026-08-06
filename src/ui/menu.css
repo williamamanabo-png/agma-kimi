@@ -7,10 +7,12 @@
   justify-content: center;
   gap: 3px;
   padding: 120px 4vw 40px;
-  background: transparent; /* live game renders behind the panels */
+  background: rgba(0, 0, 0, 0.4); /* real: soft dark overlay dims the live game behind the panels (measured #f2f2f2 -> #999999) */
   z-index: 30;
+  transition: opacity 0.3s ease;
 }
 #menu[hidden] { display: none; }
+#menu.menu-fadeout { opacity: 0; }
 
 #menuLogo {
   position: absolute;
@@ -19,6 +21,7 @@
   transform: translateX(-50%);
   width: 240px;
   image-rendering: auto;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.6));
 }
 
 .menu-panel {
@@ -69,17 +72,19 @@
   font-size: 15px;
 }
 #loginPanel .tabRow.loginTabs .mTab.active { background: #1c1e24; }
+/* real server-panel tabs: grey gradient pill (#45484f -> #3a3d44) with inset shadow */
 .mTab {
   flex: 1;
-  background: rgba(0, 0, 0, 0.35);
+  background: linear-gradient(180deg, #45484f, #3a3d44);
   border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -2px 3px rgba(0, 0, 0, 0.35);
   color: #9a9ea6;
   padding: 8px 0;
   font-size: 14px;
   cursor: pointer;
   border-radius: 4px;
 }
-.mTab.active { background: rgba(0, 0, 0, 0.6); color: #ff9800; font-weight: 700; }
+.mTab.active { background: linear-gradient(180deg, #3a3d44, #45484f); color: #ff9800; font-weight: 700; }
 
 /* login panel: tall dark panel, shoutout pinned to the bottom */
 #loginPanel {
@@ -347,7 +352,7 @@
 #serverTable td { padding: 5px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); color: #c9cdd4; }
 #serverTable tbody tr { cursor: pointer; }
 #serverTable tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
-#serverTable tbody tr.active { background: rgba(255, 152, 0, 0.35); color: #fff; }
+#serverTable tbody tr.active { background: #ffa500; color: #fff; }
 /* hiscores: User | Level header + ranked list, top 3 rows highlighted gold */
 .hisHead {
   display: flex;

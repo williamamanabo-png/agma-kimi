@@ -67,7 +67,20 @@ function startGame({ name, color, serverLabel, spectate }) {
   inGame = true;
 }
 
-const menu = new Menu(startGame, { openShop: (tab) => openShopRef(tab) });
+// real agma: PLAY fades the menu overlay out (~0.3s CSS opacity fade) instead of
+// instantly hiding it — fade first, run the spawn logic once the fade completes
+function fadeMenuThen(fn) {
+  const menuEl = document.getElementById('menu');
+  menuEl.classList.add('menu-fadeout');
+  setTimeout(() => {
+    menu.hide();
+    menuEl.classList.remove('menu-fadeout');
+    fn();
+  }, 300);
+}
+const startGameFaded = (opts) => fadeMenuThen(() => startGame(opts));
+
+const menu = new Menu(startGameFaded, { openShop: (tab) => openShopRef(tab) });
 menu.show();
 document.body.classList.add('menu-mode');
 // HUD stays visible behind the menu — real agma shows the live game

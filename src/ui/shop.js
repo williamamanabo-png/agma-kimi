@@ -168,6 +168,7 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
   }
 
   function renderSkinBrowser() {
+    renderSkinPreview(); // selection changed → sync the left-rail circle
     shopItems.innerHTML = '';
     const panel = document.createElement('div');
     panel.className = 'shopSkinsPanel';
@@ -537,6 +538,7 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     currentShopTab = tab;
     document.querySelectorAll('.shopTab').forEach((t) => t.classList.toggle('active', t.dataset.shop === tab));
     renderShopItems();
+    renderSkinPreview();
   }
 
   // Tabs live in index.html with emoji prefixes; strip to clean labels so the
@@ -565,6 +567,26 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     const cls = LEFT_BTN_ICON_CLASS[btn.textContent.trim()];
     if (cls) btn.classList.add(cls);
   });
+
+  // ----- Selected-skin circle at the bottom of the left rail (real #cellExampleShop) -----
+  const skinPreview = document.createElement('div');
+  skinPreview.id = 'cellExampleShop';
+  document.getElementById('shopLeft').appendChild(skinPreview);
+
+  function renderSkinPreview() {
+    if (selectedSkin?.color) {
+      skinPreview.style.backgroundImage = '';
+      skinPreview.style.backgroundColor = selectedSkin.color;
+    } else if (selectedSkin) {
+      const img = selectedSkin.img ?? `/skins/${selectedSkin.id}_lo.png`;
+      skinPreview.style.backgroundColor = '';
+      skinPreview.style.backgroundImage = `url("${img}")`;
+    } else {
+      skinPreview.style.backgroundImage = '';
+      skinPreview.style.backgroundColor = '';
+    }
+  }
+  renderSkinPreview();
 
   document.querySelectorAll('.shopTab').forEach((tab) => {
     tab.addEventListener('click', () => {

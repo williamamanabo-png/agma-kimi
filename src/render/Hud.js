@@ -54,6 +54,74 @@ export class Hud {
     });
 
     this.buildEmojiPanel();
+    this.buildFriendsPanel();
+  }
+
+  // Friends dropdown under #friendsBtn: lists current leaderboard players with
+  // "Add friend" / "Private message" action stubs. Toggled by the button,
+  // closed on outside click. Rendered each open so names stay live.
+  // Panel is styled here (not hud.css — owned by another agent this round),
+  // matching agma's dark top-right chrome.
+  buildFriendsPanel() {
+    const btn = document.getElementById('friendsBtn');
+    const topRight = document.getElementById('topRight');
+    const style = document.createElement('style');
+    style.textContent = `
+#friendsPanel{position:absolute;top:48px;right:0;width:230px;background:rgba(10,10,12,0.92);border:1px solid rgba(255,255,255,0.14);border-radius:4px;color:#ddd;font:12px/1.4 sans-serif;z-index:60;box-shadow:0 4px 14px rgba(0,0,0,0.5)}
+#friendsPanel .fpTitle{padding:7px 10px;font-size:13px;font-weight:700;color:#fff;border-bottom:1px solid rgba(255,255,255,0.12)}
+#friendsPanel .fpRow{display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:1px solid rgba(255,255,255,0.06)}
+#friendsPanel .fpRow:last-child{border-bottom:0}
+#friendsPanel .fpRow.me .fpName{color:#ff6fb5;font-weight:700}
+#friendsPanel .fpName{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#friendsPanel .fpBtn{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:3px;color:#cfd2d8;font-size:10px;padding:2px 6px;cursor:pointer;white-space:nowrap}
+#friendsPanel .fpBtn:hover{background:rgba(255,255,255,0.18);color:#fff}
+#friendsPanel .fpBtn:disabled{opacity:0.55;cursor:default}
+`;
+    document.head.appendChild(style);
+    const panel = document.createElement('div');
+    panel.id = 'friendsPanel';
+    panel.hidden = true;
+    panel.innerHTML = '<div class="fpTitle">Friendlist</div><div class="fpList"></div>';
+    topRight.appendChild(panel);
+    this.friendsPanel = panel;
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (panel.hidden) this.renderFriendsPanel();
+      panel.hidden = !panel.hidden;
+    });
+    panel.addEventListener('click', (e) => e.stopPropagation());
+    document.addEventListener('click', () => {
+      if (!panel.hidden) panel.hidden = true;
+    });
+  }
+
+  renderFriendsPanel() {
+    const list = this.friendsPanel.querySelector('.fpList');
+    const rows = this.world.leaderboard().slice(0, 10);
+    let html = '';
+    for (const r of rows) {
+      const nm = this.escape(r.name);
+      html += `<div class="fpRow${r.isPlayer ? ' me' : ''}"><span class="fpName">${nm}</span>`;
+      if (!r.isPlayer) {
+        html += `<button type="button" class="fpBtn" data-act="add" data-name="${nm}">Add friend</button>`;
+        html += `<button type="button" class="fpBtn" data-act="pm" data-name="${nm}">Private message</button>`;
+      }
+      html += '</div>';
+    }
+    list.innerHTML = html;
+    list.querySelectorAll('.fpBtn').forEach((b) =>
+      b.addEventListener('click', () => {
+        const name = b.getAttribute('data-name');
+        if (b.getAttribute('data-act') === 'pm') {
+          this.addChatLine(`<span class="sys">(PM → ${name}): </span>`);
+        } else {
+          this.addChatLine(`<span class="sys">Friend request sent to ${name}.</span>`);
+          b.textContent = 'Added ✓';
+          b.disabled = true;
+        }
+      }),
+    );
   }
 
   handleChat(text) {
@@ -297,15 +365,8 @@ export class Hud {
         const classes = [r.isPlayer ? 'me' : '', i === 0 ? 'first' : ''].filter(Boolean).join(' ');
         // slide-in animation only for rows new to the top-10
         const anim = this.lbPrevNames && !this.lbPrevNames.includes(r.name) ? ' lbNew' : '';
-        // real agma: role badge sits inline right after the name — crown for #1,
-        // small colored circle badge (player cell color) for the rest
-        const badge =
-          i === 0
-            ? '<span class="lbCrown">👑</span>'
-            : r.color
-              ? `<span class="lbDot" style="background:${r.color}"></span>`
-              : '';
-        html += `<li class="${classes}${anim}"><span>${i + 1}. <span class="nm">${this.escape(r.name)}</span>${badge}</span></li>`;
+        // real agma main-game leaderboard: plain "rank. name" rows, no per-name badges
+        html += `<li class="${classes}${anim}"><span>${i + 1}. <span class="nm">${this.escape(r.name)}</span></span></li>`;
       });
       if (p && myRank >= 10) {
         html += `<li class="me"><span>${myRank + 1}. <span class="nm">${this.escape(p.name)}</span></span></li>`;

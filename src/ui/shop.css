@@ -240,6 +240,23 @@
 .slIcoItems::before { background-image: url('/img/inv_speed.png'); }
 .slIcoGold::before { background-image: url('/img/chaticon_gold15.png'); }
 
+/* Real #cellExampleShop: ~74px selected-skin circle, bottom of the left rail */
+#cellExampleShop {
+  align-self: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 74px;
+  height: 74px;
+  margin-top: auto; /* pin to the bottom of the stretched left rail */
+  border-radius: 50%;
+  border: 3px solid rgba(8, 10, 16, 0.9);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+  background-color: #23262e;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+}
+
 /* ----- Item grid + tab-switch transition ----- */
 /* Real .shop-tab-container: near-black top -> bright blue bottom, black border */
 #shopItems {

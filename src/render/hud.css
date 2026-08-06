@@ -16,15 +16,18 @@
 #levelBadgeRow { display: flex; flex-direction: column; gap: 0; align-items: stretch; text-align: center; }
 #menuReturnBtn {
   order: 2;
-  background: none;
-  border: 0;
+  background: #389ace linear-gradient(#5592e3, #4985d6);
+  border: 2px solid #474b56;
+  border-radius: 4px;
   color: #f4c912;
   text-decoration: overline;
   font-weight: 700;
-  padding: 0;
+  padding: 5px;
   font-size: 10px;
   cursor: pointer;
 }
+/* "☰ menu" is one text node: the ☰ glyph takes the extracted 16px, the menu caption stays 10px */
+#menuReturnBtn::first-letter { font-size: 16px; }
 #levelBadge {
   order: 1;
   display: block;
@@ -61,26 +64,29 @@
   top: 40px;
   left: 62px;
   margin-top: 0;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 600;
   color: #111;
   opacity: 0.75;
 }
+/* Hud.js toggles .hidden (class, not the attribute) when the player is dead */
+#massLabel.hidden { display: none; }
 
-/* Daily Challenge card (real agma: translucent violet card) */
+/* Daily Challenge card (real agma: transparent grey wash over the game) */
 #dailyChallenge {
   position: absolute;
   top: 104px;
   left: 10px;
   width: 280px;
   box-sizing: border-box;
-  /* real card is a dark slate blue-grey with a slight violet tint — sampled
-     from the live capture: renders ~(79,97,111) over the light game grid */
-  background: rgba(36, 56, 80, 0.8);
+  /* real card is a transparent grey wash rgba(0,0,0,0.5) — the violet tint
+     only survives in the subtle border below */
+  background: rgba(0, 0, 0, 0.5);
   border: 1px solid rgba(160, 130, 255, 0.18);
   border-radius: 10px;
   padding: 8px 10px 10px;
   color: #ddd;
+  font-family: 'Aller Bold', 'Segoe UI', Ubuntu, sans-serif;
   font-size: 12px;
 }
 #dcHeader {
@@ -176,13 +182,16 @@
   grid-template-columns: auto auto;
   column-gap: 8px;
   row-gap: 2px;
-  background: rgba(0, 0, 0, 0.8);
+  background: #333;
   color: #ddd;
   padding: 5px 8px;
   border-radius: 2px;
   font-size: 12px;
   font-weight: 400;
   white-space: nowrap;
+  /* fixed strip: never resizes as FPS/Ping/TopMass/Cells values change */
+  width: 200px;
+  box-sizing: border-box;
 }
 #statsTop #fpsValue, #statsTop #pingValue, #statsTop #topMassValue, #statsTop #cellCountValue { font-size: 14px; font-weight: 400; }
 /* DOM order FPS,Ping,TopMass,Cells -> visual rows [FPS,TopMass]/[Ping,Cells] */
@@ -281,6 +290,8 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
+  font-family: 'Aller Bold', 'Segoe UI', Ubuntu, sans-serif;
+  font-size: 14px;
   text-shadow: 0 1px 2px rgba(0,0,0,0.6);
   padding: 2px 2px;
 }
@@ -310,6 +321,7 @@
   color: #fff;
   height: 30px;
   padding: 0 8px;
+  font-family: 'Aller Bold', 'Segoe UI', Ubuntu, sans-serif;
   font-size: 14px;
   outline: none;
   opacity: 0.5;
@@ -350,7 +362,9 @@
   position: absolute;
   right: 12px;
   bottom: 12px;
-  background: rgba(8, 8, 10, 0.9);
+  /* real minimap is much more transparent; the canvas grid lines drawn on
+     top live in Hud.js (Agent scope there), only the container wash is here */
+  background: rgba(0, 0, 0, 0.35);
   border-radius: 8px;
 }
 
