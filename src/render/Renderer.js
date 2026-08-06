@@ -81,6 +81,33 @@ export class Renderer {
     // foods (cull offscreen)
     for (const f of world.foods) {
       if (f.x < x0 - 20 || f.x > x1 + 20 || f.y < y0 - 20 || f.y > y1 + 20) continue;
+      if (f.gold) {
+        // gold coins spin on the z-axis like real agma: fake the 3D spin on
+        // 2D canvas by scaling the horizontal axis with cos(t) — the disc
+        // narrows to an edge-on sliver and back. Time-based => continuous.
+        // ~4.5 rad/s ≈ one full spin per 1.4 s; phase offset per position so
+        // multiple coins don't spin in lockstep
+        const sx = Math.cos(now * 4.5 + (f.x * 0.37 + f.y * 0.73));
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.scale(Math.max(Math.abs(sx), 0.12), 1);
+        ctx.beginPath();
+        ctx.fillStyle = f.color;
+        ctx.arc(0, 0, f.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = shade(f.color, -0.25) ?? 'rgba(0,0,0,0.22)';
+        ctx.lineWidth = 1 / cam.zoom;
+        ctx.stroke();
+        // bright face glint when the coin is near full-face (reads as rotation)
+        if (sx * sx > 0.5) {
+          ctx.beginPath();
+          ctx.arc(-f.radius * 0.3, -f.radius * 0.3, f.radius * 0.45, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.28)';
+          ctx.fill();
+        }
+        ctx.restore();
+        continue;
+      }
       ctx.beginPath();
       ctx.fillStyle = f.color;
       ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);

@@ -37,19 +37,15 @@ export const SHOP_ITEMS = {
   wearables: [],
   abilities: [
     { name: 'Max Split (Z)', sub: '', price: 0, img: '/img/store/speed-min.png', tip: 'Split to the max instantly.', grant: null },
-    { name: 'Double Split (D)', sub: '', price: 0, img: '/img/store/speed-min.png', tip: 'Split into 4 pieces.', grant: null },
-    { name: 'Triple Split (T)', sub: '', price: 0, img: '/img/store/speed-min.png', tip: 'Split 3 times in a line.', grant: null },
-    { name: 'Cursor Freeze (C)', sub: '', price: 0, img: '/img/store/speed-min.png', tip: 'Freeze your cursor in place.', grant: null },
+    { name: 'Double Split (D)', sub: '', price: 0, img: '/img/store/speed-min.png', tip: 'Split into 4 pieces.', grant: null, goldFree: true },
+    { name: 'Triple Split (T)', sub: '', price: 0, img: '/img/store/speed-min.png', tip: 'Split 3 times in a line.', grant: null, goldFree: true },
+    { name: 'Cursor Freeze (C)', sub: '', price: 0, img: '/img/store/speed-min.png', tip: 'Freeze your cursor in place.', grant: null, goldFree: true },
   ],
-  minions: [
-    { name: '10 Free Bots', sub: '(daily)', price: 0, img: '/img/store/mothercell3.png', tip: 'Start your free 10 bots.', grant: null },
-    { name: '50 Bots', sub: '', price: 25000, img: '/img/store/mothercell3.png', tip: 'A bot army.', grant: null },
-  ],
-  coins: [
-    { name: '1,000 Coins', sub: '', price: 0, img: '/img/coinShop.png', tip: 'Watch advert reward.', grant: 'coinPack1000' },
-    { name: 'Coin Pack S', sub: '', price: 0, img: '/img/coinShop.png', tip: '$1.99', grant: null },
-    { name: 'Coin Pack M', sub: '', price: 0, img: '/img/coinShop.png', tip: '$4.99', grant: null },
-  ],
+  // Minions/Bots is not implemented in the replica: clicking the tab opens the
+  // real bots page in a new browser tab instead of rendering shop content.
+  minions: [],
+  // Coins purchase requires a real account: the tab shows a login notice only.
+  coins: [],
 };
 
 const SHOP_ANNOUNCEMENTS = [
@@ -260,41 +256,63 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     const pageCount = Math.max(1, Math.ceil(items.length / SKIN_PAGE_SIZE));
     skinPage = Math.min(Math.max(skinPage, 0), pageCount - 1);
     const pageItems = items.slice(skinPage * SKIN_PAGE_SIZE, (skinPage + 1) * SKIN_PAGE_SIZE);
-    for (const skinEntry of pageItems) grid.appendChild(skinTile(skinEntry));
+
+    // Real layout: page selector sits ABOVE the catalogue grid...
+    panel.appendChild(buildPager(skinPage, pageCount, (target) => {
+      skinPage = target;
+      renderSkinBrowser();
+    }));
+
+    // ...and skins are shown in GROUPS OF 4 inside grey-brown row containers
+    for (let i = 0; i < pageItems.length; i += 4) {
+      const group = document.createElement('div');
+      group.className = 'shopSkinGroup';
+      for (const skinEntry of pageItems.slice(i, i + 4)) group.appendChild(skinTile(skinEntry));
+      grid.appendChild(group);
+    }
     panel.appendChild(grid);
 
-    // Orange pager: First / Prev / Page X / Y / Next / Last
+    shopItems.appendChild(panel);
+  }
+
+  // First / Prev / Page X / Y / Next / Last — label centered between the btn pairs
+  function buildPager(page, pageCount, onGo) {
     const pager = document.createElement('div');
     pager.className = 'skin-tab-pager';
-    const addPagerBtn = (label, target, disabled) => {
+    const mkGroup = () => {
+      const g = document.createElement('div');
+      g.className = 'skin-tab-pager-group';
+      return g;
+    };
+    const addPagerBtn = (group, label, target, disabled) => {
       const b = document.createElement('button');
       b.className = 'skin-tab-pager-btn';
       b.textContent = label;
       b.disabled = disabled;
-      b.addEventListener('click', () => {
-        skinPage = target;
-        renderSkinBrowser();
-      });
-      pager.appendChild(b);
+      b.addEventListener('click', () => onGo(target));
+      group.appendChild(b);
     };
-    const atFirst = skinPage === 0;
-    const atLast = skinPage >= pageCount - 1;
-    addPagerBtn('First', 0, atFirst);
-    addPagerBtn('Prev', skinPage - 1, atFirst);
+    const atFirst = page === 0;
+    const atLast = page >= pageCount - 1;
+    const left = mkGroup();
+    addPagerBtn(left, 'First', 0, atFirst);
+    addPagerBtn(left, 'Prev', page - 1, atFirst);
+    pager.appendChild(left);
     const pageLabel = document.createElement('span');
     pageLabel.className = 'skin-tab-pager-label';
-    pageLabel.textContent = `Page ${skinPage + 1} / ${pageCount}`;
+    pageLabel.textContent = `Page ${page + 1} / ${pageCount}`;
     pager.appendChild(pageLabel);
-    addPagerBtn('Next', skinPage + 1, atLast);
-    addPagerBtn('Last', pageCount - 1, atLast);
-    panel.appendChild(pager);
-
-    shopItems.appendChild(panel);
+    const right = mkGroup();
+    addPagerBtn(right, 'Next', page + 1, atLast);
+    addPagerBtn(right, 'Last', pageCount - 1, atLast);
+    pager.appendChild(right);
+    return pager;
   }
 
   // ----- Wearables tab: paginated card grid over the full WEARABLES catalog -----
   const WEARABLE_PAGE_SIZE = 16;
   let wearablePage = 0;
+  let wearableSubTab = 'free';
   const wearableCounts = {}; // wearable id -> owned count (inventory display only)
 
   function wearableCard(w) {
@@ -348,42 +366,47 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     const panel = document.createElement('div');
     panel.className = 'shopWearablesPanel';
 
-    const grid = document.createElement('div');
-    grid.className = 'shopWearableGrid';
+    // Real wearables tab shows the same sub-tab row as skins; the replica's
+    // WEARABLES catalog is uncategorized, so every sub-tab shows all items.
+    const subtabs = document.createElement('div');
+    subtabs.className = 'skin-subtabs';
+    for (const st of SKIN_SUBTABS) {
+      const btn = document.createElement('button');
+      btn.className = 'skin-subtab';
+      btn.textContent = st.label;
+      btn.classList.toggle('active', st.key === wearableSubTab);
+      btn.addEventListener('click', () => {
+        wearableSubTab = st.key;
+        wearablePage = 0;
+        renderWearableBrowser();
+      });
+      subtabs.appendChild(btn);
+    }
+    panel.appendChild(subtabs);
+
     const pageCount = Math.max(1, Math.ceil(WEARABLES.length / WEARABLE_PAGE_SIZE));
     wearablePage = Math.min(Math.max(wearablePage, 0), pageCount - 1);
     const pageItems = WEARABLES.slice(
       wearablePage * WEARABLE_PAGE_SIZE,
       (wearablePage + 1) * WEARABLE_PAGE_SIZE,
     );
-    for (const w of pageItems) grid.appendChild(wearableCard(w));
-    panel.appendChild(grid);
 
-    // Orange pager: First / Prev / Page X / Y / Next / Last
-    const pager = document.createElement('div');
-    pager.className = 'skin-tab-pager';
-    const addPagerBtn = (label, target, disabled) => {
-      const b = document.createElement('button');
-      b.className = 'skin-tab-pager-btn';
-      b.textContent = label;
-      b.disabled = disabled;
-      b.addEventListener('click', () => {
-        wearablePage = target;
-        renderWearableBrowser();
-      });
-      pager.appendChild(b);
-    };
-    const atFirst = wearablePage === 0;
-    const atLast = wearablePage >= pageCount - 1;
-    addPagerBtn('First', 0, atFirst);
-    addPagerBtn('Prev', wearablePage - 1, atFirst);
-    const pageLabel = document.createElement('span');
-    pageLabel.className = 'skin-tab-pager-label';
-    pageLabel.textContent = `Page ${wearablePage + 1} / ${pageCount}`;
-    pager.appendChild(pageLabel);
-    addPagerBtn('Next', wearablePage + 1, atLast);
-    addPagerBtn('Last', pageCount - 1, atLast);
-    panel.appendChild(pager);
+    // Page selector sits ABOVE the catalogue grid (same as skins)
+    panel.appendChild(buildPager(wearablePage, pageCount, (target) => {
+      wearablePage = target;
+      renderWearableBrowser();
+    }));
+
+    const grid = document.createElement('div');
+    grid.className = 'shopWearableGrid';
+    // Groups of 4 in grey-brown row containers, like the skins catalogue
+    for (let i = 0; i < pageItems.length; i += 4) {
+      const group = document.createElement('div');
+      group.className = 'shopWearableGroup';
+      for (const w of pageItems.slice(i, i + 4)) group.appendChild(wearableCard(w));
+      grid.appendChild(group);
+    }
+    panel.appendChild(grid);
 
     shopItems.appendChild(panel);
   }
@@ -391,18 +414,42 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
   // ----- Item grid -----
   function renderShopItems() {
     document.getElementById('shopCoinCount').textContent = world.wallet.toLocaleString();
+    hideTooltip();
+    hideLoginNotice();
+    // Wearables uses its own grey container (shop-tab-container-wearables);
+    // every other catalogue tab keeps the default blue-gradient container.
+    shopItems.classList.toggle('wearablesContainer', currentShopTab === 'wearables');
     if (currentShopTab === 'skins') {
-      hideTooltip();
       renderSkinBrowser();
       return;
     }
     if (currentShopTab === 'wearables') {
-      hideTooltip();
       renderWearableBrowser();
       return;
     }
+    if (currentShopTab === 'coins') {
+      // No catalogue — buying coins needs a real agma account
+      shopItems.innerHTML = '';
+      showLoginNotice('You should login to buy coins');
+      return;
+    }
     shopItems.innerHTML = '';
+    if (currentShopTab === 'general') {
+      const welcome = document.createElement('div');
+      welcome.className = 'shopWelcome';
+      welcome.textContent = 'Welcome to the shop! You can buy items for the game here.';
+      shopItems.appendChild(welcome);
+    }
+    if (currentShopTab === 'abilities') {
+      const title = document.createElement('h3');
+      title.className = 'shopTabTitle';
+      title.textContent = 'Abilities';
+      shopItems.appendChild(title);
+    }
     for (const item of SHOP_ITEMS[currentShopTab] ?? []) {
+      // Real card: blue-gradient card inside a gold-rimmed outer frame
+      const rim = document.createElement('div');
+      rim.className = 'shopItemRim';
       const div = document.createElement('div');
       div.className = 'shopItem';
       const btnLabel = item.btnLabel ?? 'Buy';
@@ -410,7 +457,11 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
       const priceHtml = item.price
         ? `<span class="price"><img class="coinIco" src="/img/coinShop.png" alt="">${priceLabel}</span>`
         : `<span class="price free">${priceLabel}</span>`;
+      const ribbonHtml = item.goldFree
+        ? '<div class="abilityGoldRibbon">Free for Gold members</div>'
+        : '';
       div.innerHTML =
+        ribbonHtml +
         `<img class="itemArt" src="${item.img}" alt="">` +
         `<div class="itemBody"><h4>${item.name}</h4><div class="sub">${item.sub}</div>${priceHtml}` +
         `<button class="buyBtn">${btnLabel}</button></div>`;
@@ -432,9 +483,6 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
         if (item.grant === 'coinGen') {
           world.useCoinGen();
           document.getElementById('shopCoinCount').textContent = world.wallet.toLocaleString();
-        } else if (item.grant === 'coinPack1000') {
-          world.wallet += 1000;
-          document.getElementById('shopCoinCount').textContent = world.wallet.toLocaleString();
         } else if (item.grant && item.grant in inventory) {
           inventory[item.grant]++;
           onInventoryChanged();
@@ -448,12 +496,37 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
         setTimeout(() => buyBtn.classList.remove('bought'), 700);
         hud.addChatLine(`<span class="sys">Purchased ${item.name}!</span>`);
       });
-      shopItems.appendChild(div);
+      rim.appendChild(div);
+      shopItems.appendChild(rim);
     }
+  }
+
+  // ----- Coins tab: login-required notice (no catalogue) -----
+  let loginNotice = null;
+  function showLoginNotice(message) {
+    if (!loginNotice) {
+      loginNotice = document.createElement('div');
+      loginNotice.className = 'shopLoginNotice';
+      loginNotice.innerHTML =
+        '<div class="shopLoginBox">' +
+        '<h3>Login first</h3>' +
+        '<p class="shopLoginMsg"></p>' +
+        '<button class="shopLoginOk">OK</button>' +
+        '</div>';
+      loginNotice.querySelector('.shopLoginOk').addEventListener('click', hideLoginNotice);
+      document.getElementById('shopCard').appendChild(loginNotice);
+    }
+    loginNotice.querySelector('.shopLoginMsg').textContent = message;
+    loginNotice.hidden = false;
+  }
+  function hideLoginNotice() {
+    if (loginNotice) loginNotice.hidden = true;
   }
 
   function openShop(tab = 'general') {
     shopModal.hidden = false;
+    // Bots functionality is external only — never render a minions tab
+    if (tab === 'minions') tab = 'general';
     currentShopTab = tab;
     document.querySelectorAll('.shopTab').forEach((t) => t.classList.toggle('active', t.dataset.shop === tab));
     renderShopItems();
@@ -488,6 +561,12 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
 
   document.querySelectorAll('.shopTab').forEach((tab) => {
     tab.addEventListener('click', () => {
+      // Minions/Bots is not implemented: open the real bots page in a new tab
+      // and leave the current shop content untouched.
+      if (tab.dataset.shop === 'minions') {
+        window.open('https://agma.io/bots.php?camp=5', '_blank');
+        return;
+      }
       document.querySelectorAll('.shopTab').forEach((t) => t.classList.remove('active'));
       tab.classList.add('active');
       currentShopTab = tab.dataset.shop;
