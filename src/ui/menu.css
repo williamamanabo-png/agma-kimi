@@ -178,13 +178,13 @@
   display: flex;
   flex-direction: column;
   align-self: flex-start;
-  height: 590px;
+  height: 603px;
   min-height: 0;
   margin-top: -9px;
 }
 #nick {
-  width: 91%;
-  height: 39px;
+  width: 254px;
+  height: 38px;
   padding: 9px 10px;
   margin: 9px auto 11px;
   display: block;
@@ -277,6 +277,7 @@
 .shopBtn:hover,
 .goldBtn:hover { transform: scale(1.15); }
 #menuNews {
+  margin-top: auto;
   margin: auto auto 0; /* pinned to panel bottom like the real tall center panel */
   width: 100%;
   padding: 8px 10px;
@@ -291,6 +292,7 @@
 }
 .newsMore { float: right; color: #ffd79b; font-weight: 700; margin-left: 8px; }
 #socialRow { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+#socialRow .soc { width: 38px; height: 38px; }
 .soc {
   width: 34px;
   height: 34px;
