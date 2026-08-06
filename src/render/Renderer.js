@@ -67,7 +67,13 @@ export class Renderer {
     const x1 = cam.x + w / 2 / cam.zoom;
     const y1 = cam.y + h / 2 / cam.zoom;
 
-    this.drawTiles(ctx, x0, y0, x1, y1);
+    // grid fades out when zoomed far out (agma behavior); skipping the draw
+    // also keeps fully-zoomed-out frames from issuing thousands of rounded
+    // rects. Thresholds in screen px of one 240u tile.
+    const tilePx = 240 * cam.zoom;
+    if (tilePx > 24) {
+      this.drawTiles(ctx, x0, y0, x1, y1, tilePx < 36 ? (tilePx - 24) / 12 : 1);
+    }
     this.drawBorder(ctx);
 
     const now = performance.now() / 1000;
@@ -112,11 +118,13 @@ export class Renderer {
 
   // Soft alternating rounded-square grey tiles (agma map pattern).
   // Scale matched to live capture: ~260u pitch, ~240u squares, thin gutters.
-  drawTiles(ctx, x0, y0, x1, y1) {
+  // alpha fades the grid out as the camera zooms far out (agma behavior).
+  drawTiles(ctx, x0, y0, x1, y1, alpha = 1) {
     const step = 260; // tile pitch
     const size = 240; // rounded square size
     const rad = 26;
     const { tileA, tileB } = CONFIG.colors;
+    if (alpha < 1) ctx.globalAlpha = alpha;
     for (let gx = Math.floor(x0 / step) * step; gx < x1 + step; gx += step) {
       for (let gy = Math.floor(y0 / step) * step; gy < y1 + step; gy += step) {
         const alt = ((gx / step + gy / step) & 1) === 0;
@@ -125,6 +133,7 @@ export class Renderer {
         ctx.fill();
       }
     }
+    if (alpha < 1) ctx.globalAlpha = 1;
   }
 
   roundRect(ctx, x, y, w, h, r) {
@@ -200,8 +209,6 @@ export class Renderer {
 
   drawCell(ctx, c, now) {
     const A = CONFIG.anim;
-    // jelly wobble: ±2.5% sinusoidal radius, per-cell phase from id (render-only)
-    const wobble = 1 + A.wobbleAmp * Math.sin(now * A.wobbleSpeed + c.id * 1.7);
     // eat pop: fast ease-out attack (~70ms up to +14%) then cosine settle
     // (~130ms back) — reads as a snappy "pop", not a slow linear swell.
     let pop = 1;
@@ -220,7 +227,7 @@ export class Renderer {
     const spawnT = Math.min(1, (now - c.bornAt) / A.spawnDuration);
     const spawnEase = 1 - (1 - spawnT) ** 3;
     const spawnK = A.spawnMinScale + (1 - A.spawnMinScale) * spawnEase;
-    const r = c.radius * wobble * pop * spawnK;
+    const r = c.radius * pop * spawnK;
 
     ctx.save();
     if (spawnT < 1) ctx.globalAlpha = spawnEase; // fade in alongside the scale-in
@@ -325,7 +332,7 @@ export class Renderer {
     // [bundle-verified gate]: text drawn when size*viewScale > (singleCell ? 10 : 20)
     // AND (size > 60, or singleCell && size >= 30).
     const single = c.owner.cells.length === 1;
-    // gate on base size (bundle uses this.size), not the wobble/pop-animated r
+    // gate on base size (bundle uses this.size), not the pop-animated r
     const size = c.radius;
     const screenR = size * this.camera.zoom;
     const showText = screenR > (single ? 10 : 20) && (size > 60 || (single && size >= 30));

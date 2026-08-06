@@ -434,8 +434,8 @@ export class World {
           const dSq = dist2(a.x, a.y, b.x, b.y);
           const reach = (a.radius + b.radius) * CONFIG.merge.overlapFactor;
           const bigR = Math.max(a.radius, b.radius);
-          // merge on real overlap: edges well crossed, or the smaller
-          // cell's center inside the bigger one
+          // merge on real overlap: edges meaningfully crossed, or the
+          // smaller cell's center inside the bigger one
           if (dSq < reach * reach || dSq < bigR * bigR) {
             a.addMass(b.mass);
             absorbed.add(b.id);

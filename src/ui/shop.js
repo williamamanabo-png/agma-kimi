@@ -19,7 +19,7 @@ export const SHOP_ITEMS = {
     { key: 'mothercell', name: 'Spawn Mothercell', sub: '', price: 38000, img: '/img/store/mothercell3.png', tip: 'Spawn a mothercell.', grant: 'mothercell' },
     { key: 'portal', name: 'Spawn Portal', sub: '', price: 39000, img: '/img/store/portal.png', tip: 'Teleports players to a random location.', grant: 'portal' },
     { key: 'goldBlock', name: 'Spawn Gold Block', sub: '', price: 45000, img: '/img/store/goldore.png', tip: 'Drop a gold block on the map.', grant: 'goldBlock' },
-    { key: 'megaphone', name: 'Megaphone Shout', sub: '(To all servers)', price: 29000, img: '/img/store/megaphone_shout.png', tip: 'Shout a message to all servers.', grant: 'megaphone' },
+    { key: 'megaphone', name: 'Megaphone Shout', sub: '(To all servers)', price: 29000, img: '/img/store/megaphone_shout.png', tip: 'Shout a message to all servers.', grant: 'megaphone', btnLabel: 'SHOUT' },
     { key: 'zombie', name: 'Zombie to Human', sub: '(Vaccine for Infection mode)', price: 75000, img: '/img/store/syringe_infection.png', tip: 'Cure the infection and become human again.', grant: null },
     { key: 'walls', name: '100 Walls Infection Mode', sub: '(+100 walls, removed after disconnect)', price: 100000, img: '/img/store/100walls.png', tip: 'Spawn 100 protective walls.', grant: null },
     { key: 'antiRecombine', name: 'Anti-Recombine', sub: '(Cancels a player recombining with recombine powerup)', price: 30000, img: '/img/inv_anti_recombine2.png', tip: 'Block recombine powerups against you.', grant: null },
@@ -405,11 +405,15 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     for (const item of SHOP_ITEMS[currentShopTab] ?? []) {
       const div = document.createElement('div');
       div.className = 'shopItem';
+      const btnLabel = item.btnLabel ?? 'Buy';
       const priceLabel = item.price ? item.price.toLocaleString() : 'FREE';
       const priceHtml = item.price
         ? `<span class="price"><img class="coinIco" src="/img/coinShop.png" alt="">${priceLabel}</span>`
         : `<span class="price free">${priceLabel}</span>`;
-      div.innerHTML = `<img class="itemArt" src="${item.img}" alt=""><h4>${item.name}</h4><div class="sub">${item.sub}</div>${priceHtml}<button class="buyBtn">Buy</button>`;
+      div.innerHTML =
+        `<img class="itemArt" src="${item.img}" alt="">` +
+        `<div class="itemBody"><h4>${item.name}</h4><div class="sub">${item.sub}</div>${priceHtml}` +
+        `<button class="buyBtn">${btnLabel}</button></div>`;
       div.addEventListener('mouseenter', () => showTooltip(div, item.tip));
       div.addEventListener('mouseleave', hideTooltip);
       const buyBtn = div.querySelector('.buyBtn');
@@ -418,7 +422,7 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
           buyBtn.textContent = 'Not enough coins';
           buyBtn.classList.add('denied');
           setTimeout(() => {
-            buyBtn.textContent = 'Buy';
+            buyBtn.textContent = btnLabel;
             buyBtn.classList.remove('denied');
           }, 900);
           return;

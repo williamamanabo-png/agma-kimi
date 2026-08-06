@@ -53,12 +53,12 @@ export const CONFIG = {
 
   merge: {
     // [guessed — server-side; NO client trace in the bundle]
-    cooldownSeconds: 14,
+    cooldownSeconds: 10,
     cooldownPerMass: 0.012,
-    cooldownCap: 30,
-    overlapFactor: 0.7,     // centers closer than (r1+r2)*this -> merge (0.55 needed a deep stack parallel cursor-chasing never produces)
+    cooldownCap: 22,
+    overlapFactor: 0.75,    // centers closer than (r1+r2)*this -> merge (0.55 needed a deep stack parallel cursor-chasing never produces)
     repelStiffness: 12,     // 1/s relaxation: own cells stay solid (no overlap) while mergeTimer > 0
-    attractSpeed: 170,      // world-units/s per cell: gentle pull once both cells are merge-ready
+    attractSpeed: 260,      // world-units/s per cell: decisive pull once both cells are merge-ready
     attractRangeFactor: 1.6,// pull applies when centers closer than (r1+r2)*this
   },
 
@@ -127,8 +127,6 @@ export const CONFIG = {
     // spawn: brief scale/fade-in, front-loaded ease so it feels quick
     spawnDuration: 0.22,
     spawnMinScale: 0.55, // start scale (was 0 — avoids invisible first frames)
-    wobbleAmp: 0.025,    // ±2.5% continuous jelly wobble
-    wobbleSpeed: 1.9,    // rad/s (~0.30 Hz — gentle)
     virusPulseSpeed: 1.8,// rad/s (~0.29 Hz — slow breathing)
     virusPulseAmp: 0.035,// ±3.5% spike-length breathing
   },
