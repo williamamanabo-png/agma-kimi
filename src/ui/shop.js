@@ -428,9 +428,13 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
       return;
     }
     if (currentShopTab === 'coins') {
-      // No catalogue — buying coins needs a real agma account
-      shopItems.innerHTML = '';
-      showLoginNotice('You should login to buy coins');
+      // Real agma coins tab: the General catalogue renders (dimmed) behind a
+      // "Login first" popup — buying coins needs a real account.
+      currentShopTab = 'general';           // render general catalogue behind
+      renderShopItems();
+      currentShopTab = 'coins';             // keep coins the active tab
+      document.querySelectorAll('.shopTab').forEach((t) => t.classList.toggle('active', t.dataset.shop === 'coins'));
+      showLoginNotice('Please log in on agma or register a new user account to use this functionality');
       return;
     }
     shopItems.innerHTML = '';

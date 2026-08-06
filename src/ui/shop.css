@@ -687,7 +687,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.28); /* real: catalogue shows dimly behind, not blacked out */
   border-radius: 10px;
 }
 .shopLoginNotice[hidden] { display: none; }
