@@ -561,7 +561,13 @@ export class World {
   leaderboard() {
     const rows = [];
     for (const o of this.allOwners()) {
-      rows.push({ name: o.name, mass: Math.floor(o.totalMass ?? o.cells.reduce((s, c) => s + c.mass, 0)), isPlayer: !!o.isPlayer });
+      rows.push({
+        name: o.name,
+        mass: Math.floor(o.totalMass ?? o.cells.reduce((s, c) => s + c.mass, 0)),
+        isPlayer: !!o.isPlayer,
+        color: o.color ?? null,
+        owner: o,
+      });
     }
     rows.sort((a, b) => b.mass - a.mass);
     return rows;

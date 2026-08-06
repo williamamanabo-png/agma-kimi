@@ -181,6 +181,7 @@
 #leaderboardList li {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   padding: 2px 4px;
   border-radius: 4px;
   overflow: hidden;
@@ -188,6 +189,15 @@
 }
 #leaderboardList li .nm { overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
 #leaderboardList li.me { color: #ff6d8d; font-weight: 700; }
+/* role/status badge dot rendered as <span class="lbDot" style="background:COLOR"></span> */
+#leaderboardList li .lbDot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-left: 5px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
 
 #chatBox {
   position: absolute;

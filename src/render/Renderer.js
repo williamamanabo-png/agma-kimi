@@ -303,7 +303,9 @@ export class Renderer {
       ctx.font = `bold ${fontPx}px ${CONFIG.ui.canvasFont}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = CONFIG.colors.text;
+      // per-player name color (agma name-color picker); dark stroke kept for
+      // readability. Mass text inherits the same fill color.
+      ctx.fillStyle = c.owner.nameColor ?? c.nameColor ?? CONFIG.colors.text;
       ctx.strokeStyle = CONFIG.colors.textStroke;
       ctx.lineWidth = fontPx * 0.12;
       // live capture: name stays centered; mass hangs below it (single cells too)

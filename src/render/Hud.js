@@ -287,7 +287,8 @@ export class Hud {
         const classes = [r.isPlayer ? 'me' : '', i === 0 ? 'first' : ''].filter(Boolean).join(' ');
         // slide-in animation only for rows new to the top-10
         const anim = this.lbPrevNames && !this.lbPrevNames.includes(r.name) ? ' lbNew' : '';
-        html += `<li class="${classes}${anim}"><span>${i + 1}. <span class="nm">${this.escape(r.name)}</span></span></li>`;
+        const dot = r.color ? `<span class="lbDot" style="background:${r.color}"></span>` : '';
+        html += `<li class="${classes}${anim}"><span>${i + 1}. <span class="nm">${this.escape(r.name)}</span></span>${dot}</li>`;
       });
       if (p && myRank >= 10) {
         html += `<li class="me"><span>${myRank + 1}. <span class="nm">${this.escape(p.name)}</span></span></li>`;
@@ -350,11 +351,11 @@ export class Hud {
       ctx.strokeRect(clamp(vx, 0, size), clamp(vy, 0, size), Math.min(vw, size - vx), Math.min(vh, size - vy));
     }
 
-    // subtle activity dots: viruses (green) + gold blocks (yellow), few and small
+    // subtle activity dots: viruses (green, small) + gold blocks (yellow)
     ctx.fillStyle = CONFIG.colors.virus;
     for (const v of this.world.viruses) {
       ctx.beginPath();
-      ctx.arc(clamp(v.x * sx, 1.5, size - 1.5), clamp(v.y * sy, 1.5, size - 1.5), 1.6, 0, Math.PI * 2);
+      ctx.arc(clamp(v.x * sx, 1.5, size - 1.5), clamp(v.y * sy, 1.5, size - 1.5), 1.3, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.fillStyle = '#ffd700';
@@ -365,7 +366,32 @@ export class Hud {
       ctx.fill();
     }
 
-    // player dot only (real minimap shows own cell color, no other entities)
+    // notable players as colored dots (real agma minimap shows top players by their
+    // cell color — NOT every entity). Show the top-6 leaderboard owners.
+    const rows = this.world.leaderboard();
+    let selfRow = null;
+    for (const r of rows.slice(0, 6)) {
+      if (r.isPlayer) {
+        selfRow = r;
+        continue; // draw self last, on top
+      }
+      const o = r.owner;
+      if (!o || !o.cells.length) continue;
+      let x = 0;
+      let y = 0;
+      for (const c of o.cells) {
+        x += c.x;
+        y += c.y;
+      }
+      x /= o.cells.length;
+      y /= o.cells.length;
+      ctx.fillStyle = r.color ?? '#cccccc';
+      ctx.beginPath();
+      ctx.arc(clamp(x * sx, 2, size - 2), clamp(y * sy, 2, size - 2), 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // self dot on top (own cell color)
     const p = this.world.player;
     if (p && p.cells.length) {
       let x = 0;
@@ -378,7 +404,7 @@ export class Hud {
       y /= p.cells.length;
       ctx.fillStyle = p.color || '#0aff0a';
       ctx.beginPath();
-      ctx.arc(clamp(x * sx, 2, size - 2), clamp(y * sy, 2, size - 2), 2.6, 0, Math.PI * 2);
+      ctx.arc(clamp(x * sx, 2, size - 2), clamp(y * sy, 2, size - 2), 2.8, 0, Math.PI * 2);
       ctx.fill();
     }
   }

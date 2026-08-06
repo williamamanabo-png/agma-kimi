@@ -1,6 +1,9 @@
 import { CONFIG } from '../config.js';
 import { botName, randRange, dist2 } from '../utils.js';
 
+// Palette of bot name colors (agma lets players pick one); most stay white.
+const NAME_COLORS = ['#ffd668', '#64c9ff', '#ff6d8d', '#73ffd0'];
+
 // A bot controller: owns 1..N cells and steers them with simple seek/flee AI.
 export class Bot {
   constructor(id, world) {
@@ -8,6 +11,11 @@ export class Bot {
     this.world = world;
     this.name = botName(id);
     this.color = CONFIG.colors.playerSkins[id % CONFIG.colors.playerSkins.length];
+    // agma lets players pick a name color; ~25% of bots use one (default white).
+    this.nameColor =
+      Math.random() < 0.25
+        ? NAME_COLORS[id % NAME_COLORS.length]
+        : CONFIG.colors.text;
     this.cells = [];
     this.targetX = randRange(0, CONFIG.world.width);
     this.targetY = randRange(0, CONFIG.world.height);
