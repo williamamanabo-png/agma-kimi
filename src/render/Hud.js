@@ -297,8 +297,15 @@ export class Hud {
         const classes = [r.isPlayer ? 'me' : '', i === 0 ? 'first' : ''].filter(Boolean).join(' ');
         // slide-in animation only for rows new to the top-10
         const anim = this.lbPrevNames && !this.lbPrevNames.includes(r.name) ? ' lbNew' : '';
-        const dot = r.color ? `<span class="lbDot" style="background:${r.color}"></span>` : '';
-        html += `<li class="${classes}${anim}"><span>${i + 1}. <span class="nm">${this.escape(r.name)}</span></span>${dot}</li>`;
+        // real agma: role badge sits inline right after the name — crown for #1,
+        // small colored circle badge (player cell color) for the rest
+        const badge =
+          i === 0
+            ? '<span class="lbCrown">👑</span>'
+            : r.color
+              ? `<span class="lbDot" style="background:${r.color}"></span>`
+              : '';
+        html += `<li class="${classes}${anim}"><span>${i + 1}. <span class="nm">${this.escape(r.name)}</span>${badge}</span></li>`;
       });
       if (p && myRank >= 10) {
         html += `<li class="me"><span>${myRank + 1}. <span class="nm">${this.escape(p.name)}</span></span></li>`;

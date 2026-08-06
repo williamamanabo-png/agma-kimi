@@ -5,58 +5,85 @@
 
 #statsLeft {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   color: #111;
   text-shadow: 0 1px 0 rgba(255,255,255,0.4);
 }
-#levelBadgeRow { display: flex; gap: 4px; align-items: center; }
+/* real agma: single blue box, level number stacked over the "menu" label */
+#levelBadgeRow { display: flex; flex-direction: column; gap: 0; align-items: stretch; width: 54px; text-align: center; }
 #menuReturnBtn {
+  order: 2;
   background: linear-gradient(180deg, #2e9fe6, #1e7cc0);
   border: 1px solid rgba(255,255,255,0.25);
-  color: #fff;
+  border-top: 0;
+  color: #ffd34d;
   font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 6px;
-  font-size: 12px;
+  padding: 1px 0 2px;
+  border-radius: 0 0 6px 6px;
+  font-size: 10px;
   cursor: pointer;
 }
 #levelBadge {
-  display: inline-block;
+  order: 1;
+  display: block;
   background: linear-gradient(180deg, #2e9fe6, #1e7cc0);
   border: 1px solid rgba(255,255,255,0.25);
+  border-bottom: 0;
   color: #fff;
   font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 6px;
-  font-size: 13px;
+  padding: 2px 0;
+  border-radius: 6px 6px 0 0;
+  font-size: 15px;
 }
+/* real agma: wide gold coin bar beside the level box */
 #xpLine {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 6px;
-  font-size: 13px;
-  color: #6b4f00;
+  margin-top: 0;
+  width: 128px;
+  height: 34px;
+  box-sizing: border-box;
+  font-size: 15px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(120,80,0,0.6);
   font-weight: 700;
-  background: linear-gradient(180deg, #ffe082, #f0b429);
+  background: linear-gradient(180deg, #ffd659, #f0b429);
   border: 1px solid rgba(120,80,0,0.35);
   border-radius: 6px;
-  padding: 2px 12px 2px 8px;
+  padding: 0 10px 0 6px;
 }
-.coinIcon { font-size: 14px; }
-#massLabel { margin-top: 6px; font-size: 18px; font-weight: 700; color: #111; }
+.coinIcon { font-size: 18px; }
+#xpLine #coinCount { flex: 1; text-align: center; }
+/* mass kept but low-prominence: small text tucked beside the gold bar, like real agma */
+#massLabel {
+  position: absolute;
+  top: 40px;
+  left: 62px;
+  margin-top: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #222;
+  opacity: 0.75;
+}
 
-/* Daily Challenge card */
+/* Daily Challenge card (real agma: translucent violet card) */
 #dailyChallenge {
   position: absolute;
-  top: 88px;
-  left: 12px;
-  width: 250px;
-  background: rgba(40, 28, 60, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
-  padding: 10px 12px;
+  top: 104px;
+  left: 10px;
+  width: 280px;
+  box-sizing: border-box;
+  /* real card is a dark slate blue-grey with a slight violet tint — sampled
+     from the live capture: renders ~(79,97,111) over the light game grid */
+  background: rgba(36, 56, 80, 0.8);
+  border: 1px solid rgba(160, 130, 255, 0.18);
+  border-radius: 10px;
+  padding: 8px 10px 10px;
   color: #ddd;
   font-size: 12px;
 }
@@ -64,51 +91,64 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #ffd700;
-  font-size: 13px;
+  font-size: 15px;
   margin-bottom: 6px;
 }
-#dcHeader span { color: #ffd700; font-weight: 700; }
-#dcTask { color: #9fc5e8; margin-bottom: 6px; }
-#dcProgress { margin-bottom: 4px; }
-#dcBarWrap {
-  position: relative;
-  height: 16px;
-  background: #222;
+#dcHeader .dcStarTile {
+  background: rgba(255, 255, 255, 0.10);
+  border-radius: 6px;
+  padding: 2px 7px;
+  color: #ffa726;
+  font-size: 14px;
+}
+#dcHeader .dcTitle { color: #ffe14d; font-weight: 700; font-style: italic; }
+#dcCollapse {
+  color: #fff;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.12);
   border-radius: 4px;
-  overflow: hidden;
-  margin-bottom: 6px;
+  padding: 0 7px;
+  cursor: pointer;
 }
-#dcBar { height: 100%; width: 0%; background: linear-gradient(90deg, #4caf50, #8bc34a); }
-#dcPct { position: absolute; inset: 0; text-align: center; font-size: 11px; line-height: 16px; color: #fff; }
-#dcFooter { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-#dcTimer { display: inline-flex; align-items: center; gap: 4px; color: #73ffd0; }
-#dcTimer img { width: 16px; height: 16px; }
+#dcTask { color: #63a4e8; font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+#dcProgress { color: #fff; font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+#dcMidRow { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+#dcCount { color: #fff; font-size: 15px; }
+#dcTimer { display: inline-flex; align-items: center; gap: 4px; color: #eee; }
+#dcTimer img { width: 14px; height: 14px; }
+#dcRewards { display: inline-flex; gap: 8px; }
 .dcR {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: 2px 6px;
-  border-radius: 4px;
+  gap: 0;
   font-weight: 700;
-  margin-left: 3px;
+  font-size: 11px;
+  color: #6fdc73;
 }
-.dcR img { width: 14px; height: 14px; }
-.dcStar { background: rgba(255,215,0,0.2); color: #ffd700; }
-.dcCoin { background: rgba(255,138,0,0.2); color: #ff8a00; }
-.dcXp { background: rgba(100,201,255,0.2); color: #64c9ff; }
+.dcR img { width: 18px; height: 18px; }
+#dcPct { color: #fff; font-weight: 700; font-size: 13px; margin: 2px 0; }
+#dcBarWrap {
+  position: relative;
+  height: 14px;
+  background: rgba(12, 12, 30, 0.85);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+#dcBar { height: 100%; width: 0%; background: linear-gradient(90deg, #4caf50, #8bc34a); }
 #dcCheck {
   width: 100%;
-  padding: 6px 0;
+  padding: 7px 0;
   border: 0;
   border-radius: 5px;
-  background: #46586a;
+  background: rgba(54, 56, 72, 0.75);
   color: #cfe3f5;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 13px;
   transition: background 0.15s ease;
 }
-#dcCheck:hover { background: #55697d; }
+#dcCheck:hover { background: rgba(70, 74, 94, 0.8); }
 
 /* top-right: friends icon + leaderboard */
 #topRight {
@@ -124,27 +164,37 @@
   height: 40px;
   border: 0;
   border-radius: 4px;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.85);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+/* real agma: dark 2x2 stats bar at top-left, right of the menu/gold cluster */
 #statsTop {
   position: absolute;
-  top: 8px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 16px;
-  background: rgba(0, 0, 0, 0.3);
-  color: #ddd;
-  padding: 1px 10px;
-  border-radius: 3px;
-  font-size: 13px;
+  top: 4px;
+  left: 204px;
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 8px;
+  row-gap: 2px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  padding: 5px 8px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 700;
   white-space: nowrap;
 }
+/* DOM order FPS,Ping,TopMass,Cells -> visual rows [FPS,TopMass]/[Ping,Cells] */
+#statsTop > span:nth-child(1) { order: 1; }
+#statsTop > span:nth-child(3) { order: 2; }
+#statsTop > span:nth-child(2) { order: 3; }
+#statsTop > span:nth-child(4) { order: 4; }
+#statsTop #fpsValue, #statsTop #pingValue, #statsTop #topMassValue { color: #62c462; }
+#statsTop #cellCountValue { color: #ff6d8d; }
 
 /* spectate hint banner (hidden by default; Hud.setSpectate toggles it) */
 #spectateBanner {
@@ -160,44 +210,63 @@
 }
 #spectateBanner[hidden] { display: none; }
 
+/* real agma: semi-transparent dark card behind the leaderboard */
 #leaderboard {
-  width: 210px;
-  padding: 8px 12px;
+  width: 200px;
+  box-sizing: border-box;
+  padding: 10px 14px;
   color: #eee;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  background: rgba(0, 0, 0, 0.52);
+  border-radius: 10px;
 }
 #leaderboardTitle {
   font-weight: 700;
   color: #fff;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   text-align: left;
-  font-size: 17px;
+  font-size: 20px;
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.lbIcon { color: var(--accent-blue); font-size: 14px; }
-#leaderboardList { list-style: none; font-size: 13px; }
+/* real agma: small dark circle with a colorful swirl (logo mark) left of the title */
+.lbIcon {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 62% 68%, rgba(46, 125, 79, 0.9), transparent 55%),
+    radial-gradient(circle at 38% 62%, rgba(54, 87, 116, 0.9), transparent 50%),
+    radial-gradient(circle at 55% 35%, rgba(128, 80, 96, 0.55), transparent 45%),
+    #181818;
+  font-size: 0;
+}
+#leaderboardList { list-style: none; font-size: 14px; }
 #leaderboardList li {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 2px 4px;
+  padding: 3px 2px;
   border-radius: 4px;
   overflow: hidden;
   white-space: nowrap;
+  font-weight: 700;
 }
-#leaderboardList li .nm { overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+#leaderboardList li .nm { overflow: hidden; text-overflow: ellipsis; max-width: 130px; vertical-align: middle; }
 #leaderboardList li.me { color: #ff6d8d; font-weight: 700; }
-/* role/status badge dot rendered as <span class="lbDot" style="background:COLOR"></span> */
+/* role/status badge rendered inline right after the name (real agma style):
+   👑 crown for #1, small colored circle badge for the others */
 #leaderboardList li .lbDot {
-  flex: 0 0 auto;
-  width: 7px;
-  height: 7px;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  margin-left: 5px;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+  margin-left: 6px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+  vertical-align: middle;
 }
+#leaderboardList li .lbCrown { margin-left: 5px; font-size: 11px; vertical-align: middle; }
 
 #chatBox {
   position: absolute;
@@ -411,8 +480,8 @@
 #massLabel { display: inline-block; }
 .massPulse { animation: massPulseKF 0.22s ease-out; }
 
-/* leaderboard: gold #1 + slide-in for new rows */
-#leaderboardList li.first { color: #ffd700; font-weight: 700; }
+/* leaderboard: slide-in for new rows (real agma rows are all white; #1 gets a crown icon) */
+#leaderboardList li.first { color: #fff; }
 @keyframes lbSlideIn {
   from { transform: translateX(14px); opacity: 0; }
   to { transform: translateX(0); opacity: 1; }

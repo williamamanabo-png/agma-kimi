@@ -171,21 +171,22 @@
   box-shadow: 0 0 12px rgba(0, 255, 42, 0.5);
 }
 
-/* center / main panel */
-#mainPanel { text-align: center; }
-.cell-example { margin: 6px auto 8px; width: 96px; height: 96px; }
-.skin-example {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  background: #64c9ff center / cover no-repeat;
-  border: 3px solid rgba(255, 255, 255, 0.22);
-  margin: 0 auto;
+/* center / main panel: real agma is a 590px-tall column — top cluster
+   (nick, PLAY/spectate, shop) then bottom cluster (news, social, footer) */
+#mainPanel {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  height: 590px;
+  min-height: 0;
+  margin-top: -9px;
 }
 #nick {
-  width: 80%;
+  width: 91%;
+  height: 39px;
   padding: 9px 10px;
-  margin: 0 auto 10px;
+  margin: 9px auto 11px;
   display: block;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 4px;
@@ -194,8 +195,9 @@
   font-size: 15px;
   text-align: center;
   outline: none;
+  box-sizing: border-box;
 }
-#playRow { display: flex; gap: 8px; width: 80%; margin: 0 auto; }
+#playRow { display: flex; gap: 7px; width: 91%; margin: 0 auto; }
 /* real .playgame2: flat orange, yellow uppercase label */
 .playBtn {
   width: 50%;
@@ -223,27 +225,32 @@
   font-size: 19px;
   cursor: pointer;
 }
+/* real agma: both circles sit INSIDE the panel's top-right corner —
+   Skins (dark, thin ring, gold text) above, ? (orange disc, dark ring) below */
 .circleBtn {
   position: absolute;
-  top: 36px;
-  right: -70px;
-  width: 58px;
-  height: 58px;
+  top: 17px;
+  right: 8px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.14);
   background: rgba(30, 33, 40, 0.9);
   color: #ffd79b;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   z-index: 2;
 }
 .qBtn {
-  top: 108px;
+  top: 96px;
+  width: 62px;
+  height: 62px;
+  right: 11px;
   font-size: 30px;
   color: #ff9800;
 }
-#shopRow { display: flex; gap: 8px; width: 80%; margin: 16px auto 0; }
+#shopRow { display: flex; gap: 8px; width: 82%; margin: 10px auto 0; }
 /* real site: pure image buttons, no text; grow slightly on hover */
 .shopBtn,
 .goldBtn {
@@ -259,16 +266,17 @@
 .shopBtn:hover,
 .goldBtn:hover { transform: scale(1.15); }
 #menuNews {
-  margin: 14px auto 0;
-  width: 88%;
+  margin: auto auto 0; /* pinned to panel bottom like the real tall center panel */
+  width: 100%;
   padding: 8px 10px;
-  border: 1px solid rgba(255, 166, 0, 0.35);
+  border: 1px solid rgba(255, 166, 0, 0.45);
   border-radius: 6px;
-  background: rgba(46, 52, 67, 0.85);
+  background: rgba(66, 58, 44, 0.9);
   color: #ffcc80;
   font-size: 12px;
   text-align: left;
   overflow: hidden;
+  box-sizing: border-box;
 }
 .newsMore { float: right; color: #ffd79b; font-weight: 700; margin-left: 8px; }
 #socialRow { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }

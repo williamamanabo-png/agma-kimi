@@ -34,6 +34,11 @@ let runStats = { massEaten: 0, cellsEaten: 0, spawnedAt: 0, bestRank: 0 };
 const playerTarget = { x: CONFIG.world.width / 2, y: CONFIG.world.height / 2 };
 world.playerTarget = playerTarget;
 
+// spectate camera for the menu background live game + spectate mode
+let spectateTarget = null; // bot being followed
+let spectateTimer = 0;
+let spectateMode = false; // true when the player clicked the spectate (eye) button
+
 function startGame({ name, color, serverLabel, spectate }) {
   if (spectate) {
     // spectate mode: no player spawn; follow bots; show the spectate banner
@@ -68,11 +73,6 @@ document.body.classList.add('menu-mode');
 // HUD stays visible behind the menu — real agma shows the live game
 // (leaderboard/minimap/stats/chat) behind the panels.
 hud.show();
-
-// spectate camera for the menu background live game + spectate mode
-let spectateTarget = null; // bot being followed
-let spectateTimer = 0;
-let spectateMode = false; // true when the player clicked the spectate (eye) button
 
 // --- input actions ---
 input.onSplit = () => {

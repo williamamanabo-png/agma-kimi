@@ -291,7 +291,8 @@ export class Menu {
   }
 
   updatePreview() {
-    this.el.previewSkin.style.background = this.skinColor;
+    // #previewSkin was removed from the menu (real agma has no preview ball) — guard.
+    if (this.el.previewSkin) this.el.previewSkin.style.background = this.skinColor;
   }
 
   show() {
