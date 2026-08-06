@@ -197,7 +197,24 @@
   outline: none;
   box-sizing: border-box;
 }
-#playRow { display: flex; gap: 7px; width: 91%; margin: 0 auto; }
+/* mid band: PLAY+spectate on the left, the two circles in a reserved
+   76px-wide column on the right — flexbox, nothing overlaps */
+#midRow {
+  display: flex;
+  gap: 7px;
+  width: 91%;
+  margin: 0 auto;
+  align-items: flex-start;
+}
+#playRow { display: flex; gap: 7px; flex: 1; min-width: 0; }
+#circleCol {
+  width: 76px;
+  flex: 0 0 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
 /* real .playgame2: flat orange, yellow uppercase label */
 .playBtn {
   width: 50%;
@@ -225,12 +242,9 @@
   font-size: 19px;
   cursor: pointer;
 }
-/* real agma: both circles sit INSIDE the panel's top-right corner —
+/* real agma: circles stacked in their own column right of PLAY/spectate —
    Skins (dark, thin ring, gold text) above, ? (orange disc, dark ring) below */
 .circleBtn {
-  position: absolute;
-  top: 17px;
-  right: 8px;
   width: 68px;
   height: 68px;
   border-radius: 50%;
@@ -240,13 +254,10 @@
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  z-index: 2;
 }
 .qBtn {
-  top: 96px;
   width: 62px;
   height: 62px;
-  right: 11px;
   font-size: 30px;
   color: #ff9800;
 }
@@ -506,6 +517,4 @@ body.menu-mode #massLabel { display: none; }
   #menu.mobile-show-login #mobileNav,
   #menu.mobile-show-server #mobileNav { display: none; }
   #mobileNav { display: flex; }
-  .circleBtn { right: 6px; top: 8px; }
-  .qBtn { top: 74px; }
 }

@@ -8,7 +8,7 @@ export class Virus {
     this.y = y;
     this.radius = CONFIG.radius.virus;
     this.mass = radiusToMass(this.radius); // mass = size²/100
-    this.spikes = 18;
+    this.spikes = 30;
     this.color = CONFIG.colors.virus;
     this.stroke = CONFIG.colors.virusStroke;
     this.pulsePhase = Math.random() * Math.PI * 2;

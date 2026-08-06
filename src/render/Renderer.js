@@ -147,44 +147,43 @@ export class Renderer {
   }
 
   drawVirus(ctx, v, now) {
-    // agma virus: spiky ball whose spikes curve like a cartoon buzz-saw.
-    // Each spike is a curved triangular tooth sweeping clockwise.
+    // agma virus: many-fine-tooth buzz-saw. ~30 narrow teeth, each a curved
+    // hook swept clockwise — long shallow convex leading edge, steep concave
+    // trailing dip, tip leaning in the rotation direction. Teeth are short
+    // (valley ~0.83r), fill is flat green, rim a thin darker stroke.
     const spikes = v.spikes;
     // slow corona pulse (bundle: coronaSpikes oscillates ~±7.5% of spike len).
     // Render-only — v.radius itself is untouched.
     const A = CONFIG.anim;
     const pulse = 1 + A.virusPulseAmp * (1 + Math.sin(now * A.virusPulseSpeed + (v.pulsePhase ?? 0)));
     const r = v.radius * pulse;
+    const step = (Math.PI * 2) / spikes;
+    const pt = (ang, rad) => [v.x + Math.cos(ang) * rad, v.y + Math.sin(ang) * rad];
     ctx.beginPath();
     for (let i = 0; i < spikes; i++) {
-      const a0 = (i / spikes) * Math.PI * 2;
-      const a1 = ((i + 0.5) / spikes) * Math.PI * 2; // valley
-      const a2 = ((i + 1) / spikes) * Math.PI * 2;
-      // tip of the tooth, offset forward (curved buzz-saw look)
-      const tipA = a0 + (Math.PI * 2 / spikes) * 0.12;
-      const tipX = v.x + Math.cos(tipA) * r;
-      const tipY = v.y + Math.sin(tipA) * r;
-      const v1x = v.x + Math.cos(a1) * r * 0.78;
-      const v1y = v.y + Math.sin(a1) * r * 0.78;
-      const v2x = v.x + Math.cos(a2) * r * 0.92;
-      const v2y = v.y + Math.sin(a2) * r * 0.92;
-      if (i === 0) ctx.moveTo(tipX, tipY);
-      else ctx.lineTo(tipX, tipY);
-      // curve down into the valley then sweep back up to next tooth
-      ctx.quadraticCurveTo(v.x + Math.cos(a1 - 0.15) * r * 0.85, v.y + Math.sin(a1 - 0.15) * r * 0.85, v1x, v1y);
-      ctx.quadraticCurveTo(v.x + Math.cos(a2 - 0.1) * r * 0.95, v.y + Math.sin(a2 - 0.1) * r * 0.95, v2x, v2y);
+      const a0 = i * step;          // tooth i nominal root angle
+      const a1 = (i + 1) * step;    // next tooth's root angle
+      // tip leans clockwise (forward in rotation direction)
+      const [tx, ty] = pt(a0 + step * 0.55, r);
+      // valley: shallow, ~0.83r, biased toward the next tooth's root
+      const [vx, vy] = pt(a0 + step * 0.86, r * 0.83);
+      // concave trailing edge: control pulled inside the valley chord
+      const [c1x, c1y] = pt(a0 + step * 0.86, r * 0.88);
+      if (i === 0) ctx.moveTo(tx, ty);
+      else ctx.lineTo(tx, ty);
+      ctx.quadraticCurveTo(c1x, c1y, vx, vy);
+      // convex leading edge of the next tooth: shallow bulge out to ~0.97r
+      const [c2x, c2y] = pt(a1 + step * 0.08, r * 0.97);
+      const [sx, sy] = pt(a1, r * 0.94);
+      ctx.quadraticCurveTo(c2x, c2y, sx, sy);
     }
     ctx.closePath();
-    // subtle radial gradient: lighter green core -> CONFIG.colors.virus edge
-    const grad = ctx.createRadialGradient(v.x, v.y, r * 0.15, v.x, v.y, r);
-    grad.addColorStop(0, shade(v.color, 0.4) ?? v.color);
-    grad.addColorStop(0.7, shade(v.color, 0.12) ?? v.color);
-    grad.addColorStop(1, v.color);
-    ctx.fillStyle = grad;
+    // flat fill — the real virus is a uniform green, not a shaded ball
+    ctx.fillStyle = v.color;
     ctx.fill();
-    // darker green rim
+    // thin darker rim (~2.5px on screen)
     ctx.strokeStyle = v.stroke;
-    ctx.lineWidth = 6 / this.camera.zoom;
+    ctx.lineWidth = 2.5 / this.camera.zoom;
     ctx.stroke();
   }
 

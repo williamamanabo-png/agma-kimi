@@ -11,33 +11,30 @@
   align-items: center;
   gap: 6px;
   color: #111;
-  text-shadow: 0 1px 0 rgba(255,255,255,0.4);
 }
-/* real agma: single blue box, level number stacked over the "menu" label */
-#levelBadgeRow { display: flex; flex-direction: column; gap: 0; align-items: stretch; width: 54px; text-align: center; }
+/* real agma: single blue box, level number stacked over the "menu" caption */
+#levelBadgeRow { display: flex; flex-direction: column; gap: 0; align-items: stretch; text-align: center; }
 #menuReturnBtn {
   order: 2;
-  background: linear-gradient(180deg, #2e9fe6, #1e7cc0);
-  border: 1px solid rgba(255,255,255,0.25);
-  border-top: 0;
-  color: #ffd34d;
+  background: none;
+  border: 0;
+  color: #f4c912;
+  text-decoration: overline;
   font-weight: 700;
-  padding: 1px 0 2px;
-  border-radius: 0 0 6px 6px;
+  padding: 0;
   font-size: 10px;
   cursor: pointer;
 }
 #levelBadge {
   order: 1;
   display: block;
-  background: linear-gradient(180deg, #2e9fe6, #1e7cc0);
-  border: 1px solid rgba(255,255,255,0.25);
-  border-bottom: 0;
+  background: #389ace linear-gradient(#5592e3, #4985d6);
+  border: 2px solid #474b56;
+  border-radius: 4px;
   color: #fff;
   font-weight: 700;
-  padding: 2px 0;
-  border-radius: 6px 6px 0 0;
-  font-size: 15px;
+  padding: 5px;
+  font-size: 16px;
 }
 /* real agma: wide gold coin bar beside the level box */
 #xpLine {
@@ -45,16 +42,15 @@
   align-items: center;
   gap: 6px;
   margin-top: 0;
-  width: 128px;
-  height: 34px;
   box-sizing: border-box;
-  font-size: 15px;
+  font-size: 12px;
   color: #fff;
-  text-shadow: 0 1px 2px rgba(120,80,0,0.6);
+  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
   font-weight: 700;
-  background: linear-gradient(180deg, #ffd659, #f0b429);
-  border: 1px solid rgba(120,80,0,0.35);
-  border-radius: 6px;
+  background: linear-gradient(#fac70b 50%, #f5c807 50%);
+  border: 1px solid #de7d00;
+  border-radius: 1px;
+  box-shadow: 0 0 5px #f5c207;
   padding: 0 10px 0 6px;
 }
 .coinIcon { font-size: 18px; }
@@ -67,7 +63,7 @@
   margin-top: 0;
   font-size: 11px;
   font-weight: 600;
-  color: #222;
+  color: #111;
   opacity: 0.75;
 }
 
@@ -180,21 +176,22 @@
   grid-template-columns: auto auto;
   column-gap: 8px;
   row-gap: 2px;
-  background: rgba(0, 0, 0, 0.78);
-  color: #fff;
+  background: rgba(0, 0, 0, 0.8);
+  color: #ddd;
   padding: 5px 8px;
   border-radius: 2px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 400;
   white-space: nowrap;
 }
+#statsTop #fpsValue, #statsTop #pingValue, #statsTop #topMassValue, #statsTop #cellCountValue { font-size: 14px; font-weight: 400; }
 /* DOM order FPS,Ping,TopMass,Cells -> visual rows [FPS,TopMass]/[Ping,Cells] */
 #statsTop > span:nth-child(1) { order: 1; }
 #statsTop > span:nth-child(3) { order: 2; }
 #statsTop > span:nth-child(2) { order: 3; }
 #statsTop > span:nth-child(4) { order: 4; }
-#statsTop #fpsValue, #statsTop #pingValue, #statsTop #topMassValue { color: #62c462; }
-#statsTop #cellCountValue { color: #ff6d8d; }
+#statsTop #fpsValue, #statsTop #pingValue, #statsTop #topMassValue { color: #22dd22; }
+#statsTop #cellCountValue { color: #ff4444; }
 
 /* spectate hint banner (hidden by default; Hud.setSpectate toggles it) */
 #spectateBanner {

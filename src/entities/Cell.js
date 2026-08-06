@@ -13,6 +13,9 @@ export class Cell {
     this.color = color;
     this.name = name;
     this.isBot = isBot;
+    // skin image inherited from the owner (custom/shop skin) so it survives
+    // splits, virus multi-splits, and merges — every spawn path reads it here.
+    this.skinImg = owner?.skinImg ?? null;
     this.vx = 0; // impulse velocity (from splits/eject knockback), decays
     this.vy = 0;
     this.mergeTimer = 0; // seconds until allowed to recombine with own cells
