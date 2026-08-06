@@ -4,6 +4,10 @@ import { botName, randRange, dist2 } from '../utils.js';
 // Palette of bot name colors (agma lets players pick one); most stay white.
 const NAME_COLORS = ['#ffd668', '#64c9ff', '#ff6d8d', '#73ffd0'];
 
+// Wearable ring cosmetics (metallic circular frames around the cell).
+// Mostly gold; silver is the rarer variant. Default: no ring.
+const RING_COLORS = ['#d4af37', '#d4af37', '#d4af37', '#c0c0c0'];
+
 // A bot controller: owns 1..N cells and steers them with simple seek/flee AI.
 export class Bot {
   constructor(id, world) {
@@ -16,6 +20,8 @@ export class Bot {
       Math.random() < 0.25
         ? NAME_COLORS[id % NAME_COLORS.length]
         : CONFIG.colors.text;
+    // ~20% of bots wear a metallic ring frame (cosmetic only, render-side).
+    this.ringColor = Math.random() < 0.2 ? RING_COLORS[id % RING_COLORS.length] : null;
     this.cells = [];
     this.targetX = randRange(0, CONFIG.world.width);
     this.targetY = randRange(0, CONFIG.world.height);

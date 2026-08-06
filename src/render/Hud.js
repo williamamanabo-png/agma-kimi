@@ -208,6 +208,16 @@ export class Hud {
 
   setSpectate(on) {
     document.getElementById('spectateBanner').hidden = !on;
+    document.getElementById('spectateBtns').hidden = !on;
+  }
+
+  // Spectate-mode minions buttons: "Agma Minions" is a no-op placeholder.
+  // "Start bots" is exposed for the integrator — pass a click callback to wire
+  // it, e.g. hud.setMinions(() => { world.botsEnabled = true; }).
+  setMinions(onStartBots) {
+    const startBotsBtn = document.getElementById('startBotsBtn');
+    if (onStartBots) startBotsBtn.addEventListener('click', onStartBots);
+    return { agmaMinionsBtn: document.getElementById('agmaMinionsBtn'), startBotsBtn };
   }
 
   // Integrator hook: main.js calls hud.setCamera(camera) so the minimap can

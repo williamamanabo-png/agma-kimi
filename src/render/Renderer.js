@@ -273,6 +273,41 @@ export class Renderer {
     ctx.lineWidth = 1.5 / this.camera.zoom;
     ctx.stroke();
 
+    // wearable ring cosmetic: metallic circular frame around the cell.
+    // Total band ~7% of radius, hugging the cell edge (outer edge ~1.035r).
+    // Three strokes fake metal: dark outer groove, bright band, pale inner
+    // bevel highlight toward the top (light source matches the fill gradient).
+    const ringColor = c.owner.ringColor;
+    if (ringColor) {
+      const band = r * 0.07;
+      const rMid = r + band / 2;
+      ctx.lineCap = 'round';
+      // outer groove (darker), slightly wider than the band
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, rMid, 0, Math.PI * 2);
+      ctx.strokeStyle = shade(ringColor, -0.45) ?? ringColor;
+      ctx.lineWidth = band * 1.18;
+      ctx.stroke();
+      // main metal band (base color, slightly lightened)
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, rMid, 0, Math.PI * 2);
+      ctx.strokeStyle = shade(ringColor, 0.12) ?? ringColor;
+      ctx.lineWidth = band;
+      ctx.stroke();
+      // top-left specular bevel on the band's inner edge
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, rMid - band * 0.3, -Math.PI * 0.9, -Math.PI * 0.15);
+      ctx.strokeStyle = shade(ringColor, 0.5) ?? ringColor;
+      ctx.lineWidth = band * 0.35;
+      ctx.stroke();
+      // bottom-right contact shadow on the band's outer edge
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, rMid + band * 0.32, Math.PI * 0.1, Math.PI * 0.85);
+      ctx.strokeStyle = shade(ringColor, -0.6) ?? ringColor;
+      ctx.lineWidth = band * 0.3;
+      ctx.stroke();
+    }
+
     // wearable (halo/hat/mask...) sits on the upper part of the blob, on top
     // of fill + skin image. Per-cell: each own split piece draws a scaled copy.
     // Width ~1.2r, centered ~0.5r above the cell center so the image bottom

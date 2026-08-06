@@ -53,7 +53,7 @@
   top: 88px;
   left: 12px;
   width: 250px;
-  background: rgba(20, 20, 24, 0.88);
+  background: rgba(40, 28, 60, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 8px;
   padding: 10px 12px;
@@ -449,3 +449,28 @@
   z-index: 22;
 }
 #spectateBanner[hidden] { display: none; }
+
+/* spectate minions/bots buttons (real agma: small green pills below the banner) */
+#spectateBtns {
+  position: absolute;
+  top: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 22;
+}
+#spectateBtns[hidden] { display: none; }
+#spectateBtns button {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(180deg, #63c96a, #43a047);
+  cursor: pointer;
+  white-space: nowrap;
+}
+#spectateBtns button:hover { background: linear-gradient(180deg, #74d67b, #4db151); }
