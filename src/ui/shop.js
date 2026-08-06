@@ -520,6 +520,11 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     }
     loginNotice.querySelector('.shopLoginMsg').textContent = message;
     loginNotice.hidden = false;
+    // retrigger the pop animation each time it opens
+    const box = loginNotice.querySelector('.shopLoginBox');
+    box.style.animation = 'none';
+    void box.offsetWidth;
+    box.style.animation = '';
   }
   function hideLoginNotice() {
     if (loginNotice) loginNotice.hidden = true;
