@@ -197,21 +197,24 @@ export class Renderer {
     const pt = (ang, rad) => [v.x + Math.cos(ang) * rad, v.y + Math.sin(ang) * rad];
     ctx.beginPath();
     for (let i = 0; i < spikes; i++) {
-      const a0 = i * step;          // tooth i nominal root angle
-      const a1 = (i + 1) * step;    // next tooth's root angle
-      // tip leans clockwise (forward in rotation direction)
-      const [tx, ty] = pt(a0 + step * 0.55, r);
-      // valley: shallow, ~0.83r, biased toward the next tooth's root
-      const [vx, vy] = pt(a0 + step * 0.86, r * 0.83);
-      // concave trailing edge: control pulled inside the valley chord
-      const [c1x, c1y] = pt(a0 + step * 0.86, r * 0.88);
-      if (i === 0) ctx.moveTo(tx, ty);
-      else ctx.lineTo(tx, ty);
-      ctx.quadraticCurveTo(c1x, c1y, vx, vy);
-      // convex leading edge of the next tooth: shallow bulge out to ~0.97r
-      const [c2x, c2y] = pt(a1 + step * 0.08, r * 0.97);
-      const [sx, sy] = pt(a1, r * 0.94);
-      ctx.quadraticCurveTo(c2x, c2y, sx, sy);
+      const a0 = i * step;          // this tooth's root angle
+      // sharp pointed tip, swept forward (clockwise) for the buzz-saw look
+      const [tx, ty] = pt(a0 + step * 0.42, r);
+      // deep valley before the next tooth (~0.72r) → visible gap between teeth
+      const [vx, vy] = pt(a0 + step * 0.9, r * 0.72);
+      // leading edge root (back of this tooth), starts the outward run
+      const [bx, by] = pt(a0 + step * 0.05, r * 0.78);
+      if (i === 0) ctx.moveTo(bx, by);
+      else ctx.lineTo(bx, by);
+      // convex leading edge sweeping out to the tip (bulges outward, curves forward)
+      const [c1x, c1y] = pt(a0 + step * 0.22, r * 0.98);
+      ctx.quadraticCurveTo(c1x, c1y, tx, ty);
+      // concave trailing edge dropping into the deep valley (the hook)
+      const [c2x, c2y] = pt(a0 + step * 0.62, r * 0.82);
+      ctx.quadraticCurveTo(c2x, c2y, vx, vy);
+      // shallow run along the valley floor back to the next tooth's base
+      const [nx, ny] = pt(a0 + step, r * 0.78);
+      ctx.quadraticCurveTo(pt(a0 + step * 0.95, r * 0.74)[0], pt(a0 + step * 0.95, r * 0.74)[1], nx, ny);
     }
     ctx.closePath();
     // flat fill — the real virus is a uniform green, not a shaded ball
