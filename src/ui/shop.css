@@ -692,10 +692,11 @@
 }
 .shopLoginNotice[hidden] { display: none; }
 .shopLoginBox {
-  background: #1b1e24; /* real: flat dark charcoal, not a gradient */
-  border: 1px solid rgba(0, 0, 0, 0.85);
-  border-radius: 6px;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+  /* real source: background #222, 2px solid #ff8c00 border, 0 0 20px #ff8c00 gold glow */
+  background: rgba(34, 34, 34, 0.96); /* #222, slightly transparent */
+  border: 2px solid #ff8c00;
+  border-radius: 10px;
+  box-shadow: 0 0 20px rgba(255, 140, 0, 0.55);
   padding: 24px 40px 26px;
   text-align: center;
   max-width: 360px;
