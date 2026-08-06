@@ -107,6 +107,7 @@ export class World {
 
   // ---------- main update ----------
   update(dt, playerTarget) {
+    this._lastDt = dt;
     // player movement
     if (this.player && !this.player.dead) {
       const speedScale = this.player.speedBoostTimer > 0 ? 2 : 1;
@@ -165,25 +166,50 @@ export class World {
   resolveEating() {
     const cells = [...this.allCells()];
 
-    // cells vs food
+    // cells vs food — gravity sink: overlapping food is grabbed and accelerates
+    // into the cell, absorbed on contact (real agma: food sinks into the eater,
+    // no scale-pop on the eater).
     for (const cell of cells) {
       for (let i = this.foods.length - 1; i >= 0; i--) {
         const f = this.foods[i];
+        if (f.sinkTo) continue; // already sinking into another cell
         if (dist2(cell.x, cell.y, f.x, f.y) < cell.radius * cell.radius) {
-          cell.addMass(f.mass);
-          cell.lastEatTime = performance.now() / 1000;
-          if (cell.owner.isPlayer) {
-            cell.owner.score += f.mass;
-            if (f.gold) {
-              this.wallet += 25;
-              this.events.push({ type: 'goldEaten' });
-            } else if (!f.ejected && rand() < 0.05) {
-              this.wallet += 1; // coin drips from pellets
-              this.events.push({ type: 'coinDrip' });
-            }
-          }
-          this.foods.splice(i, 1);
+          f.sinkTo = cell;
+          f.sinkT = 0;
         }
+      }
+    }
+    // advance sinking food toward its eater; absorb on contact
+    for (let i = this.foods.length - 1; i >= 0; i--) {
+      const f = this.foods[i];
+      if (!f.sinkTo) continue;
+      const cell = f.sinkTo;
+      // if the eater died/merged away, release the food
+      if (!cell.owner || cell.owner.dead || (cell.owner.cells && !cell.owner.cells.includes(cell))) {
+        f.sinkTo = null;
+        continue;
+      }
+      f.sinkT += this._lastDt ?? 0.016;
+      const dx = cell.x - f.x;
+      const dy = cell.y - f.y;
+      const d = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+      const sp = CONFIG.anim.eatSinkAccel * (f.sinkT + 0.03);
+      f.x += (dx / d) * sp * (this._lastDt ?? 0.016);
+      f.y += (dy / d) * sp * (this._lastDt ?? 0.016);
+      // absorb when the food center reaches inside the cell's core
+      if (d < cell.radius * 0.45 || f.sinkT >= CONFIG.anim.eatSinkSeconds * 2) {
+        cell.addMass(f.mass);
+        if (cell.owner.isPlayer) {
+          cell.owner.score += f.mass;
+          if (f.gold) {
+            this.wallet += 25;
+            this.events.push({ type: 'goldEaten' });
+          } else if (!f.ejected && rand() < 0.05) {
+            this.wallet += 1; // coin drips from pellets
+            this.events.push({ type: 'coinDrip' });
+          }
+        }
+        this.foods.splice(i, 1);
       }
     }
 

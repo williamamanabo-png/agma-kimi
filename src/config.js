@@ -120,15 +120,15 @@ export const CONFIG = {
 
   // Render-only animation timings (seconds). No physics effect.
   anim: {
-    // eat pop: fast attack then cosine settle — reads as a "pop", not a swell
-    popAttack: 0.07,   // grow to peak
-    popSettle: 0.13,   // relax back to 1
-    popAmp: 0.14,      // peak scale bonus
     // spawn: brief scale/fade-in, front-loaded ease so it feels quick
     spawnDuration: 0.22,
     spawnMinScale: 0.55, // start scale (was 0 — avoids invisible first frames)
     virusPulseSpeed: 1.8,// rad/s (~0.29 Hz — slow breathing)
     virusPulseAmp: 0.035,// ±3.5% spike-length breathing
+    // eat gravity-sink: consumed food/prey accelerates into the eater over this
+    // window before being absorbed (real agma behavior — no scale-pop on the eater)
+    eatSinkSeconds: 0.16,
+    eatSinkAccel: 5200,  // world-units/s² pull toward the eater
   },
 };
 

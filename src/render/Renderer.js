@@ -209,25 +209,14 @@ export class Renderer {
 
   drawCell(ctx, c, now) {
     const A = CONFIG.anim;
-    // eat pop: fast ease-out attack (~70ms up to +14%) then cosine settle
-    // (~130ms back) — reads as a snappy "pop", not a slow linear swell.
-    let pop = 1;
-    if (c.lastEatTime) {
-      const dt = now - c.lastEatTime;
-      if (dt >= 0 && dt < A.popAttack) {
-        const t = dt / A.popAttack;
-        pop = 1 + A.popAmp * (1 - (1 - t) * (1 - t));
-      } else if (dt < A.popAttack + A.popSettle) {
-        const u = (dt - A.popAttack) / A.popSettle;
-        pop = 1 + A.popAmp * 0.5 * (1 + Math.cos(Math.PI * u));
-      }
-    }
+    // NOTE: no eat-pop. Real agma does NOT scale-flash the cell on eat; instead the
+    // consumed entity sinks into the eater (handled as a gravity-sink in World).
     // spawn: front-loaded ease-out scale-in (fast appearance, soft landing).
     // Starts at spawnMinScale so the cell is visible from its first frame.
     const spawnT = Math.min(1, (now - c.bornAt) / A.spawnDuration);
     const spawnEase = 1 - (1 - spawnT) ** 3;
     const spawnK = A.spawnMinScale + (1 - A.spawnMinScale) * spawnEase;
-    const r = c.radius * pop * spawnK;
+    const r = c.radius * spawnK;
 
     ctx.save();
     if (spawnT < 1) ctx.globalAlpha = spawnEase; // fade in alongside the scale-in
