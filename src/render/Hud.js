@@ -368,9 +368,29 @@ export class Hud {
       ctx.strokeRect(clamp(vx, 0, size), clamp(vy, 0, size), Math.min(vw, size - vx), Math.min(vh, size - vy));
     }
 
+    // local-radar window: only entities within ~1.5x the player's current view
+    // radius (fallback 1500 world units when no camera is wired). The real agma
+    // minimap shows the player's POV region, not the whole map.
+    const p = this.world.player;
+    let pcx = 0;
+    let pcy = 0;
+    let hasPlayer = false;
+    if (p && p.cells.length) {
+      for (const c of p.cells) {
+        pcx += c.x;
+        pcy += c.y;
+      }
+      pcx /= p.cells.length;
+      pcy /= p.cells.length;
+      hasPlayer = true;
+    }
+    const povRadius = this.camera ? (window.innerWidth / this.camera.zoom / 2) * 1.5 : 1500;
+    const inPov = (x, y) => !hasPlayer || Math.hypot(x - pcx, y - pcy) <= povRadius;
+
     // subtle activity dots: viruses (green, small) + gold blocks (yellow)
     ctx.fillStyle = CONFIG.colors.virus;
     for (const v of this.world.viruses) {
+      if (!inPov(v.x, v.y)) continue;
       ctx.beginPath();
       ctx.arc(clamp(v.x * sx, 1.5, size - 1.5), clamp(v.y * sy, 1.5, size - 1.5), 1.3, 0, Math.PI * 2);
       ctx.fill();
@@ -383,8 +403,8 @@ export class Hud {
       ctx.fill();
     }
 
-    // notable players as colored dots (real agma minimap shows top players by their
-    // cell color — NOT every entity). Show the top-6 leaderboard owners.
+    // nearby players as colored dots: only top-6 leaderboard owners whose
+    // centroid is inside the player's POV radius (local radar, not whole-map).
     const rows = this.world.leaderboard();
     let selfRow = null;
     for (const r of rows.slice(0, 6)) {
@@ -402,6 +422,7 @@ export class Hud {
       }
       x /= o.cells.length;
       y /= o.cells.length;
+      if (!inPov(x, y)) continue;
       ctx.fillStyle = r.color ?? '#cccccc';
       ctx.beginPath();
       ctx.arc(clamp(x * sx, 2, size - 2), clamp(y * sy, 2, size - 2), 2.2, 0, Math.PI * 2);
@@ -409,19 +430,10 @@ export class Hud {
     }
 
     // self dot on top (own cell color)
-    const p = this.world.player;
-    if (p && p.cells.length) {
-      let x = 0;
-      let y = 0;
-      for (const c of p.cells) {
-        x += c.x;
-        y += c.y;
-      }
-      x /= p.cells.length;
-      y /= p.cells.length;
+    if (hasPlayer) {
       ctx.fillStyle = p.color || '#0aff0a';
       ctx.beginPath();
-      ctx.arc(clamp(x * sx, 2, size - 2), clamp(y * sy, 2, size - 2), 2.8, 0, Math.PI * 2);
+      ctx.arc(clamp(pcx * sx, 2, size - 2), clamp(pcy * sy, 2, size - 2), 2.8, 0, Math.PI * 2);
       ctx.fill();
     }
   }
