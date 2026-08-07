@@ -57,31 +57,41 @@ export class Hud {
     this.buildFriendsPanel();
   }
 
-  // Friends dropdown under #friendsBtn: lists current leaderboard players with
-  // "Add friend" / "Private message" action stubs. Toggled by the button,
-  // closed on outside click. Rendered each open so names stay live.
-  // Panel is styled here (not hud.css — owned by another agent this round),
-  // matching agma's dark top-right chrome.
+  // Real agma friendlist = #friendDialog: a fixed panel (top-right) with a close ×,
+  // "Friendlist" title, "Your status: Online" toggle, and Friends / Fr.Requests tabs.
   buildFriendsPanel() {
     const btn = document.getElementById('friendsBtn');
     const topRight = document.getElementById('topRight');
     const style = document.createElement('style');
     style.textContent = `
-#friendsPanel{position:absolute;top:48px;right:0;width:230px;background:rgba(10,10,12,0.92);border:1px solid rgba(255,255,255,0.14);border-radius:4px;color:#ddd;font:12px/1.4 sans-serif;z-index:60;box-shadow:0 4px 14px rgba(0,0,0,0.5)}
-#friendsPanel .fpTitle{padding:7px 10px;font-size:13px;font-weight:700;color:#fff;border-bottom:1px solid rgba(255,255,255,0.12)}
-#friendsPanel .fpRow{display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:1px solid rgba(255,255,255,0.06)}
-#friendsPanel .fpRow:last-child{border-bottom:0}
+#friendsPanel{position:absolute;top:52px;right:230px;width:250px;background:#1b1e24;border:2px solid #ff8c00;border-radius:8px;color:#ddd;font:13px/1.4 "Aller Bold","Segoe UI",Ubuntu,sans-serif;z-index:60;box-shadow:0 0 20px rgba(255,140,0,0.4);user-select:none}
+#friendsPanel .fpClose{position:absolute;top:4px;right:8px;background:none;border:0;color:#ff6d8d;font-size:18px;cursor:pointer;line-height:1}
+#friendsPanel .fpTitle{margin:0;padding:10px 12px 6px;font-size:17px;font-weight:700;color:#fff}
+#friendsPanel .fpStatus{padding:0 12px 6px;font-size:12px;color:#4caf50;cursor:pointer}
+#friendsPanel .fpTabs{display:flex;border-bottom:1px solid rgba(255,255,255,0.12);margin:0 8px}
+#friendsPanel .fpTab{flex:1;background:none;border:0;color:#9aa0a8;padding:6px 0;font-size:12px;cursor:pointer;border-bottom:2px solid transparent}
+#friendsPanel .fpTab.active{color:#64c9ff;border-bottom-color:#64c9ff;font-weight:700}
+#friendsPanel .fpList{max-height:220px;overflow-y:auto;padding:4px 0}
+#friendsPanel .fpRow{display:flex;align-items:center;gap:6px;padding:5px 12px;border-bottom:1px solid rgba(255,255,255,0.05)}
 #friendsPanel .fpRow.me .fpName{color:#ff6fb5;font-weight:700}
 #friendsPanel .fpName{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #friendsPanel .fpBtn{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:3px;color:#cfd2d8;font-size:10px;padding:2px 6px;cursor:pointer;white-space:nowrap}
 #friendsPanel .fpBtn:hover{background:rgba(255,255,255,0.18);color:#fff}
 #friendsPanel .fpBtn:disabled{opacity:0.55;cursor:default}
+#friendsPanel .fpAdd{display:flex;gap:6px;padding:8px 12px;border-top:1px solid rgba(255,255,255,0.12)}
+#friendsPanel .fpAdd input{flex:1;background:#101014;border:1px solid #333;border-radius:4px;color:#fff;padding:5px 8px;font-size:12px;outline:none}
 `;
     document.head.appendChild(style);
     const panel = document.createElement('div');
     panel.id = 'friendsPanel';
     panel.hidden = true;
-    panel.innerHTML = '<div class="fpTitle">Friendlist</div><div class="fpList"></div>';
+    panel.innerHTML =
+      '<button class="fpClose" aria-label="Close">×</button>' +
+      '<h2 class="fpTitle">Friendlist</h2>' +
+      '<p class="fpStatus">Your status: Online</p>' +
+      '<div class="fpTabs"><button class="fpTab active" data-t="friends">Friends</button><button class="fpTab" data-t="requests">Fr. Requests</button></div>' +
+      '<div class="fpList"></div>' +
+      '<div class="fpAdd"><input type="text" placeholder="Username" maxlength="16"><button class="fpBtn" data-act="addnew">Add</button></div>';
     topRight.appendChild(panel);
     this.friendsPanel = panel;
 
@@ -91,9 +101,17 @@ export class Hud {
       panel.hidden = !panel.hidden;
     });
     panel.addEventListener('click', (e) => e.stopPropagation());
+    panel.querySelector('.fpClose').addEventListener('click', () => { panel.hidden = true; });
     document.addEventListener('click', () => {
       if (!panel.hidden) panel.hidden = true;
     });
+    panel.querySelector('.fpAdd input').addEventListener('keydown', (e) => e.stopPropagation());
+    panel.querySelectorAll('.fpTab').forEach((t) =>
+      t.addEventListener('click', () => {
+        panel.querySelectorAll('.fpTab').forEach((x) => x.classList.toggle('active', x === t));
+        this.renderFriendsPanel();
+      }),
+    );
   }
 
   renderFriendsPanel() {
