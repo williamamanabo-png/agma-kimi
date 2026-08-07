@@ -31,6 +31,7 @@ export class Hud {
     this.camera = null; // wired via setCamera() by the integrator
     this.prevMass = null;
     this.lbPrevNames = null;
+    this.applyLbFidelity();
 
     // live-feel bot chat feed
     this.botChatTimer = null;
@@ -55,6 +56,23 @@ export class Hud {
 
     this.buildEmojiPanel();
     this.buildFriendsPanel();
+  }
+
+  // Leaderboard fidelity pass (FIDELITY-2 scope: Hud.js only, so these rules are
+  // injected from here instead of hud.css). Tuned against the real in-game capture:
+  // darker opaque strip behind the title (~rgb(24,24,24)), translucent body,
+  // 18px title / 14px rows, 23px row pitch, gold #1 row, pink own row.
+  applyLbFidelity() {
+    const style = document.createElement('style');
+    style.textContent = `
+#leaderboard{padding:0 6px 8px !important;background:rgba(0,0,0,0.47) !important;border-radius:3px !important}
+#leaderboardTitle{font-size:18px !important;gap:7px !important;margin:0 -6px 5px !important;padding:2px 6px 4px !important;background:rgba(16,16,16,0.85);border-radius:3px 3px 0 0}
+.lbIcon{width:21px !important;height:21px !important;box-shadow:0 0 0 1px rgba(0,0,0,0.5) inset}
+#leaderboardList{font-size:14px !important}
+#leaderboardList li{padding:2px 2px !important}
+#leaderboardList li.first{color:#ffd34d !important}
+`;
+    document.head.appendChild(style);
   }
 
   // Real agma friendlist = #friendDialog: a fixed panel (top-right) with a close ×,
@@ -402,24 +420,26 @@ export class Hud {
     const sector = size / 5;
     ctx.clearRect(0, 0, size, size);
 
-    // dark 5x5 sector grid with A-E / 1-5 labels
-    ctx.fillStyle = 'rgba(8,8,10,0.9)';
+    // FIDELITY-2 vs real capture: near-black translucent wash (solid black here;
+    // the sheet's rgba(0,0,0,0.35) container shows through), barely-there grid
+    // (~rgb(20,20,20) on black) and very dim 6px sector labels (~rgb(36,36,36)).
+    ctx.fillStyle = 'rgba(2,2,2,1)';
     ctx.fillRect(0, 0, size, size);
-    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.075)';
     ctx.lineWidth = 1;
-    ctx.font = '7px sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    for (let i = 0; i <= 5; i++) {
+    ctx.font = '6px sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    for (let i = 1; i < 5; i++) {
       ctx.beginPath();
-      ctx.moveTo(i * sector, 0);
-      ctx.lineTo(i * sector, size);
-      ctx.moveTo(0, i * sector);
-      ctx.lineTo(size, i * sector);
+      ctx.moveTo(i * sector + 0.5, 0);
+      ctx.lineTo(i * sector + 0.5, size);
+      ctx.moveTo(0, i * sector + 0.5);
+      ctx.lineTo(size, i * sector + 0.5);
       ctx.stroke();
     }
     for (let row = 0; row < 5; row++) {
       for (let col = 0; col < 5; col++) {
-        ctx.fillText(`${String.fromCharCode(65 + col)}${row + 1}`, col * sector + 2, row * sector + 8);
+        ctx.fillText(`${String.fromCharCode(65 + col)}${row + 1}`, col * sector + 2, row * sector + 7);
       }
     }
 
@@ -494,7 +514,7 @@ export class Hud {
       if (!inPov(x, y)) continue;
       ctx.fillStyle = r.color ?? '#cccccc';
       ctx.beginPath();
-      ctx.arc(clamp(x * sx, 2, size - 2), clamp(y * sy, 2, size - 2), 2.2, 0, Math.PI * 2);
+      ctx.arc(clamp(x * sx, 6, size - 6), clamp(y * sy, 6, size - 6), 6, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -502,7 +522,7 @@ export class Hud {
     if (hasPlayer) {
       ctx.fillStyle = p.color || '#0aff0a';
       ctx.beginPath();
-      ctx.arc(clamp(pcx * sx, 2, size - 2), clamp(pcy * sy, 2, size - 2), 2.8, 0, Math.PI * 2);
+      ctx.arc(clamp(pcx * sx, 6, size - 6), clamp(pcy * sy, 6, size - 6), 6, 0, Math.PI * 2);
       ctx.fill();
     }
   }

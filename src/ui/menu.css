@@ -6,8 +6,8 @@
   align-items: stretch;
   justify-content: center;
   gap: 3px;
-  padding: 120px 4vw 40px;
-  background: rgba(0, 0, 0, 0.22); /* real: soft dark overlay dims the live game behind the panels (measured #f2f2f2 -> #999999) */
+  padding: 107px 4vw 18px;
+  background: rgba(0, 0, 0, 0.25); /* measured: game #d7d7d7 -> #999998 under overlay */
   z-index: 30;
   transition: opacity 0.3s ease;
 }
@@ -27,8 +27,8 @@
 .menu-panel {
   position: relative;
   width: 352px;
-  min-height: 560px;
-  background: rgba(22, 25, 30, 0.78);
+  min-height: 0;
+  background: rgba(44, 44, 44, 0.7); /* measured over #999998 -> #565656/#545453 */
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 6px;
   padding: 12px 14px 18px;
@@ -46,7 +46,7 @@
 }
 #loginPanel .tabRow.loginTabs,
 #loginForm, #regForm {
-  background: rgba(22, 25, 30, 0.82);
+  background: rgba(34, 35, 40, 0.91); /* measured over #999998 -> #323335 */
   border-radius: 6px;
 }
 #loginForm, #regForm { padding: 12px 10px; }
@@ -56,44 +56,55 @@
 .tabRow.three .mTab { flex: 1; }
 /* login panel: real site uses a dark full-width segmented control at the very top */
 #loginPanel .tabRow.loginTabs {
-  gap: 0;
+  gap: 4px; /* real: small dark divider between the two segments */
   margin: -12px -14px 12px; /* bleed to panel edges: control spans full width */
-  background: #101014;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 6px 6px 0 0;
-  box-shadow: inset 0 0 3px 0 rgba(0, 0, 0, 0.85); /* real: 0 0 2px #2e3138 inset */
+  background: #1f2126; /* divider track */
+  border-radius: 6px;
+  box-shadow: 0 0 2px 1px #2e3138 inset; /* real: 0 0 2px #2e3138 inset */
   overflow: hidden;
 }
 #loginPanel .tabRow.loginTabs .mTab {
-  background: #131318; /* darker inactive segment */
+  background: #2f3138; /* measured inactive segment */
   border: 0;
   border-radius: 0;
   padding: 12px 0;
   font-size: 15px;
+  box-shadow: none;
+  color: #b5b9c0;
 }
-#loginPanel .tabRow.loginTabs .mTab.active { background: #1c1e24; }
+/* real active tab: light grey-blue pill, WHITE text; inactive shows ORANGE label */
+#loginPanel .tabRow.loginTabs .mTab.active {
+  background: #525764; /* measured */
+  box-shadow: 0 0 2px 1px #2e3138 inset;
+  border-radius: 10px; /* real: pill-like active segment */
+  color: #fff;
+  font-weight: 700;
+}
+#loginPanel .tabRow.loginTabs .mTab:not(.active) { color: #ff9800; }
 /* real server-panel tabs: grey gradient pill (#45484f -> #3a3d44) with inset shadow */
 .mTab {
   flex: 1;
-  background: linear-gradient(180deg, #45484f, #3a3d44);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -2px 3px rgba(0, 0, 0, 0.35);
+  background: #2f3138; /* measured inactive pill (over panel) */
+  border: 2px solid #313b4c; /* real tab pill border */
+  box-shadow: 0 0 2px 1px #2e3138 inset; /* real: inset shadow */
   color: #9a9ea6;
   padding: 8px 0;
   font-size: 14px;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: 10px;
 }
-.mTab.active { background: linear-gradient(180deg, #3a3d44, #45484f); color: #ff9800; font-weight: 700; }
+.mTab.active { background: linear-gradient(180deg, #525764, #45484f); color: #ff9800; font-weight: 700; }
 
 /* login panel: tall dark panel, shoutout pinned to the bottom */
 #loginPanel {
   display: flex;
   flex-direction: column;
-  min-height: 560px;
+  min-height: 0;
+  align-self: flex-start; /* real: login column is top-anchored; shoutout sits right under the form */
+  height: 372px; /* real: tabs 112..436, shoutout card ends ~436 @1x */
 }
 
-/* login form: real inputs are tall (~44px), near-black, with a subtle inner shadow */
+/* login form: real inputs are tall (~44px), #222328, with a subtle inner shadow */
 #loginPanel input {
   width: 100%;
   height: 44px;
@@ -101,7 +112,7 @@
   margin-bottom: 10px;
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 4px;
-  background: #16161a;
+  background: #222328; /* measured */
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
   color: #fff;
   font-size: 14px;
@@ -128,8 +139,8 @@
 #loginPanel .formLinks { margin-top: 12px; font-size: 13px; line-height: 1.5; color: #c9cdd4; }
 #loginPanel .formLinks p { margin: 0 0 2px; }
 #loginPanel .formLinks a { color: #ff9800; text-decoration: none; }
-#guestRow { margin-top: 12px; text-align: center; }
-/* real site has no guest CTA — keep the flow but make it a subtle link-style action */
+/* real menu shows no guest CTA — keep the flow but hide it on the menu screen */
+#guestRow { display: none; }
 .guestBtn {
   padding: 4px 10px;
   border: 1px solid rgba(76, 175, 80, 0.35);
@@ -141,13 +152,13 @@
   cursor: pointer;
 }
 .guestBtn:hover { background: rgba(76, 175, 80, 0.1); }
-/* real #game-tips shoutout: dark #1e1e2f card, gold glow, pinned to panel bottom */
+/* real shoutout: SAME translucent grey as the panel, gold glow, pinned to bottom */
 #shoutout {
   margin-top: auto; /* pin to panel bottom like the real tall login panel */
   padding: 10px;
   border: 1px solid rgba(255, 215, 0, 0.25);
   border-radius: 5px;
-  background: #1e1e2f;
+  background: rgba(44, 44, 44, 0.7); /* measured: identical to .menu-panel */
   box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
   font-size: 14px;
   color: #ffcc33;
@@ -162,18 +173,18 @@
   cursor: pointer;
 }
 .shoutName {
-  background: linear-gradient(180deg, #f5e052, #d4ba00);
+  background: linear-gradient(180deg, #fae40b 50%, #f5c807 50%); /* real goldBar split, measured */
   color: #111;
-  border: 2px solid #ffe600;
-  border-radius: 3px;
-  box-shadow: 0 0 15px rgba(255, 230, 0, 0.5);
+  border: 2px solid #feff00;
+  border-radius: 5px;
+  box-shadow: 0 0 15px rgba(245, 200, 7, 0.6);
 }
 .shoutGift {
-  background: linear-gradient(180deg, #0bfa4c, #09be34);
+  background: linear-gradient(180deg, #26d32d 50%, #28ca2f 50%); /* real modBar split, measured */
   color: #0f0f0f;
-  border: 2px solid #00ff2a;
-  border-radius: 8px;
-  box-shadow: 0 0 12px rgba(0, 255, 42, 0.5);
+  border: 2px solid #46e24c;
+  border-radius: 5px;
+  box-shadow: 0 0 12px rgba(50, 245, 7, 0.5);
 }
 
 /* center / main panel: real agma is a 590px-tall column — top cluster
@@ -183,9 +194,9 @@
   display: flex;
   flex-direction: column;
   align-self: flex-start;
-  height: 603px;
+  height: 607px; /* real panel 224..1431 */
   min-height: 0;
-  margin-top: -9px;
+  margin-top: 0;
 }
 
 /* 3×3 control grid (nick / skins / play / spectate / ? / shop / gold):
@@ -196,29 +207,29 @@
 #menuGrid {
   display: grid;
   grid-template-columns: 1fr 1fr 76px;
-  grid-template-rows: 38px 38px 48px;
-  gap: 10px 8px;
+  grid-template-rows: 31px 43px 45px; /* real: nick 296..358 @1x, PLAY 367..453, shop 457..547 */
+  gap: 5px 8px;
   width: 315px;
-  margin: 9px auto 11px;
+  margin: 24px auto 4px; /* real: grid top cluster sits ~24px below panel top */
   align-items: stretch;
 }
 #nick { grid-column: 1 / 3; grid-row: 1; width: 100%; margin: 0; }
-#skinsBtn { grid-column: 3; grid-row: 1; }
+#skinsBtn { grid-column: 3; grid-row: 1; margin-top: 0; align-self: center; }
 #playBtn { grid-column: 1; grid-row: 2; }
 #spectateBtn { grid-column: 2; grid-row: 2; }
 #howToBtn { grid-column: 3; grid-row: 2 / 4; align-self: start; }
 #shopRow { grid-column: 1 / 3; grid-row: 3; display: flex; gap: 8px; width: 100%; margin: 0; }
-#shopBtn, #vipBtn { flex: 1; height: 48px; }
+#shopBtn, #vipBtn { flex: 1; height: 45px; }
 
 #nick {
   width: 254px;
-  height: 38px;
-  padding: 9px 10px;
+  height: 31px; /* real 296..358 @1x */
+  padding: 4px 10px;
   margin: 9px auto 11px;
   display: block;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 4px;
-  background: #282934;
+  background: #282933; /* measured */
   color: #fff;
   font-size: 15px;
   text-align: center;
@@ -252,14 +263,14 @@
   font-size: 19px;
   cursor: pointer;
 }
-/* real agma: circles stacked in their own column right of PLAY/spectate —
-   Skins (dark, thin ring, gold text) above, ? (orange disc, dark ring) below */
+/* real agma: circles in their own column right of PLAY/spectate —
+   Skins (small dark disc, gold text) above, ? (larger orange disc) below */
 .circleBtn {
-  width: 68px;
-  height: 68px;
+  width: 50px; /* real skins disc ~253..328 */
+  height: 50px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.14);
-  background: rgba(30, 33, 40, 0.9);
+  background: #444548; /* measured fill */
   color: #ffd79b;
   font-size: 13px;
   font-weight: 700;
@@ -267,10 +278,12 @@
   justify-self: center;
 }
 .qBtn {
-  width: 62px;
-  height: 62px;
+  width: 58px; /* real ? disc ~415..531 */
+  height: 58px;
   font-size: 30px;
   color: #ff9800;
+  background: linear-gradient(180deg, #f2a13b, #e0820f); /* measured orange disc */
+  border-color: rgba(0, 0, 0, 0.35);
 }
 #shopRow { display: flex; gap: 8px; width: 100%; margin: 0; }
 /* real site: pure image buttons, no text; grow slightly on hover */
@@ -292,34 +305,39 @@
   margin: auto auto 0; /* pinned to panel bottom like the real tall center panel */
   width: 100%;
   padding: 8px 10px;
-  border: 1px solid rgba(255, 166, 0, 0.45);
+  border: 1px solid rgba(245, 200, 7, 0.35);
   border-radius: 6px;
-  background: rgba(66, 58, 44, 0.9);
-  color: #ffcc80;
+  background: rgba(191, 131, 61, 0.55); /* measured #bf833d amber, translucent */
+  box-shadow: 0 0 8px rgba(245, 200, 7, 0.3); /* real gold glow */
+  color: #fff3dd;
   font-size: 12px;
   text-align: left;
   overflow: hidden;
   box-sizing: border-box;
 }
 .newsMore { float: right; color: #ffd79b; font-weight: 700; margin-left: 8px; }
+/* real social icons: pure image glyphs on the panel, no colored chips */
 #socialRow { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
 #socialRow .soc { width: 38px; height: 38px; }
 .soc {
-  width: 34px;
-  height: 34px;
-  border-radius: 6px;
+  width: 38px;
+  height: 38px;
+  border-radius: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
   color: #fff;
   cursor: pointer;
+  background: transparent;
+  border: 0;
 }
-.soc-yt { background: #c62828; }
-.soc-dc { background: #5c6bc0; }
-.soc-fb { background: #283593; }
-.soc-ig { background: #ad1457; }
-.soc-tt { background: #212121; border: 1px solid #444; }
+.soc svg { width: 34px; height: 34px; }
+.soc-yt svg { fill: #c3352e; } /* real: brighter YT red */
+.soc-dc svg { fill: #7383c6; } /* measured */
+.soc-fb svg { fill: #526a9d; } /* measured */
+.soc-ig svg { stroke: #c13584; }
+.soc-tt svg { fill: #eeeeee; }
 #menuFooter {
   display: flex;
   justify-content: space-around;
@@ -332,27 +350,27 @@
 #regionTabs { display: flex; gap: 4px; margin-bottom: 8px; }
 .regionTab {
   flex: 1;
-  background: rgba(0, 0, 0, 0.35);
+  background: #1f2126; /* measured inactive region tab */
   border: 1px solid rgba(255, 255, 255, 0.05);
-  color: #9a9ea6;
+  color: #b5b9c0;
   padding: 7px 0;
   font-size: 13px;
   cursor: pointer;
   border-radius: 4px;
 }
-.regionTab.active { background: rgba(0, 0, 0, 0.6); color: #64c9ff; font-weight: 700; }
-#serverTable { width: 100%; border-collapse: collapse; font-size: 13px; }
+.regionTab.active { background: #2c2c2c; color: #fff; font-weight: 400; } /* measured active bg; real label not bold */
+#serverTable { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.15; } /* real glyphs ~21px @2x */
 #serverTable th {
   text-align: left;
-  color: #64c9ff;
+  color: #36c8ff; /* measured header blue */
   padding: 4px 6px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   font-weight: 700;
 }
-#serverTable td { padding: 5px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); color: #c9cdd4; }
+#serverTable td { padding: 3px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); color: #c9cdd4; font-size: 13px; line-height: 1.15; } /* real row pitch ~27px @1x */
 #serverTable tbody tr { cursor: pointer; }
 #serverTable tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
-#serverTable tbody tr.active { background: #ffa500; color: #fff; }
+#serverTable tbody tr.active { background: #e17232; color: #fff; } /* measured #d37842 over #999998 */
 /* hiscores: User | Level header + ranked list, top 3 rows highlighted gold */
 .hisHead {
   display: flex;

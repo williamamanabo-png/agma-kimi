@@ -5,24 +5,24 @@
 
 #statsLeft {
   position: absolute;
-  top: 8px;
-  left: 8px;
+  top: 5px;
+  left: 5px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
   color: #111;
 }
 /* real agma: single blue box, level number stacked over the "menu" caption */
-#levelBadgeRow { display: flex; flex-direction: column; gap: 0; align-items: stretch; text-align: center; }
+#levelBadgeRow { display: flex; flex-direction: column; gap: 0; align-items: stretch; text-align: center; width: 94px; transform: translateY(-4px); }
 #menuReturnBtn {
   order: 2;
-  background: #389ace linear-gradient(#5592e3, #4985d6);
-  border: 2px solid #474b56;
-  border-radius: 4px;
+  background: #5f80cd;
+  border: 2px solid #4f4a58;
+  border-top: 1px solid #4f4a58;
+  border-radius: 0 0 4px 4px;
   color: #f4c912;
-  text-decoration: overline;
   font-weight: 700;
-  padding: 5px;
+  padding: 2px 5px 3px;
   font-size: 10px;
   cursor: pointer;
 }
@@ -31,43 +31,64 @@
 #levelBadge {
   order: 1;
   display: block;
-  background: #389ace linear-gradient(#5592e3, #4985d6);
-  border: 2px solid #474b56;
-  border-radius: 4px;
+  background: #6a8dd9;
+  border: 2px solid #4f4a58;
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
   color: #fff;
   font-weight: 700;
-  padding: 5px;
+  padding: 2px 5px;
   font-size: 16px;
 }
 /* real agma: wide gold coin bar beside the level box */
 #xpLine {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  align-self: flex-end;
+  gap: 4px;
   margin-top: 0;
+  margin-bottom: 0;
   box-sizing: border-box;
+  height: 26px;
+  min-width: 98px;
   font-size: 12px;
   color: #fff;
   text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
   font-weight: 700;
-  background: linear-gradient(#fac70b 50%, #f5c807 50%);
-  border: 1px solid #de7d00;
+  background: linear-gradient(#f1c24a 42%, #f3cc50 42%);
+  border: 1px solid #413a46;
   border-radius: 1px;
   box-shadow: 0 0 5px #f5c207;
-  padding: 0 10px 0 6px;
+  padding: 0 4px 0 1px;
 }
-.coinIcon { font-size: 18px; }
+/* dark xp-percent strip the real agma shows directly above the gold bar */
+#xpLine::before {
+  content: "";
+  position: absolute;
+  top: -25px;
+  left: 0;
+  right: -1px;
+  height: 23px;
+  background: #413a46;
+  border: 1px solid #4b50ad;
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.coinIcon { font-size: 16px; margin-left: -10px; z-index: 1; }
+#xpLine #coinCount { position: relative; z-index: 1; }
 #xpLine #coinCount { flex: 1; text-align: center; }
 /* mass kept but low-prominence: small text tucked beside the gold bar, like real agma */
 #massLabel {
   position: absolute;
-  top: 40px;
-  left: 62px;
+  top: 66px;
+  left: 14px;
   margin-top: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #111;
-  opacity: 0.75;
+  font-size: 17px;
+  font-weight: 700;
+  color: #626262;
 }
 /* Hud.js toggles .hidden (class, not the attribute) when the player is dead */
 #massLabel.hidden { display: none; }
@@ -76,14 +97,13 @@
 #dailyChallenge {
   position: absolute;
   top: 104px;
-  left: 10px;
-  width: 280px;
+  left: 12px;
+  width: 440px;
   box-sizing: border-box;
-  /* real card is a transparent grey wash rgba(0,0,0,0.5) — the violet tint
-     only survives in the subtle border below */
+  /* real card is a transparent grey wash rgba(0,0,0,0.5) with no visible border */
   background: rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(160, 130, 255, 0.18);
-  border-radius: 10px;
+  border: 0;
+  border-radius: 4px;
   padding: 8px 10px 10px;
   color: #ddd;
   font-family: 'Aller Bold', 'Segoe UI', Ubuntu, sans-serif;
@@ -176,30 +196,31 @@
 /* real agma: dark 2x2 stats bar at top-left, right of the menu/gold cluster */
 #statsTop {
   position: absolute;
-  top: 4px;
-  left: 204px;
+  top: 6px;
+  left: 198px;
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: 88px 1fr;
   column-gap: 8px;
   row-gap: 2px;
-  background: #333;
-  color: #ddd;
-  padding: 5px 8px;
+  background: #555554;
+  color: #c3c3c3;
+  padding: 4px 8px;
   border-radius: 2px;
   font-size: 12px;
   font-weight: 400;
   white-space: nowrap;
   /* fixed strip: never resizes as FPS/Ping/TopMass/Cells values change */
-  width: 200px;
+  width: 182px;
+  min-width: 182px;
   box-sizing: border-box;
 }
-#statsTop #fpsValue, #statsTop #pingValue, #statsTop #topMassValue, #statsTop #cellCountValue { font-size: 14px; font-weight: 400; }
+#statsTop #fpsValue, #statsTop #pingValue, #statsTop #topMassValue, #statsTop #cellCountValue { font-size: 14px; font-weight: 700; }
 /* DOM order FPS,Ping,TopMass,Cells -> visual rows [FPS,TopMass]/[Ping,Cells] */
 #statsTop > span:nth-child(1) { order: 1; }
 #statsTop > span:nth-child(3) { order: 2; }
 #statsTop > span:nth-child(2) { order: 3; }
 #statsTop > span:nth-child(4) { order: 4; }
-#statsTop #fpsValue, #statsTop #pingValue, #statsTop #topMassValue { color: #22dd22; }
+#statsTop #fpsValue, #statsTop #pingValue, #statsTop #topMassValue { color: #69da4a; }
 #statsTop #cellCountValue { color: #ff4444; }
 
 /* spectate hint banner (hidden by default; Hud.setSpectate toggles it) */
@@ -278,7 +299,7 @@
   position: absolute;
   left: 12px;
   bottom: 12px;
-  width: 400px;
+  width: 500px;
   color: #ddd;
   font-size: 12px;
 }
@@ -306,16 +327,16 @@
   padding: 3px 9px;
   border: 0;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.55);
-  color: #333;
+  background: #abdead;
+  color: #3d3d3c;
   cursor: pointer;
 }
-.chatTab.active { background: #5cb85c; color: #fff; }
+.chatTab.active { background: #74cd5c; color: #3d3d3c; }
 #chatWrench { margin-left: auto; background: none; border: 0; cursor: pointer; font-size: 13px; }
 #chatInputRow { display: flex; gap: 4px; align-items: center; }
 #chatInput {
   flex: 1;
-  background: #444;
+  background: #979796;
   border: 0;
   border-radius: 1px;
   color: #fff;
@@ -324,11 +345,11 @@
   font-family: 'Aller Bold', 'Segoe UI', Ubuntu, sans-serif;
   font-size: 14px;
   outline: none;
-  opacity: 0.5;
+  opacity: 1;
   transition: opacity 0.4s ease-in-out;
 }
 #chatInput:focus { opacity: 1; }
-#chatInput::placeholder { color: #888; opacity: 1; }
+#chatInput::placeholder { color: #6e6e6d; opacity: 1; }
 #chatEmoji, #chatHelpBtn {
   width: 30px;
   height: 30px;
