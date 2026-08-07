@@ -397,8 +397,10 @@
   font-weight: 700;
   text-transform: uppercase;
   cursor: pointer;
-  font-size: 12px;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+  /* buy.png already has "Buy" baked in — hide our text so they don't double up */
+  font-size: 0;
+  color: transparent;
+  text-shadow: none;
   transition: filter 0.12s ease, transform 0.12s ease;
 }
 .buyBtn:hover { filter: brightness(1.15); }
