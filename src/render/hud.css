@@ -100,8 +100,8 @@
   left: 12px;
   width: 440px;
   box-sizing: border-box;
-  /* real card is a transparent grey wash rgba(0,0,0,0.5) with no visible border */
-  background: rgba(0, 0, 0, 0.5);
+  /* real card: semi-transparent blue-grey wash (sampled rgb(69,95,147)/rgb(76,86,109)) */
+  background: rgba(70, 90, 130, 0.55);
   border: 0;
   border-radius: 4px;
   padding: 8px 10px 10px;

@@ -75,29 +75,34 @@ export class Hud {
     document.head.appendChild(style);
   }
 
-  // Real agma friendlist = #friendDialog: a fixed panel (top-right) with a close ×,
-  // "Friendlist" title, "Your status: Online" toggle, and Friends / Fr.Requests tabs.
+  // Real agma friendlist = #friendDialog (EXACT CSS from the scraped source):
+  // bg #333, 2px solid #e37955 (salmon) border, top:52px right:260px, 290x415 shown,
+  // scale(.7) pop, dark #444 list, #ffeb32 yellow uppercase title, dark footer.
   buildFriendsPanel() {
     const btn = document.getElementById('friendsBtn');
     const topRight = document.getElementById('topRight');
     const style = document.createElement('style');
     style.textContent = `
-#friendsPanel{position:absolute;top:52px;right:230px;width:250px;background:#1b1e24;border:2px solid #ff8c00;border-radius:8px;color:#ddd;font:13px/1.4 "Aller Bold","Segoe UI",Ubuntu,sans-serif;z-index:60;box-shadow:0 0 20px rgba(255,140,0,0.4);user-select:none}
-#friendsPanel .fpClose{position:absolute;top:4px;right:8px;background:none;border:0;color:#ff6d8d;font-size:18px;cursor:pointer;line-height:1}
-#friendsPanel .fpTitle{margin:0;padding:10px 12px 6px;font-size:17px;font-weight:700;color:#fff}
-#friendsPanel .fpStatus{padding:0 12px 6px;font-size:12px;color:#4caf50;cursor:pointer}
-#friendsPanel .fpTabs{display:flex;border-bottom:1px solid rgba(255,255,255,0.12);margin:0 8px}
-#friendsPanel .fpTab{flex:1;background:none;border:0;color:#9aa0a8;padding:6px 0;font-size:12px;cursor:pointer;border-bottom:2px solid transparent}
-#friendsPanel .fpTab.active{color:#64c9ff;border-bottom-color:#64c9ff;font-weight:700}
-#friendsPanel .fpList{max-height:220px;overflow-y:auto;padding:4px 0}
-#friendsPanel .fpRow{display:flex;align-items:center;gap:6px;padding:5px 12px;border-bottom:1px solid rgba(255,255,255,0.05)}
-#friendsPanel .fpRow.me .fpName{color:#ff6fb5;font-weight:700}
-#friendsPanel .fpName{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#friendsPanel .fpBtn{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:3px;color:#cfd2d8;font-size:10px;padding:2px 6px;cursor:pointer;white-space:nowrap}
+#friendsPanel{position:absolute;top:52px;right:230px;width:290px;min-height:300px;max-height:415px;background:#333;border:2px solid #e37955;border-radius:3px;box-shadow:0 0 0 1px #272727;color:#d9d9d9;font:13px/1.4 "Aller Bold","Segoe UI",Ubuntu,sans-serif;z-index:150;opacity:.97;user-select:none;transform-origin:right top;animation:fpPop .2s ease}
+@keyframes fpPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:.97}}
+#friendsPanel .fpClose{position:absolute;top:6px;right:9px;background:none;border:0;color:#d9d9d9;font-size:18px;cursor:pointer;line-height:1;z-index:2}
+#friendsPanel .fpTitle{margin:0;padding:13px 15px;font-size:15px;font-weight:700;color:#ffeb32;text-transform:uppercase;text-align:center;background:#333;border-bottom:2px solid #e37955}
+#friendsPanel .fpStatus{display:block;padding:4px 0;font-size:12px;color:#8cff07;text-align:center;cursor:pointer;margin:0}
+#friendsPanel .fpTabs{display:flex;margin:0;border-bottom:3px solid transparent}
+#friendsPanel .fpTab{flex:1;background:none;border:0;color:#d9d9d9;padding:7px 4px;font-size:14px;cursor:pointer;text-align:left;text-shadow:#2e2e2e 0 4px 5px;border-radius:4px 4px 0 0}
+#friendsPanel .fpTab:hover{background:#1f222b}
+#friendsPanel .fpTab.active{background:#444;color:#fff}
+#friendsPanel .fpList{max-height:220px;overflow-y:auto;padding:10px;background:#444}
+#friendsPanel .fpRow{display:block;background:#373737;box-shadow:0 0 .02em #000;margin-bottom:5px;border-bottom:1px solid rgba(0,0,0,.1);padding:7px;color:#d9d9d9}
+#friendsPanel .fpName{color:#eee;font-weight:700}
+#friendsPanel .fpRow.me .fpName{color:#ff6fb5}
+#friendsPanel .fpState{float:left;margin:4px 11px 0 0;color:gray;font-size:12px;font-family:sans-serif;font-style:italic}
+#friendsPanel .fpState.on{color:#32cd32}
+#friendsPanel .fpBtn{float:right;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:3px;color:#cfd2d8;font-size:10px;padding:2px 6px;cursor:pointer;margin-left:4px}
 #friendsPanel .fpBtn:hover{background:rgba(255,255,255,0.18);color:#fff}
-#friendsPanel .fpBtn:disabled{opacity:0.55;cursor:default}
-#friendsPanel .fpAdd{display:flex;gap:6px;padding:8px 12px;border-top:1px solid rgba(255,255,255,0.12)}
-#friendsPanel .fpAdd input{flex:1;background:#101014;border:1px solid #333;border-radius:4px;color:#fff;padding:5px 8px;font-size:12px;outline:none}
+#friendsPanel .fpAdd{border-top:2px solid #e37955;background:#333;padding:10px;display:flex;gap:6px;align-items:center}
+#friendsPanel .fpAdd small{color:#c3c3c3;display:block;font-size:11px;margin-bottom:3px}
+#friendsPanel .fpAdd input{flex:1;background:#222328;border:0;border-radius:4px;color:#fff;padding:8px;font-size:13px;text-align:center;outline:none}
 `;
     document.head.appendChild(style);
     const panel = document.createElement('div');
@@ -109,7 +114,7 @@ export class Hud {
       '<p class="fpStatus">Your status: Online</p>' +
       '<div class="fpTabs"><button class="fpTab active" data-t="friends">Friends</button><button class="fpTab" data-t="requests">Fr. Requests</button></div>' +
       '<div class="fpList"></div>' +
-      '<div class="fpAdd"><input type="text" placeholder="Username" maxlength="16"><button class="fpBtn" data-act="addnew">Add</button></div>';
+      '<div class="fpAdd"><div style="flex:1"><small>Add new Friend</small><input type="text" placeholder="Username" maxlength="16"></div><button class="fpBtn" data-act="addnew">Add</button></div>';
     topRight.appendChild(panel);
     this.friendsPanel = panel;
 
@@ -138,10 +143,11 @@ export class Hud {
     let html = '';
     for (const r of rows) {
       const nm = this.escape(r.name);
-      html += `<div class="fpRow${r.isPlayer ? ' me' : ''}"><span class="fpName">${nm}</span>`;
+      // real .friend row: online state dot + name (server float-right)
+      html += `<div class="fpRow${r.isPlayer ? ' me' : ''}"><span class="fpState on">●</span><span class="fpName">${nm}</span>`;
       if (!r.isPlayer) {
-        html += `<button type="button" class="fpBtn" data-act="add" data-name="${nm}">Add friend</button>`;
-        html += `<button type="button" class="fpBtn" data-act="pm" data-name="${nm}">Private message</button>`;
+        html += `<button type="button" class="fpBtn" data-act="pm" data-name="${nm}">PM</button>`;
+        html += `<button type="button" class="fpBtn" data-act="add" data-name="${nm}">Add</button>`;
       }
       html += '</div>';
     }
