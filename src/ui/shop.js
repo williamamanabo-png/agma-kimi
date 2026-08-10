@@ -380,58 +380,147 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
   const wearableCounts = {}; // wearable id -> owned count (inventory display only)
 
   function wearableCard(w) {
+    // Real: <li id="wearableContainer{id}" class="masterTooltip wearable-container" style="list-style-type:none"><div id="wearableDiv{id}" class="wear-legend|wear-rare|wear-common wearable-div"><img width=150 height=150><h3 style="color:#eee;font-size:20px;margin-top:-10px;text-shadow:-1px -1px 0 #000,...">Name</h3><span class="win-price">price</span><div style="display:flex;position:absolute;bottom:0;width:100%"><button Try>Try</button><button Buy>Buy</button></div></div></li>
+    const li = document.createElement('li');
+    li.id = `wearableContainer${w.id}`;
+    li.className = 'masterTooltip wearable-container';
+    li.style.listStyleType = 'none';
+    li.title = '';
+
+    const rarityClass = w.price >= 1500000 ? 'wear-legend' : (w.price >= 800000 ? 'wear-rare' : 'wear-common');
     const div = document.createElement('div');
-    div.className = 'shopItem wearableItem';
-    div.innerHTML =
-      `<img class="itemArt" src="${w.img}" alt="">` +
-      `<h4>${w.name}</h4>` +
-      `<div class="sub">Wearable</div>` +
-      `<span class="price"><img class="coinIco" src="/img/coinShop.png" alt="">${w.price.toLocaleString()}</span>` +
-      `<button class="buyBtn">Buy</button>` +
-      `<span class="wearableOwned" hidden></span>`;
-    div.addEventListener('mouseenter', () => showTooltip(div, `${w.name} — wearable for your cell.`));
-    div.addEventListener('mouseleave', hideTooltip);
-    const ownedBadge = div.querySelector('.wearableOwned');
+    div.id = `wearableDiv${w.id}`;
+    div.className = `${rarityClass} wearable-div`;
+
+    const img = document.createElement('img');
+    img.src = w.img;
+    img.width = 150;
+    img.height = 150;
+    img.alt = '';
+
+    const h3 = document.createElement('h3');
+    h3.style.color = '#eee';
+    h3.style.fontSize = '20px';
+    h3.style.marginTop = '-10px';
+    h3.style.textShadow = '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000';
+    h3.textContent = w.name;
+
+    div.appendChild(img);
+    div.appendChild(h3);
+
+    // price or limited lock
+    const isLimited = w.limited || w.price === 0;
+    if (isLimited) {
+      const p = document.createElement('p');
+      p.innerHTML = '🔒<br>(Limited Edition)';
+      div.appendChild(p);
+    } else {
+      const span = document.createElement('span');
+      span.className = 'win-price';
+      span.style.margin = '0 auto';
+      span.style.textAlign = 'center';
+      span.style.float = 'none';
+      span.textContent = w.price.toLocaleString();
+      div.appendChild(span);
+      const br = document.createElement('br');
+      div.appendChild(br);
+    }
+
+    const btnRow = document.createElement('div');
+    btnRow.style.display = 'flex';
+    btnRow.style.position = 'absolute';
+    btnRow.style.bottom = '0';
+    btnRow.style.width = '100%';
+    btnRow.style.margin = '0 auto';
+
+    const tryBtn = document.createElement('button');
+    tryBtn.id = `wearableTryBtn${w.id}`;
+    tryBtn.style.margin = '0 auto';
+    tryBtn.className = 'btn btn-primary wearable-try-btn';
+    tryBtn.textContent = 'Try';
+    tryBtn.setAttribute('onclick', `toggleWearable(${w.id}, 1, 0, 1, true);`);
+    tryBtn.addEventListener('click', () => {
+      world.equipWearable?.(w.img);
+      hud.addChatLine(`<span class="sys">Trying ${w.name} on your cell!</span>`);
+    });
+
+    btnRow.appendChild(tryBtn);
+
+    const ownedBadge = document.createElement('span');
+    ownedBadge.className = 'wearableOwned';
+    ownedBadge.hidden = true;
     const syncOwned = () => {
       const n = wearableCounts[w.id] ?? 0;
       ownedBadge.hidden = n === 0;
       ownedBadge.textContent = `Owned: ${n}`;
     };
     syncOwned();
-    const buyBtn = div.querySelector('.buyBtn');
-    buyBtn.addEventListener('click', () => {
-      if (w.price > world.wallet) {
-        buyBtn.textContent = 'Not enough coins';
-        buyBtn.classList.add('denied');
-        setTimeout(() => {
-          buyBtn.textContent = 'Buy';
-          buyBtn.classList.remove('denied');
-        }, 900);
-        return;
-      }
-      world.wallet -= w.price;
-      document.getElementById('shopCoinCount').textContent = world.wallet.toLocaleString();
-      wearableCounts[w.id] = (wearableCounts[w.id] ?? 0) + 1;
-      syncOwned();
-      // equip it on the player's cell immediately (real agma: bought wearable is worn)
-      world.equipWearable?.(w.img);
-      hud.addChatLine(`<span class="sys">Equipped ${w.name} on your cell!</span>`);
-      buyBtn.classList.remove('bought');
-      void buyBtn.offsetWidth; // restart the pulse animation on repeat buys
-      buyBtn.classList.add('bought');
-      setTimeout(() => buyBtn.classList.remove('bought'), 700);
-      hud.addChatLine(`<span class="sys">Purchased ${w.name}!</span>`);
-    });
-    return div;
+
+    if (!isLimited) {
+      const buyBtn = document.createElement('button');
+      buyBtn.id = `wearablePurchaseBtn${w.id}`;
+      buyBtn.className = 'btn btn-warning wearable-buy-btn';
+      buyBtn.textContent = 'Buy';
+      buyBtn.setAttribute('onclick', `purchaseWearable(${w.price}, ${w.id});`);
+      buyBtn.addEventListener('click', () => {
+        if (w.price > world.wallet) {
+          buyBtn.textContent = 'Not enough coins';
+          buyBtn.classList.add('denied');
+          setTimeout(() => {
+            buyBtn.textContent = 'Buy';
+            buyBtn.classList.remove('denied');
+          }, 900);
+          return;
+        }
+        world.wallet -= w.price;
+        document.getElementById('shopCoinCount').textContent = world.wallet.toLocaleString();
+        wearableCounts[w.id] = (wearableCounts[w.id] ?? 0) + 1;
+        syncOwned();
+        world.equipWearable?.(w.img);
+        hud.addChatLine(`<span class="sys">Equipped ${w.name} on your cell!</span>`);
+        buyBtn.classList.remove('bought');
+        void buyBtn.offsetWidth;
+        buyBtn.classList.add('bought');
+        setTimeout(() => buyBtn.classList.remove('bought'), 700);
+        hud.addChatLine(`<span class="sys">Purchased ${w.name}!</span>`);
+      });
+      btnRow.appendChild(buyBtn);
+    }
+
+    div.appendChild(btnRow);
+    div.appendChild(ownedBadge);
+    li.appendChild(div);
+
+    li.addEventListener('mouseenter', () => showTooltip(li, `${w.name} — wearable for your cell.`));
+    li.addEventListener('mouseleave', hideTooltip);
+
+    return li;
   }
 
   function renderWearableBrowser() {
     shopItems.innerHTML = '';
-    const panel = document.createElement('div');
-    panel.className = 'shopWearablesPanel';
+    // Real exactly: <div class="tab-container-section scroll shop-tab-container-wearables" style="width:100%;height:496px;overflow-x:hidden;overflow-y:auto;padding:10px"><div id="phpWearables"><div style="text-align:center"><p style="font-size:12px;opacity:0.5">(Try before you Buy...)</p></div> li items...
+    const outer = document.createElement('div');
+    outer.className = 'tab-container-section scroll shop-tab-container-wearables';
+    outer.style.width = '100%';
+    outer.style.height = '496px';
+    outer.style.overflowX = 'hidden';
+    outer.style.overflowY = 'auto';
+    outer.style.padding = '10px';
 
-    // Real wearables tab shows the same sub-tab row as skins; the replica's
-    // WEARABLES catalog is uncategorized, so every sub-tab shows all items.
+    const phpWearables = document.createElement('div');
+    phpWearables.id = 'phpWearables';
+
+    const tryNoteWrap = document.createElement('div');
+    tryNoteWrap.style.textAlign = 'center';
+    const tryNote = document.createElement('p');
+    tryNote.style.fontSize = '12px';
+    tryNote.style.opacity = '0.5';
+    tryNote.textContent = '(Try before you Buy to see how it looks on your cell)';
+    tryNoteWrap.appendChild(tryNote);
+    phpWearables.appendChild(tryNoteWrap);
+
+    // Sub-tabs row for wearables (same as skins) — real shows same row? Keep for UX
     const subtabs = document.createElement('div');
     subtabs.className = 'skin-subtabs';
     for (const st of SKIN_SUBTABS) {
@@ -446,8 +535,9 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
       });
       subtabs.appendChild(btn);
     }
-    panel.appendChild(subtabs);
+    phpWearables.appendChild(subtabs);
 
+    // Pager for wearables? Real snippet didn't show pager but has many items; add pager for consistency
     const pageCount = Math.max(1, Math.ceil(WEARABLES.length / WEARABLE_PAGE_SIZE));
     wearablePage = Math.min(Math.max(wearablePage, 0), pageCount - 1);
     const pageItems = WEARABLES.slice(
@@ -455,24 +545,27 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
       (wearablePage + 1) * WEARABLE_PAGE_SIZE,
     );
 
-    // Page selector sits ABOVE the catalogue grid (same as skins)
-    panel.appendChild(buildPager(wearablePage, pageCount, (target) => {
+    phpWearables.appendChild(buildPager(wearablePage, pageCount, (target) => {
       wearablePage = target;
       renderWearableBrowser();
     }));
 
-    const grid = document.createElement('div');
-    grid.className = 'shopWearableGrid';
-    // Groups of 4 in grey-brown row containers, like the skins catalogue
-    for (let i = 0; i < pageItems.length; i += 4) {
-      const group = document.createElement('div');
-      group.className = 'shopWearableGroup';
-      for (const w of pageItems.slice(i, i + 4)) group.appendChild(wearableCard(w));
-      grid.appendChild(group);
+    // Real wearables are <li class="masterTooltip wearable-container" style="list-style-type:none"> with div.wear-legend etc
+    // Use <ul> or directly append li's inside phpWearables
+    for (const w of pageItems) {
+      phpWearables.appendChild(wearableCard(w));
     }
-    panel.appendChild(grid);
 
-    shopItems.appendChild(panel);
+    // bottom spacing from real: <div style="height:8px;"></div><div style="clear:both"></div>
+    const spacer = document.createElement('div');
+    spacer.style.height = '8px';
+    phpWearables.appendChild(spacer);
+    const clear = document.createElement('div');
+    clear.style.clear = 'both';
+    phpWearables.appendChild(clear);
+
+    outer.appendChild(phpWearables);
+    shopItems.appendChild(outer);
   }
 
   // ----- Item grid -----
