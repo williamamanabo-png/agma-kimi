@@ -21,12 +21,13 @@
   position: relative;
   width: min(880px, 94vw);
   max-height: 86vh;
-  background: linear-gradient(180deg, rgba(34, 37, 46, 0.98), rgba(20, 22, 28, 0.98));
-  border: 1px solid rgba(255, 166, 0, 0.35);
-  border-radius: 10px;
+  background: rgb(46, 52, 72); /* exact live .modal-content */
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
+  box-shadow: rgba(0, 0, 0, 0.5) 0px 5px 15px 0px;
 }
 /* Real agma close btn: yellow X on red rounded square */
 #shopClose {
@@ -240,14 +241,14 @@
 .slIcoItems::before { background-image: url('/img/inv_speed.png'); }
 .slIcoGold::before { background-image: url('/img/chaticon_gold15.png'); }
 
-/* Real #cellExampleShop: ~74px selected-skin circle, bottom of the left rail */
+/* Real #cellExampleShop: ~240px selected-skin circle per live scrape 240×240 margin -15 0 -42 */
 #cellExampleShop {
   align-self: center;
   flex-shrink: 0;
   box-sizing: border-box;
-  width: 74px;
-  height: 74px;
-  margin-top: auto; /* pin to the bottom of the stretched left rail */
+  width: 240px;
+  height: 240px;
+  margin: -15px 0px -42px; /* exact live */
   border-radius: 50%;
   border: 3px solid rgba(8, 10, 16, 0.9);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
@@ -258,19 +259,22 @@
 }
 
 /* ----- Item grid + tab-switch transition ----- */
-/* Real .shop-tab-container: near-black top -> bright blue bottom, black border */
+/* Real .shop-tab-container: near-black top -> bright blue bottom, black border — exact live */
 #shopItems {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 14px;
   overflow-y: auto;
-  background: linear-gradient(to bottom, rgb(44, 46, 54) 0%, #03a9f4 100%);
-  border: 1px solid black;
-  border-radius: 4px;
+  background: linear-gradient(rgb(44, 46, 54) 0%, rgb(3, 169, 244) 100%);
+  border: 1px solid rgb(0, 0, 0);
+  border-radius: 0px;
   padding: 10px 8px 14px 10px;
   scrollbar-color: #ffd700 rgba(0, 0, 0, 0.35);
   scrollbar-width: thin;
+  /* exact live width/height from .shop-tab-container */
+  width: 606.312px;
+  height: 465px;
 }
 /* Wearables uses its own container in the real shop: grey gradient */
 #shopItems.wearablesContainer {
@@ -659,31 +663,35 @@
 }
 .shopCustomPreview .shopSkinName { color: #ffd700; font-weight: 700; }
 
-/* Pager (First/Prev/Page X/Y/Next/Last) — sits ABOVE the catalogue grid,
-   muted dark buttons flanking a centered gold page label (real capture) */
+/* Pager — exact live: gradient rgb(46,52,67)→rgb(32,38,50) border rgba(255,166,0,0.45) radius 7px color rgb(255,215,155) */
 .shopSkinsPanel .skin-tab-pager,
 .shopWearablesPanel .skin-tab-pager {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin: 0 0 10px;
-  padding: 0 0 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin: 8px 0px 10px;
+  padding: 6px 0px;
+  border-bottom: none;
+  background: rgba(0,0,0,0);
+  color: rgb(181,185,192);
+  font-size: 14px;
 }
 .skin-tab-pager-group { display: flex; gap: 6px; }
 .skin-tab-pager-btn {
   min-width: 58px;
-  border-radius: 5px;
-  border: 1px solid rgba(0, 0, 0, 0.6);
-  padding: 5px 12px;
-  background: linear-gradient(180deg, #4a4d55, #33353c);
-  color: #cfd3da;
+  width: 64px;
+  height: 22.2969px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 166, 0, 0.45);
+  padding: 3px 10px;
+  background: linear-gradient(rgb(46, 52, 67) 0%, rgb(32, 38, 50) 100%);
+  color: rgb(255,215,155);
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  text-shadow: none;
+  box-shadow: rgba(0, 0, 0, 0.35) 0px 1px 0px 0px;
   transition: filter 0.12s ease, transform 0.12s ease;
 }
 .skin-tab-pager-btn:hover:not(:disabled) { filter: brightness(1.2); }

@@ -137,6 +137,7 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     { key: 'free', label: 'Free' },
     { key: 'level', label: 'Level' },
     { key: 'buy', label: 'Buy' },
+    { key: 'owned', label: 'Owned' },
     { key: 'gold', label: 'Gold' },
     { key: 'custom', label: 'Custom' },
   ];
