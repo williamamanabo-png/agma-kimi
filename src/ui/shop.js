@@ -145,36 +145,83 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
   let skinPage = 0;
 
   function skinTile(skinEntry) {
-    const tile = document.createElement('div');
-    tile.className = 'shopSkinTile';
-    if (selectedSkin && selectedSkin.id === skinEntry.id) tile.classList.add('selected');
-    const circle = document.createElement('div');
-    circle.className = 'shopSkinCircle';
-    if (skinEntry.color) {
-      circle.style.background = skinEntry.color;
+    // Real: <td id="skinContainer{ID}" class="skin-container [selected][faded]"><img src="skins/{id}_lo.png?u=..."><h4>Name</h4><button id="skinUseBtn{id}" class="btn btn-primary skinuse-btn" onclick="toggleSkin(id)">Use/Cancel/YouTube Subscribe</button></td>
+    const td = document.createElement('td');
+    const isSelected = !!(selectedSkin && selectedSkin.id === skinEntry.id);
+    const isFaded = !!(skinEntry.level && (skinSubTab === 'level' || skinEntry.locked));
+    td.id = `skinContainer${skinEntry.id}`;
+    td.className = 'skin-container' + (isSelected ? ' selected' : '') + (isFaded ? ' faded' : '');
+
+    const img = document.createElement('img');
+    if (isFaded) {
+      img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+      img.setAttribute('data-src', skinEntry.img ?? `/skins/${skinEntry.id}_lo.png`);
     } else {
-      const img = skinEntry.img ?? `/skins/${skinEntry.id}_lo.png`;
-      circle.style.backgroundImage = `url("${img}")`;
+      img.src = skinEntry.img ?? `/skins/${skinEntry.id}_lo.png`;
+      if (skinEntry.color) {
+        // color skins have no file, use colored circle via background for visual, but keep img placeholder for structure
+        img.style.background = skinEntry.color;
+        img.style.borderRadius = '50%';
+      }
     }
-    const name = document.createElement('div');
-    name.className = 'shopSkinName';
-    name.textContent = skinEntry.name;
-    tile.appendChild(circle);
-    tile.appendChild(name);
-    tile.addEventListener('click', () => {
-      selectedSkin = skinEntry;
-      renderSkinBrowser();
-    });
-    return tile;
+    img.alt = '';
+
+    const h4 = document.createElement('h4');
+    h4.textContent = skinEntry.name;
+
+    td.appendChild(img);
+    td.appendChild(h4);
+
+    if (isFaded) {
+      const p = document.createElement('p');
+      p.innerHTML = `🔒<br>(Level ${skinEntry.level ?? 50})`;
+      td.appendChild(p);
+    } else {
+      const btn = document.createElement('button');
+      btn.id = `skinUseBtn${skinEntry.id}`;
+      btn.className = isSelected ? 'btn btn-default skinuse-btn' : 'btn btn-primary skinuse-btn';
+      if (skinEntry.youtube) {
+        btn.textContent = 'YouTube Subscribe';
+        btn.setAttribute('onclick', `YouTubeSubSkin(${skinEntry.id}, '${skinEntry.youtube}');`);
+      } else if (skinEntry.facebook) {
+        btn.textContent = 'Facebook Like';
+        btn.setAttribute('onclick', 'fbLikeSkin();');
+      } else {
+        btn.textContent = isSelected ? 'Cancel' : 'Use';
+        btn.setAttribute('onclick', `toggleSkin(${skinEntry.id});`);
+      }
+      btn.addEventListener('click', () => {
+        selectedSkin = isSelected ? null : skinEntry;
+        renderSkinBrowser();
+      });
+      td.appendChild(btn);
+    }
+
+    return td;
+  }
+
+  // Exact live style from real agma tab (captured from single tab A37E with shop+skins open)
+  const SKIN_PAGER_THEME_CSS = `.skin-tab-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 10px;padding:6px 0;border-bottom:1px solid rgba(255,166,0,0.22);}.skin-tab-pager-controls{display:flex;align-items:center;gap:6px;}.skin-tab-pager-btn{min-width:64px;border-radius:7px;border:1px solid rgba(255,166,0,0.45);padding:3px 10px;background:linear-gradient(180deg,#2e3443 0%,#202632 100%);color:#ffd79b;font-size:11px;font-weight:700;line-height:1.3;box-shadow:0 1px 0 rgba(0,0,0,0.35);}.skin-tab-pager-btn:hover:not(:disabled){background:linear-gradient(180deg,#384054 0%,#252c3a 100%);color:#fff0d0;}.skin-tab-pager-btn:disabled{opacity:0.45;cursor:not-allowed;}.skin-tab-pager-label{opacity:0.95;white-space:nowrap;color:#ffcc80;font-weight:700;}`;
+
+  function ensureSkinPagerTheme() {
+    if (document.getElementById('skinTabPagerThemeStyle')) return;
+    const s = document.createElement('style');
+    s.id = 'skinTabPagerThemeStyle';
+    s.textContent = SKIN_PAGER_THEME_CSS;
+    document.head.appendChild(s);
   }
 
   function renderSkinBrowser() {
-    renderSkinPreview(); // selection changed → sync the left-rail circle
+    renderSkinPreview();
+    ensureSkinPagerTheme();
     shopItems.innerHTML = '';
-    const panel = document.createElement('div');
-    panel.className = 'shopSkinsPanel';
+    // Real: <div id="skinBrowser" class="tab-content"> with panes per sub-tab
+    const browser = document.createElement('div');
+    browser.id = 'skinBrowser';
+    browser.className = 'tab-content';
+    shopItems.appendChild(browser);
 
-    // Sub-tab row: Free / Level / Buy / Gold / Custom
+    // Sub-tab row: Free / Level / Buy / Owned / Gold / Custom — exact real has 6
     const subtabs = document.createElement('div');
     subtabs.className = 'skin-subtabs';
     for (const st of SKIN_SUBTABS) {
@@ -189,24 +236,36 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
       });
       subtabs.appendChild(btn);
     }
-    panel.appendChild(subtabs);
+    // Real also has inner tab list Free/Level/Buy/Owned/Gold/Custom inside skinBrowser? Keep outer for replica UX
+    browser.appendChild(subtabs);
 
-    const grid = document.createElement('div');
-    grid.className = 'shopSkinGrid';
+    // Map our sub-tab keys to real pane IDs
+    const REAL_PANE_ID = {
+      free: 'skinsFree',
+      level: 'skinsLevel',
+      buy: 'skinsBuy',
+      owned: 'skinsOwned',
+      gold: 'skinsVIP',
+      custom: 'skinsCustom',
+    };
+
+    const activePane = document.createElement('div');
+    activePane.id = REAL_PANE_ID[skinSubTab] ?? `skins${skinSubTab}`;
+    activePane.className = 'tab-pane fade in active';
+    const skinData = document.createElement('div');
+    skinData.className = 'skin-data';
+    activePane.appendChild(skinData);
+    browser.appendChild(activePane);
 
     if (skinSubTab === 'custom') {
-      // Real agma: custom skins are user uploads, not a browsable catalog.
-      // The renderer does `img.src = path`, so a data URL works directly as
-      // the skin image — no server round-trip needed.
       const MAX_CUSTOM_SKIN_BYTES = 2 * 1024 * 1024;
-
       const fileInput = document.createElement('input');
       fileInput.type = 'file';
       fileInput.accept = 'image/*';
       fileInput.hidden = true;
       fileInput.addEventListener('change', () => {
         const file = fileInput.files && fileInput.files[0];
-        fileInput.value = ''; // allow re-picking the same file
+        fileInput.value = '';
         if (!file) return;
         if (!file.type.startsWith('image/')) {
           hud.addChatLine('<span class="sys">Custom skin must be an image file.</span>');
@@ -225,32 +284,26 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
         reader.readAsDataURL(file);
       });
 
-      const upload = document.createElement('div');
-      upload.className = 'shopSkinTile shopSkinUpload';
-      upload.innerHTML =
-        '<div class="shopSkinCircle uploadCircle">+</div>' +
-        '<div class="shopSkinName">Upload your own skin</div>';
-      upload.addEventListener('click', () => fileInput.click());
-      grid.appendChild(upload);
+      const table = document.createElement('table');
+      const tbody = document.createElement('tbody');
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.className = 'skin-container shopSkinUpload';
+      td.innerHTML = '<div style="font-size:34px;color:#ffcc80;border:2px dashed rgba(255,166,0,0.5);border-radius:50%;width:80px;height:80px;display:flex;align-items:center;justify-content:center;margin:0 auto">+</div><h4>Upload your own skin</h4>';
+      td.addEventListener('click', () => fileInput.click());
+      tr.appendChild(td);
 
-      // Thumbnail preview of the currently equipped custom skin (replaced on
-      // re-upload since selectedSkin is overwritten with the latest data URL).
       if (selectedSkin && selectedSkin.id === 'custom' && selectedSkin.img) {
-        const preview = document.createElement('div');
-        preview.className = 'shopSkinTile shopCustomPreview selected';
-        const circle = document.createElement('div');
-        circle.className = 'shopSkinCircle';
-        circle.style.backgroundImage = `url("${selectedSkin.img}")`;
-        const name = document.createElement('div');
-        name.className = 'shopSkinName';
-        name.textContent = selectedSkin.name;
-        preview.appendChild(circle);
-        preview.appendChild(name);
-        grid.appendChild(preview);
+        const td2 = document.createElement('td');
+        td2.className = 'skin-container selected';
+        td2.innerHTML = `<img src="${selectedSkin.img}" alt=""><h4>${selectedSkin.name}</h4><button class="btn btn-default skinuse-btn">Cancel</button>`;
+        tr.appendChild(td2);
       }
 
-      panel.appendChild(grid);
-      shopItems.appendChild(panel);
+      tbody.appendChild(tr);
+      table.appendChild(tbody);
+      skinData.appendChild(fileInput);
+      skinData.appendChild(table);
       return;
     }
 
@@ -259,54 +312,63 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     skinPage = Math.min(Math.max(skinPage, 0), pageCount - 1);
     const pageItems = items.slice(skinPage * SKIN_PAGE_SIZE, (skinPage + 1) * SKIN_PAGE_SIZE);
 
-    // Real layout: page selector sits ABOVE the catalogue grid...
-    panel.appendChild(buildPager(skinPage, pageCount, (target) => {
+    // Pager ABOVE grid — exact real structure: div.skin-tab-pager with two controls + label
+    skinData.appendChild(buildPager(skinPage, pageCount, (target) => {
       skinPage = target;
       renderSkinBrowser();
     }));
 
-    // ...and skins are shown in GROUPS OF 4 inside grey-brown row containers
-    for (let i = 0; i < pageItems.length; i += 4) {
-      const group = document.createElement('div');
-      group.className = 'shopSkinGroup';
-      for (const skinEntry of pageItems.slice(i, i + 4)) group.appendChild(skinTile(skinEntry));
-      grid.appendChild(group);
-    }
-    panel.appendChild(grid);
+    // Real: <table><tbody><tr><td id="skinContainer{ID}" class="skin-container [selected][faded]">...
+    const table = document.createElement('table');
+    const tbody = document.createElement('tbody');
+    table.appendChild(tbody);
+    skinData.appendChild(table);
 
-    shopItems.appendChild(panel);
+    for (let i = 0; i < pageItems.length; i += 4) {
+      const tr = document.createElement('tr');
+      for (const entry of pageItems.slice(i, i + 4)) {
+        tr.appendChild(skinTile(entry));
+      }
+      tbody.appendChild(tr);
+    }
   }
 
-  // First / Prev / Page X / Y / Next / Last — label centered between the btn pairs
+  // Real pager: <div class="skin-tab-pager"><div class="skin-tab-pager-controls"><button First><button Prev></div><span label>Page X / Y</span><div controls><button Next><button Last></div></div>
   function buildPager(page, pageCount, onGo) {
     const pager = document.createElement('div');
     pager.className = 'skin-tab-pager';
-    const mkGroup = () => {
+    const mkControls = () => {
       const g = document.createElement('div');
-      g.className = 'skin-tab-pager-group';
+      g.className = 'skin-tab-pager-controls';
       return g;
     };
-    const addPagerBtn = (group, label, target, disabled) => {
+    const addBtn = (group, label, target, disabled) => {
       const b = document.createElement('button');
+      b.type = 'button';
       b.className = 'skin-tab-pager-btn';
       b.textContent = label;
       b.disabled = disabled;
-      b.addEventListener('click', () => onGo(target));
+      // keep inline onclick for fidelity to real (changeSkinsTabPage) but also listener
+      b.setAttribute('onclick', `changeSkinsTabPage(0,${target + 1});return false;`);
+      b.addEventListener('click', (e) => {
+        e.preventDefault();
+        onGo(target);
+      });
       group.appendChild(b);
     };
     const atFirst = page === 0;
     const atLast = page >= pageCount - 1;
-    const left = mkGroup();
-    addPagerBtn(left, 'First', 0, atFirst);
-    addPagerBtn(left, 'Prev', page - 1, atFirst);
+    const left = mkControls();
+    addBtn(left, 'First', 0, atFirst);
+    addBtn(left, 'Prev', page - 1, atFirst);
     pager.appendChild(left);
-    const pageLabel = document.createElement('span');
-    pageLabel.className = 'skin-tab-pager-label';
-    pageLabel.textContent = `Page ${page + 1} / ${pageCount}`;
-    pager.appendChild(pageLabel);
-    const right = mkGroup();
-    addPagerBtn(right, 'Next', page + 1, atLast);
-    addPagerBtn(right, 'Last', pageCount - 1, atLast);
+    const label = document.createElement('span');
+    label.className = 'skin-tab-pager-label';
+    label.textContent = `Page ${page + 1} / ${pageCount}`;
+    pager.appendChild(label);
+    const right = mkControls();
+    addBtn(right, 'Next', page + 1, atLast);
+    addBtn(right, 'Last', pageCount - 1, atLast);
     pager.appendChild(right);
     return pager;
   }

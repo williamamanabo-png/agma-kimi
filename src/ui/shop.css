@@ -561,7 +561,16 @@
 }
 .shopTooltip[hidden] { display: none; }
 
-/* ----- Skins tab: catalog browser (sub-tabs, circular grid, orange pager) ----- */
+/* ----- Skins tab: catalog browser (sub-tabs, circular grid, orange pager) — exact live table structure */
+#skinBrowser { width: 100%; }
+#skinBrowser.tab-content { width: 100%; }
+.skin-data table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.skin-data td {
+  padding: 6px;
+}
 .shopSkinsPanel {
   grid-column: 1 / -1;
   display: flex;
@@ -654,6 +663,55 @@
   border-style: dashed;
   border-color: rgba(255, 166, 0, 0.5);
   background: rgba(0, 0, 0, 0.35);
+}
+/* Real skins: table td.skin-container with img, h4, button — exact live */
+.skin-container {
+  text-align: center;
+  padding: 8px;
+  vertical-align: top;
+  width: 25%;
+  box-sizing: border-box;
+}
+.skin-container img {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: #222;
+  border: 2px solid rgba(255,255,255,0.12);
+  display: block;
+  margin: 0 auto 6px;
+}
+.skin-container.selected img {
+  border-color: #ffd700;
+  box-shadow: 0 0 10px rgba(255,215,0,0.55);
+}
+.skin-container.faded {
+  opacity: 0.5;
+}
+.skin-container.faded img {
+  filter: grayscale(1);
+}
+.skin-container h4 {
+  font-size: 12px;
+  margin: 4px 0 6px;
+  color: #d0d4db;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.skin-container.selected h4 {
+  color: #ffd700;
+  font-weight: 700;
+}
+.skin-container .btn {
+  font-size: 11px;
+  padding: 3px 10px;
+}
+.skin-container p {
+  font-size: 11px;
+  color: #a0a4ad;
+  margin: 4px 0 0;
 }
 /* Custom tab: thumbnail of the currently equipped uploaded skin */
 .shopCustomPreview .shopSkinCircle {
