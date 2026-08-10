@@ -43,17 +43,46 @@ export class World {
   }
 
   respawnBot(bot) {
+    if (!this.botsEnabled) return; // when disabled via test hook, don't bring bots back
     bot.dead = false;
     bot.cells = [];
     if (bot.rollPersonality) bot.rollPersonality(); // fresh playstyle per life
     this.placeOwnerWithCell(bot, randRange(CONFIG.mass.botStartMin, CONFIG.mass.botStartMax));
   }
 
-  placeOwnerWithCell(owner, mass) {
+  findSafePosition(radius, minDistBuffer = 400, attempts = 120) {
     const margin = 300;
-    const x = randRange(margin, CONFIG.world.width - margin);
-    const y = randRange(margin, CONFIG.world.height - margin);
-    const cell = new Cell({ owner, x, y, mass, color: owner.color, name: owner.name, isBot: owner instanceof Bot });
+    const W = CONFIG.world.width;
+    const H = CONFIG.world.height;
+    const all = [...this.allCells()];
+    // quick check: if no existing cells, return random
+    if (!all.length) {
+      return { x: randRange(margin, W - margin), y: randRange(margin, H - margin) };
+    }
+    let best = null;
+    let bestScore = -1;
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      const x = randRange(margin, W - margin);
+      const y = randRange(margin, H - margin);
+      let minDist = Infinity;
+      let ok = true;
+      for (const c of all) {
+        const d = Math.sqrt(dist2(x, y, c.x, c.y));
+        const need = c.radius + radius + minDistBuffer;
+        if (d < need) { ok = false; }
+        if (d < minDist) minDist = d;
+      }
+      if (ok) return { x, y };
+      // track best attempt (furthest from others) as fallback
+      if (minDist > bestScore) { bestScore = minDist; best = { x, y }; }
+    }
+    return best ?? { x: randRange(margin, W - margin), y: randRange(margin, H - margin) };
+  }
+
+  placeOwnerWithCell(owner, mass) {
+    const r = massToRadius(mass);
+    const pos = this.findSafePosition(r, 500, 150);
+    const cell = new Cell({ owner, x: pos.x, y: pos.y, mass, color: owner.color, name: owner.name, isBot: owner instanceof Bot });
     if (owner.skinImg) cell.skinImg = owner.skinImg;
     owner.cells.push(cell);
   }
@@ -73,6 +102,7 @@ export class World {
       isPlayer: true,
     };
     this.placeOwnerWithCell(this.player, CONFIG.mass.playerStart);
+    this.player.spawnProtection = 2.0; // seconds of immunity after spawn
   }
 
   // shop/test hook: equip a wearable image on the player. Renderer draws it
@@ -88,6 +118,7 @@ export class World {
     this.player.dead = false;
     this.player.cells = [];
     this.placeOwnerWithCell(this.player, CONFIG.mass.playerStart);
+    this.player.spawnProtection = 2.0;
   }
 
   // ---------- helpers ----------
@@ -108,10 +139,11 @@ export class World {
   // ---------- main update ----------
   update(dt, playerTarget) {
     this._lastDt = dt;
-    // player movement
+    // player movement + spawn protection countdown
     if (this.player && !this.player.dead) {
       const speedScale = this.player.speedBoostTimer > 0 ? 2 : 1;
       if (this.player.speedBoostTimer > 0) this.player.speedBoostTimer -= dt;
+      if (this.player.spawnProtection > 0) this.player.spawnProtection -= dt;
       for (const c of this.player.cells) c.update(dt, playerTarget.x, playerTarget.y, speedScale);
       this.handlePlayerDeathWatch(dt);
     }
@@ -221,6 +253,8 @@ export class World {
       for (const prey of sorted) {
         if (eater === prey || eatenIds.has(prey.id)) continue;
         if (prey.owner === eater.owner) continue; // own cells merge via timer instead
+        // spawn protection: player cells cannot be eaten for 2s after spawn
+        if (prey.owner.isPlayer && (prey.owner.spawnProtection ?? 0) > 0) continue;
         if (!this.canEat(eater, prey.radius, prey.mass)) continue;
         if (!this.overlaps(eater, prey.x, prey.y, prey.radius)) continue;
         eater.addMass(prey.mass);
@@ -597,5 +631,71 @@ export class World {
     }
     rows.sort((a, b) => b.mass - a.mass);
     return rows;
+  }
+
+  // Snapshot fidelity: place captured state and draw one frame frozen.
+  // State shape: { mass, cells:[{x,y,r}], entities:[{x,y,r,type,name,color,mass}], ... }
+  // or directly an array of entities.
+  setSnapshot(state) {
+    const raw = Array.isArray(state) ? { entities: state } : state;
+    const playerCells = raw.cells || [];
+    const entities = raw.entities || raw.items || [];
+
+    // clear dynamic world (keep player object but reset its cells)
+    this.foods = [];
+    this.viruses = [];
+    this.bots = [];
+    if (this.player) this.player.cells = [];
+    else {
+      // ensure player exists for snapshot if cells provided
+      this.player = { name: 'SNAPSHOT', color: '#64c9ff', skinImg: null, wearableImg: null, cells: [], dead: false, coins: 0, score: 0, isPlayer: true, spawnProtection: 0 };
+    }
+
+    // place player cells if provided (from probe)
+    if (playerCells.length) {
+      for (const c of playerCells) {
+        const mass = c.mass != null ? c.mass : (c.r * c.r / 100);
+        const color = raw.playerColor || this.player.color;
+        const name = raw.playerName || this.player.name;
+        const cell = new Cell({ owner: this.player, x: c.x, y: c.y, mass, color, name, isBot: false });
+        this.player.cells.push(cell);
+      }
+    }
+
+    // place entities: viruses, foods, other cells as bots
+    let botId = 0;
+    for (const e of entities) {
+      const x = e.x ?? 0;
+      const y = e.y ?? 0;
+      const r = e.r ?? e.size ?? 30;
+      const mass = e.mass ?? (r * r / 100);
+      const type = (e.type || '').toLowerCase();
+      if (type === 'virus' || e.type === 'virus') {
+        const v = new Virus(x, y);
+        // preserve radius if provided
+        if (Number.isFinite(r)) v.radius = r;
+        this.viruses.push(v);
+      } else if (type === 'food') {
+        const f = new Food(x, y);
+        if (Number.isFinite(mass)) f.mass = mass;
+        this.foods.push(f);
+      } else if (type === 'cell' || type === 'bot' || !type) {
+        // treat as bot cell unless it's one of our own player cells already placed
+        // skip if it's within player cells (avoid duplicate)
+        const isOwn = playerCells.some((pc) => Math.hypot(pc.x - x, pc.y - y) < 5);
+        if (isOwn) continue;
+        const owner = { name: e.name || `bot${botId}`, color: e.color || CONFIG.colors.playerSkins[botId % CONFIG.colors.playerSkins.length], skinImg: null, cells: [], dead: false, isPlayer: false, ringColor: null, nameColor: null };
+        const cell = new Cell({ owner, x, y, mass: mass || 100, color: owner.color, name: owner.name, isBot: true });
+        owner.cells.push(cell);
+        const botLike = { ...owner, centroid: { x, y }, totalMass: mass, cells: owner.cells, dead: false, frozenTimer: 0, update: () => {} };
+        this.bots.push(botLike);
+        botId++;
+      }
+    }
+
+    // if no player cells but entities include cells, use first bot as player fallback for camera
+    if (!this.player.cells.length && this.bots.length) {
+      // keep player empty, camera will snap to first bot or stay
+    }
   }
 }

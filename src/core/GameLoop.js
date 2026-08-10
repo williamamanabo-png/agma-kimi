@@ -29,6 +29,11 @@ export class GameLoop {
   tick(now) {
     if (!this.running) return;
     this._lastRafAt = performance.now();
+    if (window.__frozen) {
+      // frozen for snapshot fidelity: halt sim but keep rAF alive so unfreeze resumes
+      requestAnimationFrame((t) => this.tick(t));
+      return;
+    }
     let dt = (now - this.last) / 1000;
     this.last = now;
     dt = Math.min(dt, 1 / 20); // clamp big tab-switch gaps

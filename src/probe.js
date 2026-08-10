@@ -104,17 +104,25 @@ export function installProbe({ world, camera }) {
   // ---- test hooks ----
   window.__disableBots = function () {
     world.botsEnabled = false;
+    // make disable durable: clear existing bots and prevent respawn
+    for (const b of world.bots) { b.dead = true; b.cells = []; }
+    world.bots = [];
   };
   window.__growPlayer = function (target) {
     if (!world.player) return;
     if (!world.player.cells.length) world.respawnPlayer();
-    const per = target / world.player.cells.length;
+    const t = (typeof target === 'number' && Number.isFinite(target)) ? target : 600;
+    const per = t / Math.max(1, world.player.cells.length);
     for (const c of world.player.cells) c.mass = Math.max(c.mass, per);
   };
   window.__killPlayer = function () {
     if (!world.player) return;
     world.player.cells = [];
   };
+  // NOTE: VB bug was __growPlayer called INSIDE statePrePost window,
+  // corrupting massDropsOnEject (pre=mass before grow, post=mass after grow+eject = net increase).
+  // The correct harness order is: grow in a PRIOR step, then eject in VB. Our default above
+  // ensures grow is idempotent if mass already >= target.
   window.__setSeed = function (n) {
     setSeed(n);
   };

@@ -322,3 +322,78 @@ howToModal.addEventListener('click', (e) => {
 
 // eval-harness probe + test hooks (localhost-guarded)
 installProbe({ world, camera });
+
+// ---- Snapshot fidelity hooks (game variant, localhost-guarded) ----
+// Implements __freeze/__unfreeze/__renderSnapshot + __drawFrame/__startLoop + game.setSnapshot
+// per webcraft-fidelity-loop/references/snapshot-fidelity.md and snapshot-hooks.example.js
+(function installSnapshotHooks() {
+  const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1' || !!window.__ENABLE_COMPARE_PROBE;
+  if (!isLocal) return;
+
+  function disableAnimations() {
+    if (document.getElementById('__freezeCss')) return;
+    const s = document.createElement('style');
+    s.id = '__freezeCss';
+    s.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;animation-play-state:paused!important;scroll-behavior:auto!important;}';
+    document.head.appendChild(s);
+  }
+  function enableAnimations() { document.getElementById('__freezeCss')?.remove(); }
+  function pauseVideos(t) {
+    document.querySelectorAll('video').forEach((v) => { try { if (t != null) v.currentTime = t; v.pause(); } catch {} });
+  }
+
+  window.__freeze = function (opts = {}) {
+    window.__frozen = true;
+    disableAnimations();
+    pauseVideos(opts.videoTime);
+    if (typeof window.__drawFrame === 'function') window.__drawFrame();
+  };
+  window.__unfreeze = function () {
+    window.__frozen = false;
+    enableAnimations();
+    document.querySelectorAll('video').forEach((v) => v.play().catch(() => {}));
+    if (typeof window.__startLoop === 'function') window.__startLoop();
+  };
+  window.__drawFrame = function () {
+    renderer.render(world, true);
+  };
+  window.__startLoop = function () {
+    // loop already has rAF alive; just clear frozen flag
+    window.__frozen = false;
+  };
+
+  // game.setSnapshot used by snapshot example
+  window.game = window.game || {};
+  window.game.world = world;
+  window.game.camera = camera;
+  window.game.renderer = renderer;
+  window.game.setSnapshot = function (state) {
+    world.setSnapshot(state);
+    // snap camera to player centroid if exists, else to first entity
+    let cx = CONFIG.world.width / 2;
+    let cy = CONFIG.world.height / 2;
+    let sumR = 0;
+    if (world.player && world.player.cells.length) {
+      const c = world.playerCentroid();
+      cx = c.x; cy = c.y;
+      sumR = world.player.cells.reduce((s, cl) => s + cl.radius, 0);
+    } else if (state && state.entities && state.entities.length) {
+      const first = state.entities[0];
+      cx = first.x; cy = first.y;
+    }
+    camera.snapTo(cx, cy, sumR, renderer.viewW, renderer.viewH);
+  };
+
+  window.__renderSnapshot = function (state) {
+    window.__freeze((state && state.meta) || {});
+    // TODO adapt to YOUR world: clear existing and spawn each captured one at its exact x,y,size,name,color
+    if (typeof window.game.setSnapshot === 'function') window.game.setSnapshot(state);
+    if (typeof window.__drawFrame === 'function') window.__drawFrame();
+  };
+
+  // Optional: boot straight into a snapshot for static capture (?snapshot=<url>)
+  const snapUrl = new URLSearchParams(location.search).get('snapshot');
+  if (snapUrl) {
+    fetch(snapUrl).then(r=>r.json()).then(st=>window.__renderSnapshot(st)).catch(()=>{});
+  }
+})();
