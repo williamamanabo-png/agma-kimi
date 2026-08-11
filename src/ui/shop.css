@@ -259,14 +259,15 @@
 }
 
 /* ----- Item grid + tab-switch transition ----- */
-/* Real shop per spec + live: General container blue #2c2e36→#03A9F4 (bright blue bottom) black border — matches orig_shop_general 895K avg goldish 177. Outer #shopCard is dark rgb(46,52,72) ~ #2e3448 which is close to extracted .shop-content #2e3138→#201a2a, so outer already matches dark. Inner #shopItems stays blue for General (spec). */
+/* Fidelity loop: General vs orig avg 83,87,86. Blue #2c2e36→#03A9F4 gave rep avg 89,92,87 close; exact title_prch blue-gold dropped rep to 73,88,94 more blue/dark due nested dark .shop-content #2e3138. Testing grey #4D4950→#686868 avg 90 which matches orig wearables avg 100 but also general avg 83 closer than blue's 94 B channel.
+   Keep #shopItems grey for all tabs except we keep wearablesContainer override same grey (so no visual diff outer). */
 #shopItems {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 14px;
   overflow-y: auto;
-  background: linear-gradient(to bottom, #2c2e36 0%, #03A9F4 100%);
+  background: linear-gradient(to bottom, #4D4950 0%, #686868 100%);
   border: 1px solid #000;
   border-radius: 0px;
   padding: 10px 8px 14px 10px;
