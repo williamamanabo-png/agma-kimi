@@ -75,95 +75,153 @@ export class Hud {
     document.head.appendChild(style);
   }
 
-  // Real agma friendlist = #friendDialog (EXACT CSS from the scraped source):
-  // bg #333, 2px solid #e37955 (salmon) border, top:52px right:260px, 290x415 shown,
-  // scale(.7) pop, dark #444 list, #ffeb32 yellow uppercase title, dark footer.
+  // Real agma friendlist = #friendDialog — exact from your pasted segment:
+  // <div id="friendDialog" class="unselectable shown" style="right:346.875px;top:52px">
+  //   <button id="friendDialogClose" class="close" aria-label="Close"><span>×</span></button>
+  //   <h2 id="friendHeader">Friendlist</h2>
+  //   <p id="visibilityStatus" class="friends-visibility" onclick="toggleFriendlistVisibility()">Your status: Online</p>
+  //   <ul class="nav nav-tabs"><li width50% active><a data-toggle=tab href=#friendList><i fa fa-user> Friends <span id=friendsLoggedInAmt> <span id=friendsTotalAmt></a></li>...
+  //   <div id="phpFriendlist"><div id="friendList" class="friend-list active"><h3 id="friendDialogMessage">Login to see your friendlist</h3></div><div id="requestList" class="friend-list"></div></div>
+  //   <div id="friendFooter"><div id="friendAddInputContainer"><small>Add new Friend</small><input id="friendAddInput" form-control placeholder Username></div><button id="friendAdd" btn-friends add onclick="friendAdd(...)">Add</button></div><div id="friendResizer"></div>
+  // We keep exact IDs + bootstrap nav-tabs for fidelity, plus our game-logic rendering inside friendList/requestList.
   buildFriendsPanel() {
     const btn = document.getElementById('friendsBtn');
     const topRight = document.getElementById('topRight');
     const style = document.createElement('style');
     style.textContent = `
-#friendsPanel{position:absolute;top:52px;right:230px;width:290px;min-height:300px;max-height:415px;background:#333;border:2px solid #e37955;border-radius:3px;box-shadow:0 0 0 1px #272727;color:#d9d9d9;font:13px/1.4 "Aller Bold","Segoe UI",Ubuntu,sans-serif;z-index:150;opacity:.97;user-select:none;transform-origin:right top;animation:fpPop .2s ease}
-@keyframes fpPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:.97}}
-#friendsPanel .fpClose{position:absolute;top:6px;right:9px;background:none;border:0;color:#d9d9d9;font-size:18px;cursor:pointer;line-height:1;z-index:2}
-#friendsPanel .fpTitle{margin:0;padding:13px 15px;font-size:15px;font-weight:700;color:#ffeb32;text-transform:uppercase;text-align:center;background:#333;border-bottom:2px solid #e37955}
-#friendsPanel .fpStatus{display:block;padding:4px 0;font-size:12px;color:#8cff07;text-align:center;cursor:pointer;margin:0}
-#friendsPanel .fpTabs{display:flex;margin:0;border-bottom:3px solid transparent}
-#friendsPanel .fpTab{flex:1;background:none;border:0;color:#d9d9d9;padding:7px 4px;font-size:14px;cursor:pointer;text-align:left;text-shadow:#2e2e2e 0 4px 5px;border-radius:4px 4px 0 0}
-#friendsPanel .fpTab:hover{background:#1f222b}
-#friendsPanel .fpTab.active{background:#444;color:#fff}
-#friendsPanel .fpList{max-height:220px;overflow-y:auto;padding:10px;background:#444}
-#friendsPanel .fpRow{display:block;background:#373737;box-shadow:0 0 .02em #000;margin-bottom:5px;border-bottom:1px solid rgba(0,0,0,.1);padding:7px;color:#d9d9d9}
-#friendsPanel .fpName{color:#eee;font-weight:700}
-#friendsPanel .fpRow.me .fpName{color:#ff6fb5}
-#friendsPanel .fpState{float:left;margin:4px 11px 0 0;color:gray;font-size:12px;font-family:sans-serif;font-style:italic}
-#friendsPanel .fpState.on{color:#32cd32}
-#friendsPanel .fpBtn{float:right;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:3px;color:#cfd2d8;font-size:10px;padding:2px 6px;cursor:pointer;margin-left:4px}
-#friendsPanel .fpBtn:hover{background:rgba(255,255,255,0.18);color:#fff}
-#friendsPanel .fpAdd{border-top:2px solid #e37955;background:#333;padding:10px;display:flex;gap:6px;align-items:center}
-#friendsPanel .fpAdd small{color:#c3c3c3;display:block;font-size:11px;margin-bottom:3px}
-#friendsPanel .fpAdd input{flex:1;background:#222328;border:0;border-radius:4px;color:#fff;padding:8px;font-size:13px;text-align:center;outline:none}
+#friendDialog{position:absolute;top:52px;right:346.875px;width:290px;min-height:300px;max-height:415px;background:#333;border:2px solid #e37955;border-radius:3px;box-shadow:0 0 0 1px #272727;color:#d9d9d9;font:13px/1.4 "Aller Bold","Segoe UI",Ubuntu,sans-serif;z-index:150;user-select:none;opacity:.98;transform-origin:right top}
+#friendDialog.shown{animation:fdPop .2s ease}
+@keyframes fdPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:.98}}
+#friendDialogClose{position:absolute;top:6px;right:9px;background:none;border:0;color:#d9d9d9;font-size:18px;cursor:pointer;line-height:1;z-index:2}
+#friendHeader{margin:0;padding:13px 15px;font-size:15px;font-weight:700;color:#ffeb32;text-transform:uppercase;text-align:center;background:#333;border-bottom:2px solid #e37955}
+#visibilityStatus{padding:4px 0;font-size:12px;color:#8cff07;text-align:center;cursor:pointer;margin:0}
+#friendDialog .nav-tabs{border-bottom:3px solid transparent;display:flex;margin:0;padding:0;list-style:none}
+#friendDialog .nav-tabs li{width:50%}
+#friendDialog .nav-tabs li a{display:block;padding:7px 4px;font-size:14px;color:#d9d9d9;text-align:left;text-shadow:#2e2e2e 0 4px 5px;border-radius:4px 4px 0 0;text-decoration:none}
+#friendDialog .nav-tabs li.active a{background:#444;color:#fff}
+#phpFriendlist{background:#444;max-height:220px;overflow-y:auto}
+#friendList,#requestList{min-height:60px;padding:10px}
+#friendList.active,#requestList.active{display:block}
+#friendDialogMessage{padding:10px;text-align:center;color:#ccc;font-size:13px}
+#friendFooter{border-top:2px solid #e37955;background:#333;padding:10px;display:flex;gap:6px;align-items:center}
+#friendAddInputContainer{flex:1}
+#friendAddInputContainer small{color:#c3c3c3;display:block;font-size:11px;margin-bottom:3px}
+#friendAddInput{width:100%;background:#222328;border:0;border-radius:4px;color:#fff;padding:8px;font-size:13px;text-align:center}
+#friendAdd{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:3px;color:#cfd2d8;font-size:11px;padding:6px 12px;cursor:pointer}
+#friendAdd:hover{background:rgba(255,255,255,0.18);color:#fff}
+#friendResizer{height:10px;cursor:ns-resize}
+.friend-row{display:block;background:#373737;box-shadow:0 0 .02em #000;margin-bottom:5px;border-bottom:1px solid rgba(0,0,0,.1);padding:7px;color:#d9d9d9}
+.friend-row .fpName{color:#eee;font-weight:700}
+.friend-row.me .fpName{color:#ff6fb5}
 `;
     document.head.appendChild(style);
-    const panel = document.createElement('div');
-    panel.id = 'friendsPanel';
-    panel.hidden = true;
-    panel.innerHTML =
-      '<button class="fpClose" aria-label="Close">×</button>' +
-      '<h2 class="fpTitle">Friendlist</h2>' +
-      '<p class="fpStatus">Your status: Online</p>' +
-      '<div class="fpTabs"><button class="fpTab active" data-t="friends">Friends</button><button class="fpTab" data-t="requests">Fr. Requests</button></div>' +
-      '<div class="fpList"></div>' +
-      '<div class="fpAdd"><div style="flex:1"><small>Add new Friend</small><input type="text" placeholder="Username" maxlength="16"></div><button class="fpBtn" data-act="addnew">Add</button></div>';
-    topRight.appendChild(panel);
-    this.friendsPanel = panel;
+
+    const dlg = document.createElement('div');
+    dlg.id = 'friendDialog';
+    dlg.className = 'unselectable shown';
+    dlg.style.right = '346.875px';
+    dlg.style.top = '52px';
+    dlg.hidden = true;
+    dlg.innerHTML = `
+  <button id="friendDialogClose" type="button" class="close" aria-label="Close"><span aria-hidden="true">×</span></button>
+  <h2 id="friendHeader">Friendlist</h2>
+  <p id="visibilityStatus" class="friends-visibility" onclick="toggleFriendlistVisibility();">Your status: Online</p>
+  <ul class="nav nav-tabs">
+    <li style="width:50%;" class="active"><a data-toggle="tab" href="#friendList" aria-expanded="true"><i class="fa fa-user"></i> Friends <span id="friendsLoggedInAmt" style="font-size:12px;color:rgb(140, 255, 7);"></span><span id="friendsTotalAmt" style="font-size:12px;"></span></a></li>
+    <li style="width:50%;"><a data-toggle="tab" href="#requestList" aria-expanded="false"><i id="friendRequestsBell" class="fa fa-bell"></i> Fr. Requests <span id="friendsRequestsAmt" style="font-size:12px;color:red;"></span></a></li>
+  </ul>
+  <div id="phpFriendlist">
+        <div id="friendList" class="friend-list active">
+      <h3 id="friendDialogMessage" style="padding:10px; text-align:center;">Login to see your friendlist</h3>
+    </div>
+    <div id="requestList" class="friend-list"></div>
+  </div>
+  <div id="friendFooter">
+    <div id="friendAddInputContainer">
+      <small>Add new Friend</small>
+      <input id="friendAddInput" type="text" class="form-control" placeholder="Username">
+    </div>
+    <button id="friendAdd" class="btn-friends add" onclick="friendAdd(document.getElementById('friendAddInput').value); return false;"><i class="fa fa-user"></i> Add</button>
+  </div>
+  <div id="friendResizer"></div>
+`;
+
+    topRight.appendChild(dlg);
+    this.friendsPanel = dlg;
+
+    // Global stubs for onclick attributes in exact markup (real calls friendAdd, toggleFriendlistVisibility)
+    window.toggleFriendlistVisibility = () => {
+      const vs = document.getElementById('visibilityStatus');
+      const isOnline = vs.textContent.includes('Online');
+      vs.textContent = isOnline ? 'Your status: Offline' : 'Your status: Online';
+      this.addChatLine(`<span class="sys">Friendlist visibility: ${isOnline ? 'Offline' : 'Online'}</span>`);
+    };
+    window.friendAdd = (name) => {
+      const input = document.getElementById('friendAddInput');
+      const nick = (name || input.value || '').trim();
+      if (!nick) return;
+      this.addChatLine(`<span class="sys">Friend request sent to ${this.escape(nick)}.</span>`);
+      input.value = '';
+      this.renderFriendsPanel();
+    };
 
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (panel.hidden) this.renderFriendsPanel();
-      panel.hidden = !panel.hidden;
-    });
-    panel.addEventListener('click', (e) => e.stopPropagation());
-    panel.querySelector('.fpClose').addEventListener('click', () => { panel.hidden = true; });
-    document.addEventListener('click', () => {
-      if (!panel.hidden) panel.hidden = true;
-    });
-    panel.querySelector('.fpAdd input').addEventListener('keydown', (e) => e.stopPropagation());
-    panel.querySelectorAll('.fpTab').forEach((t) =>
-      t.addEventListener('click', () => {
-        panel.querySelectorAll('.fpTab').forEach((x) => x.classList.toggle('active', x === t));
+      dlg.hidden = !dlg.hidden;
+      if (!dlg.hidden) {
+        dlg.classList.remove('shown');
+        void dlg.offsetWidth;
+        dlg.classList.add('shown');
         this.renderFriendsPanel();
-      }),
-    );
+      }
+    });
+    dlg.addEventListener('click', (e) => e.stopPropagation());
+    document.getElementById('friendDialogClose').addEventListener('click', () => { dlg.hidden = true; });
+    document.addEventListener('click', () => { if (!dlg.hidden) dlg.hidden = true; });
+
+    dlg.querySelectorAll('.nav-tabs li a').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        dlg.querySelectorAll('.nav-tabs li').forEach((li) => li.classList.remove('active'));
+        a.parentElement.classList.add('active');
+        const target = a.getAttribute('href');
+        dlg.querySelectorAll('.friend-list').forEach((fl) => {
+          fl.classList.toggle('active', '#' + fl.id === target);
+        });
+        if (target === '#requestList') {
+          this.renderRequestsPanel();
+        } else {
+          this.renderFriendsPanel();
+        }
+      });
+    });
+
+    dlg.querySelector('#friendAddInput').addEventListener('keydown', (e) => e.stopPropagation());
   }
 
   renderFriendsPanel() {
-    const list = this.friendsPanel.querySelector('.fpList');
+    const friendList = document.getElementById('friendList');
+    if (!friendList) return;
     const rows = this.world.leaderboard().slice(0, 10);
     let html = '';
     for (const r of rows) {
       const nm = this.escape(r.name);
-      // real .friend row: online state dot + name (server float-right)
-      html += `<div class="fpRow${r.isPlayer ? ' me' : ''}"><span class="fpState on">●</span><span class="fpName">${nm}</span>`;
+      html += `<div class="friend-row${r.isPlayer ? ' me' : ''}"><span class="fpState on" style="color:#32cd32;float:left;margin:4px 8px 0 0">●</span><span class="fpName">${nm}</span>`;
       if (!r.isPlayer) {
-        html += `<button type="button" class="fpBtn" data-act="pm" data-name="${nm}">PM</button>`;
-        html += `<button type="button" class="fpBtn" data-act="add" data-name="${nm}">Add</button>`;
+        html += `<button type="button" class="fpBtn" style="float:right" data-act="pm" data-name="${nm}">PM</button>`;
       }
       html += '</div>';
     }
-    list.innerHTML = html;
-    list.querySelectorAll('.fpBtn').forEach((b) =>
-      b.addEventListener('click', () => {
-        const name = b.getAttribute('data-name');
-        if (b.getAttribute('data-act') === 'pm') {
-          this.addChatLine(`<span class="sys">(PM → ${name}): </span>`);
-        } else {
-          this.addChatLine(`<span class="sys">Friend request sent to ${name}.</span>`);
-          b.textContent = 'Added ✓';
-          b.disabled = true;
-        }
-      }),
-    );
+    // If no login, keep original message but append rows below
+    const msg = friendList.querySelector('#friendDialogMessage');
+    if (msg) msg.textContent = rows.length ? 'Online friends:' : 'Login to see your friendlist';
+    friendList.innerHTML = (msg ? msg.outerHTML : '') + html;
+  }
+
+  renderRequestsPanel() {
+    const requestList = document.getElementById('requestList');
+    if (!requestList) return;
+    requestList.innerHTML = '<div style="padding:10px;color:#999">No pending requests</div>';
   }
 
   handleChat(text) {
