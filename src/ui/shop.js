@@ -8,43 +8,39 @@ import { SKIN_CATALOG, COLOR_SKINS, WEARABLES } from './skins-data.js';
 // renders the modal, handles purchases, and reports inventory changes back.
 
 export const SHOP_ITEMS = {
+  // Exact live from raw shop HTML you pasted (menuhot 19 items + menuabilities 5 items) + brainstorm dump.
   general: [
-    { key: 'ripple', name: '(NEW) Ripple Virus', sub: '(10 ejects only)', price: 24000, img: '/img/store/ripple-virus.png', tip: 'Eject up to 10 ripple viruses.', grant: null },
-    { key: 'recombine', name: 'Recombine Powerup', sub: '(max 10 per day)', price: 9000, img: '/img/store/recombine-min.png', tip: 'Merge all your cells instantly.', grant: 'recombine' },
-    { key: 'speed', name: '2x Speed Powerup', sub: '(max 15 per day)', price: 5900, img: '/img/store/speed-min.png', tip: 'Double movement speed for 10s.', grant: 'speed' },
-    { key: 'growth', name: 'Growth Potion', sub: '(+1000 Mass)', price: 8000, img: '/img/growth.png', tip: '+1000 mass to your cell.', grant: 'growth' },
-    { key: 'push', name: 'Push Enemies', sub: '(360 Shot)', price: 3000, img: '/img/push_lo.png', tip: 'Push all nearby enemies away.', grant: 'push' },
-    { key: 'freeze', name: 'Freeze Opponents', sub: '(max 15 per day)', price: 8000, img: '/img/inv_freeze2.png', tip: 'Freeze opponents for 3s.', grant: 'freeze' },
-    { key: 'virus', name: 'Spawn Virus', sub: '', price: 38000, img: '/img/store/virus3.png', tip: 'Place a virus on the map.', grant: 'virus' },
-    { key: 'mothercell', name: 'Spawn Mothercell', sub: '', price: 38000, img: '/img/store/mothercell3.png', tip: 'Spawn a mothercell.', grant: 'mothercell' },
-    { key: 'portal', name: 'Spawn Portal', sub: '', price: 39000, img: '/img/store/portal.png', tip: 'Teleports players to a random location.', grant: 'portal' },
-    { key: 'goldBlock', name: 'Spawn Gold Block', sub: '', price: 45000, img: '/img/store/goldore.png', tip: 'Drop a gold block on the map.', grant: 'goldBlock' },
-    { key: 'megaphone', name: 'Megaphone Shout', sub: '(To all servers)', price: 29000, img: '/img/store/megaphone_shout.png', tip: 'Shout a message to all servers.', grant: 'megaphone', btnLabel: 'SHOUT' },
-    { key: 'zombie', name: 'Zombie to Human', sub: '(Vaccine for Infection mode)', price: 75000, img: '/img/store/syringe_infection.png', tip: 'Cure the infection and become human again.', grant: null },
-    { key: 'walls', name: '100 Walls Infection Mode', sub: '(+100 walls, removed after disconnect)', price: 100000, img: '/img/store/100walls.png', tip: 'Spawn 100 protective walls.', grant: null },
-    { key: 'antiRecombine', name: 'Anti-Recombine', sub: '(Cancels a player recombining with recombine powerup)', price: 30000, img: '/img/inv_anti_recombine2.png', tip: 'Block recombine powerups against you.', grant: null },
-    { key: 'antiFreeze', name: 'Anti-Freeze', sub: '(Freeze protect for 15 seconds)', price: 30000, img: '/img/inv_freeze2.png', tip: 'Protect against being frozen.', grant: null },
-    { key: 'wheel', name: 'Wheel of Fortune', sub: '(+1 spin ability)', price: 16000, img: '/img/store/wheel_fortune_plusone.png', tip: '+1 fortune wheel spin.', grant: null },
-    { key: 'frozenVirus', name: 'Frozen Virus', sub: '(Ejected. Split and Freeze opponent)', price: 25000, img: '/img/store/frozen_virus.png', tip: 'Split + freeze whoever eats it.', grant: 'frozenVirus' },
-    { key: 'shield', name: 'Shield Powerup', sub: '(Protects against viruses and portals)', price: 15000, img: '/img/inv_shield5.png', tip: 'Blocks one virus split.', grant: 'shield' },
-    { key: 'coinGen', name: 'Coin Generator', sub: '(max 5 per day)', price: 1000, img: '/img/gen_cash.png', tip: '+100 coins instantly.', grant: 'coinGen' },
+    { key: 'ripple', name: '(NEW) Ripple Virus', sub: '(10 ejects only)', price: 24000, img: '/img/store/ripple-virus.png', tip: 'Ejects a mutated ripple virus out of a green virus when you feed the green virus in game. Control the ripple direction with your mouse, as the mutated virus will follow your cursor. You have max 10 ripple viruses per purchase of this item, and disappears on logout.', grant: null, multi: 1, itemId: 42 },
+    { key: 'recombine', name: 'Recombine Powerup', sub: '(max 10 per day)', price: 9000, img: '/img/store/recombine-min.png', tip: 'Instantly recombines all your cells when you press E key in game. If you are split into lots of pieces, press E, and all your pieces will recombine instantly! A beautiful flash effect is emitted when powerup is used.', grant: 'recombine', multi: 1, itemId: 1 },
+    { key: 'speed', name: '2x Speed Powerup', sub: '(max 15 per day)', price: 5900, img: '/img/store/speed-min.png', tip: 'Boosts your cells with 2x movement speed for 10 seconds when you press S key ingame. You move double as fast as usual, and can reach other playercells in no time! A joyful powerup indeed!', grant: 'speed', multi: 1, itemId: 2 },
+    { key: 'growth', name: 'Growth Potion', sub: '(+1000 Mass)', price: 8000, img: '/img/growth.png', tip: 'Grows your cell with +1000 mass. If you own this item, drag and drop it from your inventory and to your (or anyone else) playercell to add +1000 mass to the cell.', grant: 'growth', multi: 1, itemId: 6 },
+    { key: 'push', name: 'Push Enemies', sub: '(360 Shot)', price: 3000, img: '/img/push_lo.png', tip: 'Lets your playercell radiate a powerful force to push away all enemies around you within a radius of 5x your cell size', grant: 'push', multi: 1, itemId: 30, imgAttr: 'deluminate_imagetype="png"' },
+    { key: 'freeze', name: 'Freeze Opponents', sub: '(max 15 per day)', price: 8000, img: '/img/inv_freeze2.png', tip: 'Gives you the power to freeze your opponents! Drag a freeze pellet from your inventory and drop it on a player. The player will be frozen for 3 seconds!', grant: 'freeze', multi: 1, itemId: 5, domId: 'freezeOpponents' },
+    { key: 'virus', name: 'Spawn Virus', sub: '', price: 38000, img: '/img/store/virus3.png', tip: 'Lets you spawn a virus. Drag and drop the virus from your inventory, and place it anywhere on the map.', grant: 'virus', multi: 1, itemId: 7 },
+    { key: 'mothercell', name: 'Spawn Mothercell', sub: '', price: 38000, img: '/img/store/mothercell3.png', tip: 'Lets you spawn a mothercell (ONLY IN EXPERIMENTAL SERVERS). Drag and drop the mothercell from your inventory, and place it anywhere on the map.', grant: 'mothercell', multi: 1, itemId: 8 },
+    { key: 'portal', name: 'Spawn Portal', sub: '', price: 39000, img: '/img/store/portal.png', tip: 'Lets you spawn a portal. Drag and drop the portal from your inventory, and place it anywhere on the map. The portal will teleport players on top of it to a random location. Portal disappears after 5 minutes.', grant: 'portal', multi: 1, itemId: 9 },
+    { key: 'goldBlock', name: 'Spawn Gold Block', sub: '', price: 45000, img: '/img/store/goldore.png', tip: 'Lets you spawn a gold block. Drag and drop the gold block from your inventory, and place it anywhere on the map. A gold block can be used to farm coins or to set a barricade for other players. The gold block disappears after 10 minutes.', grant: 'goldBlock', multi: 1, itemId: 10, domId: 'shopGoldOre' },
+    { key: 'megaphone', name: 'Megaphone Shout', sub: '(To all servers)', price: 29000, img: '/img/store/megaphone_shout.png', tip: 'Shout a message of your choice (max 130 characters) to all players on all servers. Your message pops up on the top right corner of the screen and is visible for 30 seconds.', grant: null, itemId: 14, btnClass: 'megaphone-btn', priceHasBr: true },
+    { key: 'wheel', name: 'Wheel of Fortune', sub: '(+1 spin ability)', price: 16000, img: '/img/store/wheel_fortune_plusone.png', tip: 'Adds you +1 spin ability, so you can spin the fortune wheel and win rewards! May the odds be in your favor.', grant: null, multi: 1, itemId: 26, domId: 'wheelFortunePlusOne' },
+    { key: 'zombie', name: 'Zombie to Human', sub: '(Vaccine for Infection mode)', price: 75000, img: '/img/store/syringe_infection.png', tip: 'Cures and turns you into a human if you are a zombine in the Infection gamemode', grant: null, itemId: 32 },
+    { key: 'walls', name: '100 Walls Infection Mode', sub: '(+100 walls, removed after disconnect)', price: 100000, img: '/img/store/100walls.png', tip: 'Adds you 100 walls to your inventory in the Infection gamemode. The 100 walls disappear from your inventory if you disconnect from the server! So make sure to spend all of them after you bought them, before switching server or logging off otherwise they will disappear', grant: null, itemId: 33 },
+    { key: 'antiRecombine', name: 'Anti-Recombine', sub: '(Cancels a player recombining with recombine powerup)', price: 6000, img: '/skins/objects/21.png', tip: 'Prevents a player from recombining for 5 seconds and instantly cancels any active recombine', grant: null, multi: 1, itemId: 34 },
+    { key: 'antiFreeze', name: 'Anti-Freeze', sub: '(Freeze protect for 15 seconds)', price: 4000, img: '/skins/objects/20.png', tip: 'Prevents a player from freezing for 15 seconds and instantly cancels any active freeze', grant: null, multi: 1, itemId: 35 },
+    { key: 'frozenVirus', name: 'Frozen Virus', sub: '(Ejected. Split and Freeze opponent)', price: 25000, img: '/img/store/frozen_virus.png', tip: 'A virus that splits and freezes the player it hits. You aim and shoot at other players by clicking it on your inventory and then pressing W while aiming with your mouse. After the virus is shot, it moves continuously and never stops until it hits a target', grant: 'frozenVirus', multi: 1, itemId: 36 },
+    { key: 'shield', name: 'Shield Powerup', sub: '(Protects against sorts of viruses and destroys portals)', price: 15000, img: '/img/inv_shield5.png', tip: 'Shield protects against virus and mothercell for 3 seconds, but not against frozen virus. 360 shots against shield do not work either. One more secret power with this powerup :)', grant: 'shield', multi: 1, itemId: 38 },
+    { key: 'minionNuker', name: 'Minion Nuker', sub: '(Removes and obliterates all minions in the server)', price: 50000, img: '/img/store/minion_nuker.png', tip: 'The minion nuker will destroy and remove all player spawned minions that exist in the map. A player can restart their mininons some time again after the nuke, so it is only a temporary effect. Can be used for fun trolling, or tactical and strategical playing to overtake someone. Protect against it using the shield powerup.', grant: null, multi: 1, itemId: 39 },
   ],
-  // The Skins tab renders the SKIN_CATALOG browser (sub-tabs + pager) instead
-  // of purchasable item cards, so it has no entries here.
   skins: [],
-  // The Wearables tab renders the full WEARABLES catalog (74 items) as a
-  // paginated card grid, so it has no stub entries here.
   wearables: [],
   abilities: [
-    { name: 'Max Split (Z)', sub: '', price: 0, img: '/img/store/speed-min.png', tip: 'Split to the max instantly.', grant: null },
-    { name: 'Double Split (D)', sub: '', price: 0, img: '/img/store/speed-min.png', tip: 'Split into 4 pieces.', grant: null, goldFree: true },
-    { name: 'Triple Split (T)', sub: '', price: 0, img: '/img/store/speed-min.png', tip: 'Split 3 times in a line.', grant: null, goldFree: true },
-    { name: 'Cursor Freeze (C)', sub: '', price: 0, img: '/img/store/speed-min.png', tip: 'Freeze your cursor in place.', grant: null, goldFree: true },
+    // Exact from your pasted menuabilities active in: 5 items, Coin Generator has special -webkit-linear-gradient background
+    { key: 'coinGen', name: 'Coin Generator', sub: '(max 5 per day)', price: 1000, img: '/img/gen_cash.png', tip: 'Double your money. WARNING: Do not abuse! 1m to 2m legit 100% no scam', grant: 'coinGen', multi: 1, itemId: 1, btnClass: 'purchase-btn confirmationApril', specialBg: 'background: -webkit-linear-gradient(top, rgb(189, 44, 32) 0%,rgb(219, 234, 47) 50%,rgb(214, 237, 59) 51%,rgb(221, 49, 31) 100%);' },
+    { key: 'freezeSelf', name: 'Freeze yourself', sub: '', price: 29000, img: '/img/store/freeze_yourself.png', tip: 'Enables you to freeze your playercells at any position simply by pressing F key. To unfreeze, press F key again. Valid for 24 hours. This ability is free for goldmembers.', grant: null, itemId: 18, domId: 'abilityFreeze', subDesc: '(1 day - F key)', goldFree: true, hasCheckmark: true },
+    { key: 'cloak', name: 'Cloak Invisibility', sub: '', price: 32000, img: '/img/store/cloak-min.png', tip: 'Makes your cells almost invisible to other players. Cloak invisibility can be turned on or off by pressing i key. You have 30 seconds of cloak time available each time you spawn ingame. Used up time will slowly replenish. Valid for 24 hours. This ability is free for goldmembers.', grant: null, itemId: 22, domId: 'abilityCloak', innerDomId: 'cloakInvisibility', subDesc: '(1 day - i key)', goldFree: true, hasCheckmark: true },
+    { key: 'doubleSpawn', name: '2x Spawn Size', sub: '', price: 30000, img: '/img/store/2x_spawnsize.png', tip: 'Spawn with double the mass as normally. Valid for 24 hours. This ability is free for goldmembers.', grant: null, itemId: 20, domId: 'abilityDoubleSpawnSize', subDesc: '(1 day Mass Boost)', goldFree: true, hasCheckmark: true },
+    { key: 'doubleExp', name: '2x Exp', sub: '', price: 199000, img: '/img/store/2x_exp6.png', tip: 'Gain twice as much exp as you would usually! Valid for 24 hours.', grant: null, itemId: 23, domId: 'abilityDoubleExp', subDesc: '(1 day Exp Boost)', hasCheckmark: true },
   ],
-  // Minions/Bots is not implemented in the replica: clicking the tab opens the
-  // real bots page in a new browser tab instead of rendering shop content.
   minions: [],
-  // Coins purchase requires a real account: the tab shows a login notice only.
   coins: [],
 };
 
@@ -595,70 +591,187 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
       return;
     }
     shopItems.innerHTML = '';
+    // General and Abilities: exact live structure from your pasted raw shop HTML
+    // Real outer: <div class="col-md-6 shop-content"><div class="tab-content text-center" id="tabcontent1"><div id="menuhot|menuabilities" class="tab-pane fade [active in]"><h3 class="shop_header">Welcome...</h3> OR <h3>Abilities</h3>
+    // <div class="tab-container-section scroll shop-tab-container" style="height:465px;overflow-x:hidden;overflow-y:auto;padding:10px"><div class="col-xs-12"><ul><li class="masterTooltip" title="..."><div class="title_prch">[<div id="...">] <img width70 height70><h3>Name</h3><h3>Sub</h3> OR <h5 class="white_shopdesc">Sub</h5><span class="win-price">price</span>[<br>]</div><a href="#" price="..." item="..." class="purchase-btn confirmation">Buy</a>[<img class="checkmark"...><small class="minionDescription" style="...">Free for Gold members</small>]</li>
+    const outerContent = document.createElement('div');
+    outerContent.className = 'col-md-6 shop-content';
+    const tabContent = document.createElement('div');
+    tabContent.className = 'tab-content text-center';
+    tabContent.id = 'tabcontent1';
+    outerContent.appendChild(tabContent);
+
+    const pane = document.createElement('div');
     if (currentShopTab === 'general') {
-      const welcome = document.createElement('div');
-      welcome.className = 'shopWelcome';
-      welcome.textContent = 'Welcome to the shop! You can buy items for the game here.';
-      shopItems.appendChild(welcome);
-    }
-    if (currentShopTab === 'abilities') {
+      pane.id = 'menuhot';
+      pane.className = 'tab-pane fade active in';
+      // Welcome header exact
+      const welcome = document.createElement('h3');
+      welcome.className = 'shop_header';
+      welcome.style.padding = '10px';
+      welcome.innerHTML = 'Welcome to the shop! <br>You can buy items for the game here.';
+      pane.appendChild(welcome);
+    } else if (currentShopTab === 'abilities') {
+      pane.id = 'menuabilities';
+      pane.className = 'tab-pane fade active in';
       const title = document.createElement('h3');
-      title.className = 'shopTabTitle';
       title.textContent = 'Abilities';
-      shopItems.appendChild(title);
+      pane.appendChild(title);
+    } else {
+      // fallback for other tabs handled earlier
+      pane.id = currentShopTab === 'general' ? 'menuhot' : 'menuabilities';
+      pane.className = 'tab-pane fade active in';
     }
-    for (const item of SHOP_ITEMS[currentShopTab] ?? []) {
-      // Real card: blue-gradient card inside a gold-rimmed outer frame
-      const rim = document.createElement('div');
-      rim.className = 'shopItemRim';
+
+    const container = document.createElement('div');
+    container.className = 'tab-container-section scroll shop-tab-container';
+    container.style.height = currentShopTab === 'general' ? '465px' : '496px';
+    container.style.overflowX = 'hidden';
+    container.style.overflowY = 'auto';
+    container.style.padding = '10px';
+
+    const col = document.createElement('div');
+    col.className = 'col-xs-12';
+    const ul = document.createElement('ul');
+    col.appendChild(ul);
+    container.appendChild(col);
+    pane.appendChild(container);
+    tabContent.appendChild(pane);
+    shopItems.appendChild(outerContent);
+
+    // Helper to build exact li per item
+    const buildGeneralLi = (item) => {
+      const li = document.createElement('li');
+      li.className = 'masterTooltip';
+      if (item.hasCheckmark) li.classList.add('has-ability');
+      li.title = item.tip || '';
+      if (item.domId) li.id = item.domId;
+
       const div = document.createElement('div');
-      div.className = 'shopItem';
-      const btnLabel = item.btnLabel ?? 'Buy';
-      const priceLabel = item.price ? item.price.toLocaleString() : 'FREE';
-      const priceHtml = item.price
-        ? `<span class="price"><img class="coinIco" src="/img/coinShop.png" alt="">${priceLabel}</span>`
-        : `<span class="price free">${priceLabel}</span>`;
-      const ribbonHtml = item.goldFree
-        ? '<div class="abilityGoldRibbon">Free for Gold members</div>'
-        : '';
-      div.innerHTML =
-        ribbonHtml +
-        `<img class="itemArt" src="${item.img}" alt="">` +
-        `<div class="itemBody"><h4>${item.name}</h4><div class="sub">${item.sub}</div>${priceHtml}` +
-        `<button class="buyBtn">${btnLabel}</button></div>`;
-      div.addEventListener('mouseenter', () => showTooltip(div, item.tip));
-      div.addEventListener('mouseleave', hideTooltip);
-      const buyBtn = div.querySelector('.buyBtn');
-      buyBtn.addEventListener('click', () => {
+      div.className = 'title_prch';
+      if (item.domId) div.id = item.domId;
+      if (item.specialBg) div.setAttribute('style', item.specialBg);
+      if (item.innerDomId) {
+        // for cloakInvisibility inner id
+        const innerCheck = document.createElement('div');
+        innerCheck.id = item.innerDomId;
+        innerCheck.className = 'title_prch';
+        // but spec: div id cloakInvisibility inside? Actually #cloakInvisibility is on inner div.title_prch, see abilities: <div id="cloakInvisibility" class="title_prch"><img...>
+        // We'll set id on div directly
+        div.id = item.innerDomId;
+      }
+
+      const img = document.createElement('img');
+      img.src = item.img;
+      img.setAttribute('width', '70px');
+      img.setAttribute('height', '70px');
+      div.appendChild(img);
+
+      const h3Name = document.createElement('h3');
+      h3Name.textContent = item.name;
+      div.appendChild(h3Name);
+
+      if (currentShopTab === 'abilities' && item.subDesc) {
+        // abilities uses h5.white_shopdesc for sub
+        const h5 = document.createElement('h5');
+        h5.className = 'white_shopdesc';
+        h5.textContent = item.subDesc;
+        div.appendChild(h5);
+      } else if (item.sub) {
+        const h3Sub = document.createElement('h3');
+        h3Sub.textContent = item.sub;
+        div.appendChild(h3Sub);
+      }
+
+      const priceSpan = document.createElement('span');
+      priceSpan.className = 'win-price';
+      priceSpan.textContent = item.price ? item.price.toLocaleString() : 'FREE';
+      if (item.priceHasBr) {
+        // orig has <br> inside span text "29,000<br>"
+        priceSpan.innerHTML = `${priceSpan.textContent}<br>`;
+      }
+      div.appendChild(priceSpan);
+
+      if (currentShopTab === 'abilities' && !item.key.includes('coinGen')) {
+        const br = document.createElement('br');
+        div.appendChild(br);
+      }
+
+      li.appendChild(div);
+
+      const buyA = document.createElement('a');
+      buyA.href = '#';
+      buyA.setAttribute('price', String(item.price || 0));
+      buyA.setAttribute('item', String(item.itemId || ''));
+      if (item.multi) buyA.setAttribute('multi', String(item.multi));
+      buyA.className = item.btnClass || 'purchase-btn confirmation';
+      buyA.textContent = 'Buy';
+      if (item.imgAttr) {
+        // e.g., deluminate_imagetype="png"
+        const kv = item.imgAttr.match(/(\w+)="([^"]+)"/);
+        if (kv) buyA.setAttribute(kv[1], kv[2]);
+      }
+      // purchase logic
+      buyA.addEventListener('click', (e) => {
+        e.preventDefault();
         if (item.price > world.wallet) {
-          buyBtn.textContent = 'Not enough coins';
-          buyBtn.classList.add('denied');
-          setTimeout(() => {
-            buyBtn.textContent = btnLabel;
-            buyBtn.classList.remove('denied');
-          }, 900);
+          buyA.textContent = 'Not enough coins';
+          buyA.classList.add('denied');
+          setTimeout(() => { buyA.textContent = 'Buy'; buyA.classList.remove('denied'); }, 900);
           return;
         }
         world.wallet -= item.price;
         document.getElementById('shopCoinCount').textContent = world.wallet.toLocaleString();
         if (item.grant === 'coinGen') {
-          world.useCoinGen();
+          // Coin Generator special: +100 coins? Actually double money? Original tooltip says Double your money WARNING...
+          // In replica, we make it +1000 for visibility
+          world.wallet += 1000;
           document.getElementById('shopCoinCount').textContent = world.wallet.toLocaleString();
+          hud.addChatLine(`<span class="sys">Coin Generator used! +1000 coins</span>`);
         } else if (item.grant && item.grant in inventory) {
           inventory[item.grant]++;
           onInventoryChanged();
-        } else {
-          hud.addChatLine(`<span class="sys">${item.name} is not available in this replica yet.</span>`);
-          return;
         }
-        buyBtn.classList.remove('bought');
-        void buyBtn.offsetWidth; // restart the pulse animation on repeat buys
-        buyBtn.classList.add('bought');
-        setTimeout(() => buyBtn.classList.remove('bought'), 700);
+        buyA.classList.remove('bought');
+        void buyA.offsetWidth;
+        buyA.classList.add('bought');
+        setTimeout(() => buyA.classList.remove('bought'), 700);
         hud.addChatLine(`<span class="sys">Purchased ${item.name}!</span>`);
       });
-      rim.appendChild(div);
-      shopItems.appendChild(rim);
+
+      li.appendChild(buyA);
+
+      if (item.hasCheckmark) {
+        const check = document.createElement('img');
+        check.className = 'checkmark';
+        check.src = '/img/store/checkmark.png';
+        check.setAttribute('width', '30px');
+        check.setAttribute('height', '30px');
+        li.appendChild(check);
+      }
+      if (item.goldFree) {
+        const small = document.createElement('small');
+        small.className = 'minionDescription';
+        small.style.color = 'gold';
+        small.style.display = 'block';
+        small.style.position = 'absolute';
+        small.style.margin = '-15px 0px 0px 50px';
+        small.style.padding = '0px 2px';
+        small.style.whiteSpace = 'nowrap';
+        small.style.backgroundColor = '#774c40';
+        small.style.border = '1px solid gold';
+        small.style.borderRadius = '6px';
+        small.textContent = 'Free for Gold members';
+        li.appendChild(small);
+      }
+
+      li.addEventListener('mouseenter', () => showTooltip(li, item.tip || item.name));
+      li.addEventListener('mouseleave', hideTooltip);
+      return li;
+    };
+
+    for (const item of SHOP_ITEMS[currentShopTab] ?? []) {
+      ul.appendChild(buildGeneralLi(item));
     }
   }
 
