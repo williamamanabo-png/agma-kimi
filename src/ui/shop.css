@@ -490,8 +490,8 @@
   overflow-x: hidden;
   overflow-y: auto;
   padding: 10px;
-  background: linear-gradient(rgb(44, 46, 54) 0%, rgb(3, 169, 244) 100%);
-  border: 1px solid rgb(0,0,0);
+  background: linear-gradient(to bottom, #4D4950 0%, #686868 100%);
+  border: 1px solid #000;
   box-sizing: border-box;
 }
 #phpWearables {
@@ -527,7 +527,7 @@
   margin: 0;
   vertical-align: top;
   position: relative;
-  background: linear-gradient(180deg, #5a5240, #3d3628);
+  background: linear-gradient(180deg, #525152, #4D4950);
   border: 1px solid rgba(0,0,0,0.6);
   border-radius: 6px;
   padding: 10px 10px 50px;

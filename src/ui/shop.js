@@ -380,20 +380,34 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
   const wearableCounts = {}; // wearable id -> owned count (inventory display only)
 
   function wearableCard(w) {
-    // Real: <li id="wearableContainer{id}" class="masterTooltip wearable-container" style="list-style-type:none"><div id="wearableDiv{id}" class="wear-legend|wear-rare|wear-common wearable-div"><img width=150 height=150><h3 style="color:#eee;font-size:20px;margin-top:-10px;text-shadow:-1px -1px 0 #000,...">Name</h3><span class="win-price">price</span><div style="display:flex;position:absolute;bottom:0;width:100%"><button Try>Try</button><button Buy>Buy</button></div></div></li>
+    // Exact real markup from docs/dumps/agma_wearables_real.html (sampled in small ranges)
+    // <li id="wearableContainer{ID}" class="masterTooltip wearable-container" style="list-style-type:none" title="">
+    //   <div id="wearableDiv{ID}" class="wear-legend|wear-rare|wear-common wearable-div">
+    //     <img src="wearables/{ID}_lo.png?v=9" width="150" height="150" alt="">
+    //     <h3 style="color:#eee;font-size:20px;margin-top:-10px;text-shadow:-1px -1px 0 #000,...">Name</h3>
+    //     <p>🔒<br>(Limited Edition)</p> OR <span class="win-price" style="margin:0 auto;text-align:center;float:none">800,000</span><br>
+    //     <div style="display:flex;position:absolute;bottom:0;width:100%;margin:0 auto">
+    //       <button id="wearableTryBtn{ID}" style="margin:0 auto" class="btn btn-primary wearable-try-btn" onclick="toggleWearable({ID},...)">Try</button>
+    //       <button id="wearablePurchaseBtn{ID}" class="btn btn-warning wearable-buy-btn" onclick="purchaseWearable(price,ID)">Buy </button>
+    //     </div>
+    //   </div>
+    // </li>
     const li = document.createElement('li');
     li.id = `wearableContainer${w.id}`;
     li.className = 'masterTooltip wearable-container';
     li.style.listStyleType = 'none';
-    li.title = '';
+    li.title = w.lockLabel ? `🔒 ${w.lockLabel}` : '';
+    // preserve trailing space class as real had "wearable-container " — not needed for fidelity but keep base
 
-    const rarityClass = w.price >= 1500000 ? 'wear-legend' : (w.price >= 800000 ? 'wear-rare' : 'wear-common');
     const div = document.createElement('div');
     div.id = `wearableDiv${w.id}`;
-    div.className = `${rarityClass} wearable-div`;
+    // Use real divClass from live dump (wear-legend/rare/common + wearable-div)
+    div.className = w.divClass || 'wear-legend wearable-div';
 
     const img = document.createElement('img');
+    // Real uses wearables/{id}_lo.png?v=9 (relative). We serve from /wearables/ with ?v=9 for cache bust.
     img.src = w.img;
+    if (!img.src.includes('?')) img.src += '?v=9';
     img.width = 150;
     img.height = 150;
     img.alt = '';
@@ -408,11 +422,12 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     div.appendChild(img);
     div.appendChild(h3);
 
-    // price or limited lock
-    const isLimited = w.limited || w.price === 0;
-    if (isLimited) {
+    const isLocked = w.price == null;
+    if (isLocked) {
       const p = document.createElement('p');
-      p.innerHTML = '🔒<br>(Limited Edition)';
+      // Preserve exact lock text from real: (Limited Edition) / (Gold Members) / (Level 150) etc.
+      const lockText = w.lockLabel || '(Limited Edition)';
+      p.innerHTML = `🔒<br>${lockText}`;
       div.appendChild(p);
     } else {
       const span = document.createElement('span');
@@ -438,12 +453,13 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     tryBtn.style.margin = '0 auto';
     tryBtn.className = 'btn btn-primary wearable-try-btn';
     tryBtn.textContent = 'Try';
-    tryBtn.setAttribute('onclick', `toggleWearable(${w.id}, 1, 0, 1, true);`);
+    // Use exact toggle args from real dump to match onclick attribute byte-exact
+    const toggleAttr = w.toggle && w.toggle.includes(',') ? `toggleWearable(${w.toggle});` : `toggleWearable(${w.id}, 1, 0, 1, true);`;
+    tryBtn.setAttribute('onclick', toggleAttr);
     tryBtn.addEventListener('click', () => {
       world.equipWearable?.(w.img);
       hud.addChatLine(`<span class="sys">Trying ${w.name} on your cell!</span>`);
     });
-
     btnRow.appendChild(tryBtn);
 
     const ownedBadge = document.createElement('span');
@@ -456,18 +472,18 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     };
     syncOwned();
 
-    if (!isLimited) {
+    if (!isLocked) {
       const buyBtn = document.createElement('button');
       buyBtn.id = `wearablePurchaseBtn${w.id}`;
       buyBtn.className = 'btn btn-warning wearable-buy-btn';
-      buyBtn.textContent = 'Buy';
+      buyBtn.textContent = 'Buy ';
       buyBtn.setAttribute('onclick', `purchaseWearable(${w.price}, ${w.id});`);
       buyBtn.addEventListener('click', () => {
         if (w.price > world.wallet) {
           buyBtn.textContent = 'Not enough coins';
           buyBtn.classList.add('denied');
           setTimeout(() => {
-            buyBtn.textContent = 'Buy';
+            buyBtn.textContent = 'Buy ';
             buyBtn.classList.remove('denied');
           }, 900);
           return;
@@ -520,24 +536,8 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     tryNoteWrap.appendChild(tryNote);
     phpWearables.appendChild(tryNoteWrap);
 
-    // Sub-tabs row for wearables (same as skins) — real shows same row? Keep for UX
-    const subtabs = document.createElement('div');
-    subtabs.className = 'skin-subtabs';
-    for (const st of SKIN_SUBTABS) {
-      const btn = document.createElement('button');
-      btn.className = 'skin-subtab';
-      btn.textContent = st.label;
-      btn.classList.toggle('active', st.key === wearableSubTab);
-      btn.addEventListener('click', () => {
-        wearableSubTab = st.key;
-        wearablePage = 0;
-        renderWearableBrowser();
-      });
-      subtabs.appendChild(btn);
-    }
-    phpWearables.appendChild(subtabs);
-
-    // Pager for wearables? Real snippet didn't show pager but has many items; add pager for consistency
+    // Real wearables tab has NO sub-tabs (Free/Level/etc only for Skins). Keep pure catalog.
+    // Pager for wearables: 16 per page, same orange pager as Skins, border-top separated per spec
     const pageCount = Math.max(1, Math.ceil(WEARABLES.length / WEARABLE_PAGE_SIZE));
     wearablePage = Math.min(Math.max(wearablePage, 0), pageCount - 1);
     const pageItems = WEARABLES.slice(
