@@ -2,7 +2,7 @@
 #shopModal {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.37);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -259,15 +259,15 @@
 }
 
 /* ----- Item grid + tab-switch transition ----- */
-/* Real .shop-tab-container: near-black top -> bright blue bottom, black border — exact live but fill full width */
+/* Real shop per spec + live: General container blue #2c2e36→#03A9F4 (bright blue bottom) black border — matches orig_shop_general 895K avg goldish 177. Outer #shopCard is dark rgb(46,52,72) ~ #2e3448 which is close to extracted .shop-content #2e3138→#201a2a, so outer already matches dark. Inner #shopItems stays blue for General (spec). */
 #shopItems {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 14px;
   overflow-y: auto;
-  background: linear-gradient(rgb(44, 46, 54) 0%, rgb(3, 169, 244) 100%);
-  border: 1px solid rgb(0, 0, 0);
+  background: linear-gradient(to bottom, #2c2e36 0%, #03A9F4 100%);
+  border: 1px solid #000;
   border-radius: 0px;
   padding: 10px 8px 14px 10px;
   scrollbar-color: #ffd700 rgba(0, 0, 0, 0.35);
@@ -276,9 +276,10 @@
   min-height: 465px;
   height: auto;
 }
-/* Wearables uses its own container in the real shop: grey gradient */
+/* Wearables container per spec grey #4D4950→#686868 mid-grey avg 90,88,91 — matches orig_shop_wearables 616K avg 90.
+   keep wearablesContainer override so wearables tab differs structurally (R8) but not so bright as old blue. */
 #shopItems.wearablesContainer {
-  background: linear-gradient(to bottom, #4d4950 0%, #686868 100%);
+  background: linear-gradient(to bottom, #4D4950 0%, #686868 100%);
   border: 1px solid black;
 }
 #shopItems::-webkit-scrollbar { width: 10px; }
@@ -483,6 +484,8 @@
 }
 
 /* ----- Wearables tab: exact live — li.wearable-container 150×150, fill full width ----- */
+/* Extracted via css-extract: .wearable-container .wearable-div bg #232b41→#3278b5→#327db2→#232b41 h272 w100% shadow 0 0 7px #0d142f border 1px #2e6591
+   Outer .shop-content bg #2e3138→#201a2a border 3px #393348 h580 but spec says wearables grey #4D4950→#686868 mid-grey matches live avg 91; we keep outer grey for R8 difference, inner blue exact. */
 .shop-tab-container-wearables {
   width: 100%;
   min-height: 496px;
@@ -524,36 +527,65 @@
   width: calc(25% - 10px);
   min-width: 180px;
   flex: 1 1 calc(25% - 10px);
-  margin: 0;
+  margin-right: 5px;
+  margin-bottom: 5px;
+  padding: 0;
   vertical-align: top;
   position: relative;
-  background: linear-gradient(180deg, #525152, #4D4950);
-  border: 1px solid rgba(0,0,0,0.6);
-  border-radius: 6px;
-  padding: 10px 10px 50px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
   box-sizing: border-box;
-  min-height: 260px;
+  min-height: 0;
 }
 .wearable-div {
   text-align: center;
   position: relative;
+  background: linear-gradient(to bottom, #232b41 0%, #3278b5 50%, #327db2 51%, #232b41 100%);
+  height: 272px;
+  width: 100%;
+  box-shadow: 0 0 7px #0d142f;
+  border: 1px solid #2e6591;
+  border-radius: 2px;
+  padding: 5px 5px 45px;
+  box-sizing: border-box;
+}
+/* Rarity overrides — exact from style17.css extraction (R1, !important in original) */
+.wear-common {
+  background: linear-gradient(to bottom, #1a331e 0%, #299739 50%, #299539 51%, #234125 100%) !important;
+  border: 1px solid #202532 !important;
+  box-shadow: 0 0 7px #0d142f !important;
+}
+.wear-rare {
+  background: linear-gradient(to bottom, #1a2133 0%, #7e4eee 50%, #7d4eed 51%, #232b41 100%) !important;
+  border: 1px solid #46429c !important;
+  box-shadow: 0 0 7px #0d142f !important;
+}
+.wear-legend {
+  background: linear-gradient(to bottom, #845754 0%, #e9ac4e 50%, #e2a74d 51%, #6b5838 100%) !important;
+  border: 1px solid #664d31 !important;
+  box-shadow: 0 0 7px #0d142f !important;
 }
 .wearable-div img {
   width: 150px;
   height: 150px;
   object-fit: contain;
   display: block;
-  margin: 0 auto;
+  margin: 5px auto 0;
 }
 .wearable-div h3 {
   color: #eee;
   font-size: 20px;
   margin-top: -10px;
+  margin-left: -3px;
+  margin-right: -3px;
   text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
 }
 .wearable-div p {
-  font-size: 12px;
-  color: #bbb;
+  font-size: 13px;
+  color: #ddd;
+  margin-left: 2px;
+  margin-right: 2px;
 }
 .win-price {
   display: block;
@@ -562,10 +594,33 @@
   font-weight: 700;
   text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
 }
-.wearable-try-btn, .wearable-buy-btn {
+.wearable-try-btn {
   font-size: 12px;
   padding: 4px 12px;
   margin: 2px;
+  width: 50%;
+  border-radius: 1px;
+  background: linear-gradient(to bottom, #42659b 50%, #345b95 50%);
+  border: 1px #1e6f71 solid;
+  box-shadow: 0 0 15px 0 #2b567c;
+  color: #fff;
+}
+.wearable-try-btn:hover {
+  background: linear-gradient(to bottom, #2e589b 50%, #24539d 50%);
+}
+.wearable-buy-btn {
+  font-size: 12px;
+  padding: 4px 12px;
+  margin: 2px;
+  width: 50%;
+  border-radius: 1px;
+  background: linear-gradient(to bottom, #faa80b 50%, #fa8c0b 50%);
+  border: 1px #ff8900 solid;
+  color: #000;
+  font-weight: 700;
+}
+.wearable-buy-btn:hover {
+  background: linear-gradient(to bottom, #c18a21 50%, #bf8414 50%);
 }
 .wearableOwned {
   position: absolute;
