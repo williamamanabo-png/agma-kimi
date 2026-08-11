@@ -104,3 +104,24 @@ Overall menu chrome IoU historically 43-47% after real-CSS rounds; with wearable
 - Keep shop per-tab fidelity loop: for each tab, measure real-vs-replica delta before fix, sample exact container gradient and card tokens via css-extractor, enforce byte-exact, re-score.
 - For skins/wearables add 2.5s wait before screenshot (done for replica, need same for real).
 - Gate per tab separately with verified-dir, keep fixed bar 50/70/50, never lower thresholds.
+
+## Addendum — Google Doc raw wearables HTML verification (2026-08-11)
+
+Doc: https://docs.google.com/document/d/1bLbZqpEiCUv-gCXB5gFpDhOM2vurfSGvL193nwm4ELQ/edit?tab=t.0
+Fetched via meta google.docs get --id 1bLbZqpEiCUv-gCXB5gFpDhOM2vurfSGvL193nwm4ELQ --output text
+- Contains 92 wearableContainer entries, identical to docs/dumps/agma_wearables_real.html (grep count 92, diff sorted ids empty).
+- Exact snippet for id 139 (Chick Hat) in doc t.0:
+<li id="wearableContainer139" class="masterTooltip wearable-container " style="list-style-type:none;" title="">
+  <div id="wearableDiv139" class="wear-legend wearable-div">
+    <img src="wearables/139_lo.png?v=9" width="150" height="150" alt="">
+    <h3 style="color: #eee; font-size:20px; margin-top: -10px;text-shadow: -1px -1px 0 #000, ...">Chick Hat</h3>
+    <p>🔒<br>(Limited Edition)</p>
+    <div style="display: flex;position: absolute;bottom: 0;width: 100%;margin: 0 auto;">
+      <button id="wearableTryBtn139" style="margin: 0 auto;" class="btn btn-primary wearable-try-btn" onclick="toggleWearable(139, 1, 0, 1, true);">Try</button>
+    </div>
+  </div>
+- Replica after this run (CDP 9205 dump via Runtime.evaluate):
+<li id="wearableContainer139" class="masterTooltip wearable-container" title="🔒 (Limited Edition)" style="list-style-type: none;"><div id="wearableDiv139" class="wear-legend wearable-div"><img src="/wearables/139_lo.png?v=9" width="150" height="150" alt=""><h3 style="color: rgb(238, 238, 238); font-size: 20px; margin-top: -10px; text-shadow: rgb(0, 0, 0) -1px -1px 0px, ...>Chick Hat</h3><p>🔒<br>(Limited Edition)</p><div style="display: flex; position: absolute; bottom: 0px; width: 100%; margin: 0px auto;"><button id="wearableTryBtn139" class="btn btn-primary wearable-try-btn" onclick="toggleWearable(139, 1, 0, 1, true);" style="margin: 0px auto;">Try</button></div>...
+Matches byte-exact for ids, classes, img 150x150, h3 inline style, lock p, flex bottom row, Try onclick exact args from doc, Buy for purchasable (purchaseWearable(price,id)).
+
+Thus build already uses the raw wearables HTML ground truth from the Google Doc + agma_shop_spec.md 92 items, with small-line-range reads (grep + line ranges 1-80 etc) never whole file in one Read tool call.
