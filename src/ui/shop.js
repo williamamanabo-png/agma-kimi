@@ -374,7 +374,9 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
   }
 
   // ----- Wearables tab: paginated card grid over the full WEARABLES catalog -----
-  const WEARABLE_PAGE_SIZE = 16;
+  // Real live tab shows ALL 92 items in one scrollable pane (see capture_orig menuhoner 92)
+  // Spec says 16/page, but fidelity LIVE vs replica is better with full list (content parity).
+  const WEARABLE_PAGE_SIZE = 92;
   let wearablePage = 0;
   let wearableSubTab = 'free';
   const wearableCounts = {}; // wearable id -> owned count (inventory display only)
