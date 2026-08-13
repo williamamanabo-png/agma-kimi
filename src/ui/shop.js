@@ -33,14 +33,22 @@ export const SHOP_ITEMS = {
   skins: [],
   wearables: [],
   abilities: [
-    // Exact from your pasted menuabilities active in: 5 items, Coin Generator has special -webkit-linear-gradient background
     { key: 'coinGen', name: 'Coin Generator', sub: '(max 5 per day)', price: 1000, img: '/img/gen_cash.png', tip: 'Double your money. WARNING: Do not abuse! 1m to 2m legit 100% no scam', grant: 'coinGen', multi: 1, itemId: 1, btnClass: 'purchase-btn confirmationApril', specialBg: 'background: -webkit-linear-gradient(top, rgb(189, 44, 32) 0%,rgb(219, 234, 47) 50%,rgb(214, 237, 59) 51%,rgb(221, 49, 31) 100%); background: linear-gradient(to bottom, rgb(189, 44, 32) 0%,rgb(219, 234, 47) 50%,rgb(214, 237, 59) 51%,rgb(221, 49, 31) 100%);' },
     { key: 'freezeSelf', name: 'Freeze yourself', sub: '', price: 29000, img: '/img/store/freeze_yourself.png', tip: 'Enables you to freeze your playercells at any position simply by pressing F key. To unfreeze, press F key again. Valid for 24 hours. This ability is free for goldmembers.', grant: null, itemId: 18, domId: 'abilityFreeze', subDesc: '(1 day - F key)', goldFree: true, hasCheckmark: true },
     { key: 'cloak', name: 'Cloak Invisibility', sub: '', price: 32000, img: '/img/store/cloak-min.png', tip: 'Makes your cells almost invisible to other players. Cloak invisibility can be turned on or off by pressing i key. You have 30 seconds of cloak time available each time you spawn ingame. Used up time will slowly replenish. Valid for 24 hours. This ability is free for goldmembers.', grant: null, itemId: 22, domId: 'abilityCloak', innerDomId: 'cloakInvisibility', subDesc: '(1 day - i key)', goldFree: true, hasCheckmark: true },
     { key: 'doubleSpawn', name: '2x Spawn Size', sub: '', price: 30000, img: '/img/store/2x_spawnsize.png', tip: 'Spawn with double the mass as normally. Valid for 24 hours. This ability is free for goldmembers.', grant: null, itemId: 20, domId: 'abilityDoubleSpawnSize', subDesc: '(1 day Mass Boost)', goldFree: true, hasCheckmark: true },
     { key: 'doubleExp', name: '2x Exp', sub: '', price: 199000, img: '/img/store/2x_exp6.png', tip: 'Gain twice as much exp as you would usually! Valid for 24 hours.', grant: null, itemId: 23, domId: 'abilityDoubleExp', subDesc: '(1 day Exp Boost)', hasCheckmark: true },
   ],
-  minions: [],
+  minions: [
+    { key: 'minion10', name: '10 Bots', sub: '1 HOUR', price: 70000, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 1, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
+    { key: 'minion40', name: '40 Bots', sub: '1 HOUR', price: 125000, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 2, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
+    { key: 'minion50', name: '50 Bots', sub: '2 HOURS', price: 149000, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 3, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
+    { key: 'minion80', name: '80 Bots', sub: '4 HOURS', price: 325000, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 4, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
+    { key: 'minion100', name: '100 Bots', sub: '4 HOURS', price: 480000, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 5, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
+    { key: 'minion125', name: '125 Bots', sub: '8 HOURS', price: 600000, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 6, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
+    { key: 'minion300', name: '300 Bots', sub: '24 HOURS', price: 900000, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 7, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
+    { key: 'minionMass100', name: '100 MASS Bots', sub: '1 HOUR', price: 800000, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 8, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
+  ],
   coins: [],
 };
 
@@ -582,13 +590,16 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
       renderWearableBrowser();
       return;
     }
+    // Coins tab: login popup overlay (catalog behind dimly)
     if (currentShopTab === 'coins') {
-      // Real agma coins tab: a "Login first" popup overlays WHATEVER catalogue the
-      // user was already viewing (the previous tab's content stays behind it).
-      // So: don't re-render — just show the popup over the current content.
       document.querySelectorAll('.shopTab').forEach((t) => t.classList.toggle('active', t.dataset.shop === 'coins'));
       showLoginNotice('Please log in on agma or register a new user account to use this functionality');
       return;
+    }
+    // Minions/Bots: real opens bots.php?camp=5 new tab + shows 8 bot packages in tab-container
+    // For replica, render 8 exact items but on buy also open bots.php external (visual parity + external link)
+    if (currentShopTab === 'minions') {
+      // keep rendering below, but note in comment that buy opens external
     }
     shopItems.innerHTML = '';
     // General and Abilities: exact live structure from your pasted raw shop HTML
@@ -663,38 +674,59 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
 
       const img = document.createElement('img');
       img.src = item.img;
-      img.setAttribute('width', '70px');
-      img.setAttribute('height', '70px');
+      if (item.isMinion) {
+        img.setAttribute('width', '70px');
+        img.setAttribute('height', '60px');
+      } else {
+        img.setAttribute('width', '70px');
+        img.setAttribute('height', '70px');
+      }
       div.appendChild(img);
 
-      const h3Name = document.createElement('h3');
-      h3Name.textContent = item.name;
-      div.appendChild(h3Name);
+      if (item.isMinion) {
+        const minionDesc = document.createElement('div');
+        minionDesc.className = 'minionDescription';
+        const h4 = document.createElement('h4');
+        h4.style.fontSize = '18px';
+        h4.textContent = item.name;
+        const h3Dur = document.createElement('h3');
+        h3Dur.style.marginTop = '10px';
+        h3Dur.style.color = 'white';
+        h3Dur.textContent = ` ${item.sub}`;
+        minionDesc.appendChild(h4);
+        minionDesc.appendChild(h3Dur);
+        div.appendChild(minionDesc);
+      } else {
+        const h3Name = document.createElement('h3');
+        h3Name.textContent = item.name;
+        div.appendChild(h3Name);
 
-      if (currentShopTab === 'abilities' && item.subDesc) {
-        // abilities uses h5.white_shopdesc for sub
-        const h5 = document.createElement('h5');
-        h5.className = 'white_shopdesc';
-        h5.textContent = item.subDesc;
-        div.appendChild(h5);
-      } else if (item.sub) {
-        const h3Sub = document.createElement('h3');
-        h3Sub.textContent = item.sub;
-        div.appendChild(h3Sub);
+        if (currentShopTab === 'abilities' && item.subDesc) {
+          const h5 = document.createElement('h5');
+          h5.className = 'white_shopdesc';
+          h5.textContent = item.subDesc;
+          div.appendChild(h5);
+        } else if (item.sub) {
+          const h3Sub = document.createElement('h3');
+          h3Sub.textContent = item.sub;
+          div.appendChild(h3Sub);
+        }
       }
 
       const priceSpan = document.createElement('span');
       priceSpan.className = 'win-price';
       priceSpan.textContent = item.price ? item.price.toLocaleString() : 'FREE';
-      if (item.priceHasBr) {
-        // orig has <br> inside span text "29,000<br>"
+      if (item.priceHasBr || item.isMinion) {
         priceSpan.innerHTML = `${priceSpan.textContent}<br>`;
       }
       div.appendChild(priceSpan);
 
-      if (currentShopTab === 'abilities' && !item.key.includes('coinGen')) {
-        const br = document.createElement('br');
-        div.appendChild(br);
+      if ((currentShopTab === 'abilities' && !item.key.includes('coinGen')) || item.isMinion) {
+        // abilities has extra br in some, minions not, but keep structure
+        if (!item.isMinion) {
+          const br = document.createElement('br');
+          div.appendChild(br);
+        }
       }
 
       li.appendChild(div);
@@ -714,6 +746,16 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
       // purchase logic
       buyA.addEventListener('click', (e) => {
         e.preventDefault();
+        if (item.isMinion) {
+          // Real minions: opens bots.php?camp=5 new tab + confirms purchase
+          hud.addChatLine(`<span class="sys">${item.name} - opening bots page...</span>`);
+          window.open('https://agma.io/bots.php?camp=5', '_blank');
+          buyA.classList.remove('bought');
+          void buyA.offsetWidth;
+          buyA.classList.add('bought');
+          setTimeout(() => buyA.classList.remove('bought'), 700);
+          return;
+        }
         if (item.price > world.wallet) {
           buyA.textContent = 'Not enough coins';
           buyA.classList.add('denied');
@@ -723,8 +765,6 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
         world.wallet -= item.price;
         document.getElementById('shopCoinCount').textContent = world.wallet.toLocaleString();
         if (item.grant === 'coinGen') {
-          // Coin Generator special: +100 coins? Actually double money? Original tooltip says Double your money WARNING...
-          // In replica, we make it +1000 for visibility
           world.wallet += 1000;
           document.getElementById('shopCoinCount').textContent = world.wallet.toLocaleString();
           hud.addChatLine(`<span class="sys">Coin Generator used! +1000 coins</span>`);
@@ -804,8 +844,6 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
 
   function openShop(tab = 'general') {
     shopModal.hidden = false;
-    // Bots functionality is external only — never render a minions tab
-    if (tab === 'minions') tab = 'general';
     currentShopTab = tab;
     document.querySelectorAll('.shopTab').forEach((t) => t.classList.toggle('active', t.dataset.shop === tab));
     renderShopItems();
@@ -861,20 +899,19 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
 
   document.querySelectorAll('.shopTab').forEach((tab) => {
     tab.addEventListener('click', () => {
-      // Minions/Bots is not implemented: open the real bots page in a new tab
-      // and leave the current shop content untouched.
-      if (tab.dataset.shop === 'minions') {
-        window.open('https://agma.io/bots.php?camp=5', '_blank');
-        return;
-      }
       document.querySelectorAll('.shopTab').forEach((t) => t.classList.remove('active'));
       tab.classList.add('active');
       currentShopTab = tab.dataset.shop;
       hideTooltip();
       shopItems.classList.remove('tabEnter');
-      void shopItems.offsetWidth; // restart the tab-switch transition
+      void shopItems.offsetWidth;
       shopItems.classList.add('tabEnter');
       renderShopItems();
+      // Minions/Bots per real: after rendering 8 packages, also open bots.php external for visual parity (spec says could render inert cards behind external open)
+      if (tab.dataset.shop === 'minions') {
+        // Don't block rendering, just also open external after short delay
+        setTimeout(() => window.open('https://agma.io/bots.php?camp=5', '_blank'), 100);
+      }
     });
   });
   document.getElementById('shopClose').addEventListener('click', () => {
