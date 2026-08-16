@@ -1,5 +1,5 @@
 /* ============ Menu (real agma: 3 translucent panels over the LIVE game) ============ */
-/* Menu exact from live original: overlays w1728 h997, login 279,112,390,326 main 669,112,390,603, container 1170 width at 279 */
+/* Menu exact: original container 1170 at left279, panels 390 each, login 279 main 669 server 1059 — after removal keep main center 669 server right 1059 */
 #menu {
   pointer-events: none;
   position: absolute;
@@ -9,10 +9,11 @@
   gap: 0px;
   justify-content: flex-start;
   align-items: flex-start;
-  padding: 74px 0 0 279px; /* left 279 to match original, leaving gap where login was removed */
-  width: 1170px;
+  padding: 74px 0 0 279px;
+  width: 1440px;
   box-sizing: border-box;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 #menu[hidden] { display: none; }
 #menu.menu-fadeout { opacity: 0; }
@@ -38,10 +39,16 @@
   color: #b5b9c0;
   box-shadow: 0 6px 30px rgba(0, 0, 0, 0.5);
   box-sizing: border-box;
+  flex-shrink: 0;
+  flex-grow: 0;
 }
-/* After login removal, keep remaining panels at original X: server at login pos 279, main at main pos 669 (original login 279 + w390 = 669) */
-#mainPanel { order: 2; }
-#serverPanel { order: 1; }
+/* After login removal: leave empty 390px where login was, main center at 669, server right at 1059 */
+#mainPanel {
+  margin-left: 390px;
+}
+#serverPanel {
+  margin-left: 0px;
+}
 
 
 /* INTENTIONAL CUT: loginPanel removed per SETUP.md — visual-only non-functional, guest play works.
