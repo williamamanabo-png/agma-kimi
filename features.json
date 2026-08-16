@@ -1,0 +1,10 @@
+{
+  "site": "agma-kimi",
+  "rubrics": [
+    {"id": 1, "criterion": "Player cell moves toward mouse with distance-scaled speed, mass to radius sqrt(mass)*10, camera zoom (64/SumR)^0.4 smoothing, mass decay >1000", "type": "CUJ", "priority": "must-have"},
+    {"id": 2, "criterion": "Split Space and eject W with impulse 1250/1300 friction, merge cooldown 10+mass*0.012 cap22 max 16 cells, double split D triple T burst V 360", "type": "CUJ", "priority": "must-have"},
+    {"id": 3, "criterion": "Virus green spiky 30-tooth #2ee62e splits big cells multi-split shield blocks eaten when big enough gold blocks spin", "type": "CUJ", "priority": "must-have"},
+    {"id": 4, "criterion": "Menu 3 panels 352px rgba(22,25,30,0.78) over live spectate game, shop 6 distinct tabs per R8 General gold-rim blue cards Skins circular 128px Wearables 92 exact markup grey container", "type": "design", "priority": "must-have"},
+    {"id": 5, "criterion": "HUD leaderboard top-10 pink self minimap 5x5 A1-E5 local radar chat simulated bot chat plus commands actionBar powerup inventory death K.O. overlay", "type": "design", "priority": "must-have"}
+  ]
+}

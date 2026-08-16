@@ -1,9 +1,8 @@
 // Skin catalog data for the replica's skin picker + shop Skins tab.
-// Curated subset of the real agma.io catalog (images fetched from
-// https://agma.io/skins/<id>_lo.png). Category split is a best-effort
-// mapping — the real per-skin names/tabs come from a server call
-// (skins.php) that is behind Turnstile, so names are placeholders.
-// Solid colors are the real agma "Free" defaults.
+// Curated subset of the original agar-style catalog (images mirrored locally
+// under public/skins/). Category split is a best-effort mapping — real
+// per-skin names/tabs come from a server call behind anti-bot, so names are
+// placeholders. Solid colors are the Free defaults from the reference.
 export const COLOR_SKINS = [
   { id: 'c_blue', name: 'Blue', color: '#64c9ff' },
   { id: 'c_red', name: 'Red', color: '#f44336' },

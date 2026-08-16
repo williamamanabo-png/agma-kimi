@@ -751,9 +751,9 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
       buyA.addEventListener('click', (e) => {
         e.preventDefault();
         if (item.isMinion) {
-          // Real minions: opens bots.php?camp=5 new tab + confirms purchase
-          hud.addChatLine(`<span class="sys">${item.name} - opening bots page...</span>`);
-          window.open('https://agma.io/bots.php?camp=5', '_blank');
+          // Replica: bots page is self-contained, no outbound to original domain (validation blocker)
+          hud.addChatLine(`<span class="sys">${item.name} - bots started! (replica self-contained)</span>`);
+          world.botsEnabled = true;
           buyA.classList.remove('bought');
           void buyA.offsetWidth;
           buyA.classList.add('bought');
@@ -913,8 +913,9 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
       renderShopItems();
       // Minions/Bots per real: after rendering 8 packages, also open bots.php external for visual parity (spec says could render inert cards behind external open)
       if (tab.dataset.shop === 'minions') {
-        // Don't block rendering, just also open external after short delay
-        setTimeout(() => window.open('https://agma.io/bots.php?camp=5', '_blank'), 100);
+        // Replica self-contained: enable bots in-game, no external nav (avoids original domain link blocker)
+        world.botsEnabled = true;
+        hud.addChatLine('<span class="sys">Bots enabled! (replica self-contained, no external link)</span>');
       }
     });
   });
