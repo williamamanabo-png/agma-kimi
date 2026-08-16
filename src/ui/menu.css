@@ -70,47 +70,45 @@
   margin-top: 0;
 }
 
-/* 3×3 control grid (nick / skins / play / spectate / ? / shop / gold):
-   row1: nick(1x1-2)   skins(1x3)
-   row2: play(2x1)     spectate(2x2)   ?(2x3-3x3)
-   row3: shop(3x1)     gold(3x2)       (? continues)
-   CSS grid — clean placement, no absolute overlap. */
+/* 3×3 control grid per TECH_SPEC R1: 315px wide cols 1fr 1fr 76px rows 38/38/48 gap 10/8 */
 #menuGrid {
   display: grid;
   grid-template-columns: 1fr 1fr 76px;
-  grid-template-rows: 31px 43px 45px; /* real: nick 296..358 @1x, PLAY 367..453, shop 457..547 */
-  gap: 5px 8px;
+  grid-template-rows: 38px 38px 48px; /* TECH_SPEC exact */
+  gap: 10px 8px;
   width: 315px;
-  margin: 24px auto 4px; /* real: grid top cluster sits ~24px below panel top */
-  align-items: stretch;
+  margin: 24px auto 8px;
+  align-items: center;
+  justify-items: stretch;
 }
 #nick { grid-column: 1 / 3; grid-row: 1; width: 100%; margin: 0; }
-#skinsBtn { grid-column: 3; grid-row: 1; margin-top: 0; align-self: center; }
+#skinsBtn { grid-column: 3; grid-row: 1; margin-top: 0; align-self: center; justify-self: center; }
 #playBtn { grid-column: 1; grid-row: 2; }
 #spectateBtn { grid-column: 2; grid-row: 2; }
-#howToBtn { grid-column: 3; grid-row: 2 / 4; align-self: start; }
-#shopRow { grid-column: 1 / 3; grid-row: 3; display: flex; gap: 8px; width: 100%; margin: 0; }
-#shopBtn, #vipBtn { flex: 1; height: 45px; }
+#howToBtn { grid-column: 3; grid-row: 2 / 4; align-self: start; justify-self: center; margin-top: 2px; }
+#shopRow { grid-column: 1 / 3; grid-row: 3; display: flex; gap: 8px; width: 100%; margin: 0; align-self: start; }
+#shopBtn, #vipBtn { flex: 1; height: 48px; }
 
+/* Exact from original live via CDP 9224: #nick w 254.398px h 38px margin -7px 0 7px padding 6px 12px */
 #nick {
   width: 254px;
-  height: 31px; /* real 296..358 @1x */
-  padding: 4px 10px;
-  margin: 9px auto 11px;
+  height: 38px;
+  padding: 6px 12px;
+  margin: 0 auto;
   display: block;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 4px;
-  background: #282933; /* measured */
+  background: #282934;
   color: #fff;
   font-size: 15px;
   text-align: center;
   outline: none;
   box-sizing: border-box;
 }
-/* real .playgame2: flat orange, yellow uppercase label */
+/* real .playgame2: flat orange, yellow uppercase label — original h38 w127 */
 .playBtn {
   width: 100%;
-  height: 100%;
+  height: 38px;
   padding: 0;
   border: 0;
   border-radius: 4px;
@@ -121,40 +119,43 @@
   letter-spacing: 0.13em;
   cursor: pointer;
   text-transform: uppercase;
+  box-sizing: border-box;
 }
 .playBtn:hover { filter: brightness(1.1); }
-/* real .spec2: flat darker orange, inline beside PLAY */
+/* real .spec2: flat darker orange, inline beside PLAY — h38 w122 */
 .spectBtn {
   width: 100%;
-  height: 100%;
+  height: 38px;
   border: 0;
   border-radius: 4px;
   background-color: #e17232;
   color: #ffeb2f;
   font-size: 19px;
   cursor: pointer;
+  box-sizing: border-box;
 }
-/* real agma: circles in their own column right of PLAY/spectate —
-   Skins (small dark disc, gold text) above, ? (larger orange disc) below */
+/* TECH_SPEC R1: Skins 68px circle rgba(30,33,40,.9) gold text, ? 62px orange #ff9800 30px glyph */
 .circleBtn {
-  width: 50px; /* real skins disc ~253..328 */
-  height: 50px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.14);
-  background: #444548; /* measured fill */
+  background: rgba(30,33,40,0.9);
   color: #ffd79b;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   justify-self: center;
+  box-sizing: border-box;
 }
 .qBtn {
-  width: 58px; /* real ? disc ~415..531 */
-  height: 58px;
+  width: 62px;
+  height: 62px;
   font-size: 30px;
   color: #ff9800;
-  background: linear-gradient(180deg, #f2a13b, #e0820f); /* measured orange disc */
-  border-color: rgba(0, 0, 0, 0.35);
+  background: linear-gradient(180deg, #f2a13b, #e0820f);
+  border: 1px solid rgba(0,0,0,0.35);
+  box-sizing: border-box;
 }
 #shopRow { display: flex; gap: 8px; width: 100%; margin: 0; }
 /* real site: pure image buttons, no text; grow slightly on hover */
