@@ -94,20 +94,21 @@
 #massLabel.hidden { display: none; }
 
 /* Daily Challenge card (real agma: transparent grey wash over the game) */
+/* Daily Challenge exact from live original CDP 9224: w311 h195 bg rgba(12,18,35,0.57) top105 left10 padding6 12 8, border 2px solid rgba(0,163,255,0.5), header yellow #fdde00 */
 #dailyChallenge {
   position: absolute;
-  top: 104px;
-  left: 12px;
-  width: 440px;
+  top: 105px;
+  left: 10px;
+  width: 311.352px;
+  height: 195px;
   box-sizing: border-box;
-  /* real card: semi-transparent blue-grey wash (sampled rgb(69,95,147)/rgb(76,86,109)) */
-  background: rgba(70, 90, 130, 0.55);
-  border: 0;
+  background: rgba(12, 18, 35, 0.57);
+  border: 2px solid rgba(0, 163, 255, 0.5);
   border-radius: 4px;
-  padding: 8px 10px 10px;
+  padding: 6px 12px 8px;
   color: #ddd;
   font-family: 'Aller Bold', 'Segoe UI', Ubuntu, sans-serif;
-  font-size: 12px;
+  font-size: 16px;
 }
 #dcHeader {
   display: flex;
@@ -386,13 +387,16 @@
 }
 .chatTab.active { background: rgb(48, 204, 48); color: rgb(0,0,0); }
 .chatTab.semi-selected { background: rgb(124, 217, 143); }
-/* Spanner/wrench — original #settingsBtn 34x30 bg rgb(227,121,85) fa-wrench 13x14 black at left10 bottom987, at start of chat input row */
+/* Spanner container exact from live: w34 h30 bg 227,121,85 border 2px solid 227,121,85 radius 10px 1px 5px 1px (only two round corners per user) */
 #settingsBtn {
   width: 34px;
   height: 30px;
   background: rgb(227, 121, 85);
-  border: 0;
-  border-radius: 50%;
+  border: 2px solid rgb(227, 121, 85);
+  border-top-left-radius: 10px;
+  border-top-right-radius: 1px;
+  border-bottom-left-radius: 5px;
+  border-bottom-right-radius: 1px;
   cursor: pointer;
   font-size: 14px;
   color: rgb(0,0,0);
@@ -400,6 +404,9 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  box-sizing: border-box;
+  padding: 0px;
+  overflow: visible;
 }
 #settingsBtn i, #settingsBtn span {
   width: 13px;

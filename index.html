@@ -11,34 +11,49 @@
 
   <!-- ===== In-game HUD ===== -->
   <div id="hud" hidden>
-    <div id="statsLeft">
-      <div id="levelBadgeRow">
-        <button id="menuReturnBtn" title="Back to menu">☰ menu</button>
-        <span id="levelBadge">1</span>
+    <div id="statsLeft" style="display:flex; gap:2px; align-items:flex-start;">
+      <div id="levelTopLeft" style="width:30%; max-width:60px; float:left; line-height:33px;">
+        <div class="user-level-wrapper">
+          <p id="level2" class="user-level" style="height:50px; cursor:pointer; margin:0 0 10px; padding:5px; border:2px solid rgb(71,75,86); background:linear-gradient(rgb(85,146,227) 50%, rgb(73,133,214) 50%); color:#fff; font-size:25px; text-align:center; box-sizing:border-box;" onclick="topLeftClick();"><span id="levelBadge">1</span><span style="display:block; font-size:10px; position:relative; max-height:24px; top:-14px; color:#f4c912; text-decoration:overline;">menu</span></p>
+        </div>
       </div>
-      <div id="xpLine"><span class="coinIcon">🪙</span> <span id="coinCount">0</span></div>
-      <div id="massLabel">Mass: <span id="massValue">0</span></div>
+      <div id="coinsTopLeft" class="lowerCoins cTopBar" style="float:left; width:60%; min-width:calc(70% - 10px); margin-left:2px; cursor:pointer; width:130px; height:24px;" data-toggle="modal" data-target=".bs-example-modal-lg8">
+        <img class="dash-coin dcTopBar" style="position:absolute; z-index:105; margin-top:2px; width:23px; margin-left:2px;" src="/img/coinShop.png" alt="coin">
+        <div class="progress" style="width:100%; margin-top:-1px; height:24px; background:rgba(0,0,0,0.35); border-radius:2px; overflow:hidden;">
+          <div class="progress-bar-coins" role="progressbar" style="padding-left:25px; padding-right:25px; white-space:pre; overflow:visible; border:1px solid rgb(222,125,0); text-shadow:0 2px 2px rgb(254,255,0); background:linear-gradient(rgb(250,199,11) 50%, rgb(245,200,7) 50%); color:#fff; font-size:12px; text-align:center; line-height:22px; box-sizing:border-box;"><span id="coinCount">0</span></div>
+        </div>
+      </div>
+      <div id="massLabel" style="display:none;">Mass: <span id="massValue">0</span></div>
+      <button id="menuReturnBtn" hidden>menu</button>
     </div>
 
     <div id="statsTop">
-      <span>FPS: <span id="fpsValue">60</span></span>
-      <span>Ping: <span id="pingValue">12</span>ms</span>
-      <span>Top Mass: <span id="topMassValue">0</span></span>
-      <span>Cells: <span id="cellCountValue">0</span></span>
+      <div id="fpsBox" style="background:rgba(0,0,0,0.65); position:absolute; top:6px; left:198px; width:155px; height:44px; padding:0; display:block;">
+        <table>
+          <tbody>
+            <tr><td>FPS:</td><td id="fps" style="font-size:14px; padding-left:4px; color:rgb(34,221,34);"><span id="fpsValue">60</span></td></tr>
+            <tr><td>Ping:</td><td id="ping" style="font-size:14px; padding-left:4px;"><span id="pingValue" style="color:#2d2;">12<span style="font-size:12px;">ms</span></span></td></tr>
+          </tbody>
+        </table>
+        <table style="margin-left:80px; margin-top:-44px; display:block; padding:2px 5px;" id="mass2chat">
+          <tbody><tr><td>Top Mass:</td><td id="topMass" style="font-size:14px; padding-left:4px; color:rgb(34,221,34);"><span id="topMassValue">0</span></td></tr>
+          <tr><td>Cells:</td><td id="cellsAmount" style="font-size:14px; padding-left:4px; color:rgb(255,68,68);"><span id="cellCountValue">0</span></td></tr>
+        </tbody></table>
+      </div>
     </div>
 
-    <!-- Daily Challenge card (extreme left) -->
+    <!-- Daily Challenge exact from live: #challengeInfoBox 311x195 bg rgba(12,18,35,0.57) top105 left10, header yellow #fdde00 with #challengeDifficulty absolute top14 left20 w38 h24 cstar.png 19x20 x2 -->
     <div id="dailyChallenge">
-      <div id="dcHeader"><span class="dcStars"><img src="/img/icons/star.png" alt=""><img src="/img/icons/star.png" alt=""><img src="/img/icons/star.png" alt=""></span><span class="dcTitle">Daily Challenge</span><span id="dcCollapse">‹</span></div>
+      <div id="dcHeader" class="challenge-header"><div id="challengeDifficulty" style="position:absolute; top:14px; left:20px; width:38px; height:24px; display:block;"><img src="/img/cstar.png" width="19" height="20" alt="star"><img src="/img/cstar.png" width="19" height="20" alt="star"></div><span class="dcTitle" style="color:rgb(253,222,0);">Daily Challenge</span><span id="dcCollapse">‹</span></div>
       <div id="dcTask">Teleport through a portal 20 times</div>
       <div id="dcProgress">Progress:</div>
       <div id="dcMidRow">
         <b id="dcCount">0/20</b>
-        <span id="dcTimer"><img src="/img/svg/time_played.svg" alt="">14h 17m</span>
+        <span id="dcTimer"><img src="/img/icons/time-played_lo.png" width="20" height="20" alt="time">14h 17m</span>
         <span id="dcRewards">
-          <span class="dcR dcStar"><img src="/img/icons/star.png" alt="">+1</span>
-          <span class="dcR dcCoin"><img src="/img/coin2.png" alt="">+10</span>
-          <span class="dcR dcXp"><img src="/img/store/2x_exp6.png" alt="">+2%</span>
+          <span class="dcR dcStar"><img class="chall-inv" src="/img/icons/star.png" style="width:35px;height:35px;" alt="star">+1</span>
+          <span class="dcR dcCoin"><img class="chall-inv" src="/img/icons/sp.png" style="width:35px;height:35px;" alt="sp">+1</span>
+          <span class="dcR dcXp"><img class="chall-inv" src="/img/icons/xp_icon.png" style="width:35px;height:35px;" alt="xp">+2%</span>
         </span>
       </div>
       <div id="dcPct">0%</div>

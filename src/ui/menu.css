@@ -148,16 +148,15 @@
   justify-self: center;
   box-sizing: border-box;
 }
-/* ? button double-circle per live + user: outer greyish translucent, inner orangish circle with ? */
+/* ? button double-circle: outer greyish 58px, inner orangish 42px with ? centered — avoid transform (Chrome pseudo transform bug) use 8px offset for inner, flex for ? */
 .qBtn {
   position: relative;
   width: 58px;
   height: 58px;
   border-radius: 50%;
   border: 0px solid rgb(34,35,40);
-  background: rgba(46,49,56,0.43); /* outer greyish */
+  background: rgba(46,49,56,0.43);
   color: rgb(246,146,45);
-  font-size: 14px; /* button base */
   padding: 0px;
   margin: 18px 0px 0px;
   display: flex;
@@ -165,29 +164,63 @@
   justify-content: center;
   cursor: pointer;
   box-sizing: border-box;
-  line-height: 1;
   text-align: center;
 }
-/* inner circle orangish with ? — mimics fa-question-circle which itself is a circle */
 .qBtn::before {
   content: "";
   position: absolute;
+  top: 8px; /* (58-42)/2 = 8 centered without transform */
+  left: 8px;
+  display: block;
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: rgb(246,146,45); /* inner orangish per live icon color */
+  background: rgb(246,146,45);
   border: 2px solid rgba(0,0,0,0.25);
   box-sizing: border-box;
 }
 .qBtn::after {
   content: "?";
   position: relative;
+  display: block;
   font-size: 26px;
   font-weight: 900;
-  color: #fff; /* fa-question-circle has light ? inside orange circle, not dark */
+  color: #fff;
   line-height: 1;
   z-index: 1;
   text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+}
+/* inner orangish circle centered — display block needed for transform */
+.qBtn::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgb(246,146,45);
+  border: 2px solid rgba(0,0,0,0.25);
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
+  -webkit-transform: translate(-50%, -50%);
+}
+/* ? centered inside inner circle — white 26px 900 */
+.qBtn::after {
+  content: "?";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  font-size: 26px;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1;
+  z-index: 1;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+  transform: translate(-50%, -50%);
+  -webkit-transform: translate(-50%, -50%);
 }
 #shopRow { display: flex; gap: 8px; width: 100%; margin: 0; }
 /* real site: pure image buttons, no text; grow slightly on hover */
