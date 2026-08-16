@@ -47,8 +47,8 @@
     </div>
 
     <div id="topRight">
-      <button id="friendsBtn" title="Friendlist">
-        <img src="/img/svg/friendlist_icon.svg" width="26" height="26" alt="Friendlist">
+      <button id="friendsBtn" class="btn friends" title="Friendlist" style="right:110px;">
+        <i class="fa fa-users fa-lg" style="margin-top:8px;"></i>
       </button>
       <div id="leaderboard">
         <div id="leaderboardTitle"><span class="lbIcon">●</span> Leaderboard</div>
@@ -56,20 +56,24 @@
       </div>
     </div>
 
+    <!-- Spanner/settings at start (leftmost) per original #settingsBtn 34x30 bg 227,121,85 fa-wrench -->
+    <div id="settingsBtn" class="btn-circle settings ingame" title="Settings">
+      <span style="font-size:14px;">🔧</span>
+    </div>
+
     <div id="chatBox">
       <div id="chatStatus">Agma.io : Connected to server EU | CRAZY 2 Dynamic Map</div>
       <div id="chatLog"></div>
       <div id="chatTabsRow">
-        <button id="chatWrench" title="Chat settings">🔧</button>
-        <span class="chatEye">👁</span>
+        <button id="chatDim" class="chatEye" title="Toggle chat dimmed"><span>👁</span></button>
         <button class="chatTab active" data-tab="public">Public</button>
         <button class="chatTab" data-tab="party">Party</button>
         <button class="chatTab" data-tab="private">Private</button>
       </div>
       <div id="chatInputRow">
         <input id="chatInput" type="text" placeholder="Press Enter To Chat" maxlength="80" />
-        <button id="chatEmoji" title="Emoji">🙂</button>
-        <button id="chatHelpBtn" title="Chat commands">?</button>
+        <button id="chatEmoji" title="Emoji"><img src="/emotes/svg/1f642.svg" alt="emoji" width="20" height="20"></button>
+        <button id="chatHelpBtn" title="Chat commands"><img src="/emotes/svg/2753.svg" alt="commands" width="20" height="20"></button>
       </div>
       <div id="chatCmdPanel" hidden>
         <p class="cmdHeader">Chat Commands</p>

@@ -181,16 +181,31 @@
   gap: 8px;
   align-items: flex-start;
 }
+/* Friends btn exact from live original: div.btn.friends#btnFriends right 110px w36 h40.9 bg rgb(55,55,55) with i.fa-users fa-lg margin-top 8px w20 h14 color 181,185,192 font 18.66 content \f0c0 */
 #friendsBtn {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 40.9062px;
   border: 0;
   border-radius: 4px;
-  background: rgba(0, 0, 0, 0.85);
+  background: rgb(55, 55, 55);
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
+  position: relative;
+  text-align: center;
+  box-sizing: border-box;
+}
+#friendsBtn i.fa-users {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 18.6667px;
+  width: 20px;
+  height: 14px;
+  color: rgb(181, 185, 192);
+}
+/* Exact FA rule from your snippet */
+.fa-group:before, .fa-users:before {
+  content: "\f0c0";
+  font-family: FontAwesome, sans-serif;
 }
 
 /* real agma: dark 2x2 stats bar at top-left, right of the menu/gold cluster */
@@ -295,10 +310,10 @@
 }
 #leaderboardList li .lbCrown { margin-left: 5px; font-size: 11px; vertical-align: middle; }
 
-/* Chat — original has custom scrollbar #chtScrollbar 12x244 track rgba(0,0,0,0.1) thumb 10x144 bg rgb(252,114,0) orange, canvas 601x244 */
+/* Chat — original has custom scrollbar #chtScrollbar 12x244 track rgba(0,0,0,0.1) thumb 10x144 bg rgb(252,114,0) orange, canvas 601x244, input 400x30 bg rgb(68,68,68) */
 #chatBox {
   position: absolute;
-  left: 12px;
+  left: 52px; /* 12 + 34 wrench + 6 gap = start after spanner */
   bottom: 12px;
   width: 550px;
   color: #ddd;
@@ -370,20 +385,32 @@
 }
 .chatTab.active { background: rgb(48, 204, 48); color: rgb(0,0,0); }
 .chatTab.semi-selected { background: rgb(124, 217, 143); }
-/* Spanner/wrench for chat settings — original #settingsBtn 34x30 bg rgb(227,121,85) fa-wrench 13x14 black at left10 bottom987 */
-#chatWrench {
+/* Spanner/wrench — original #settingsBtn 34x30 bg rgb(227,121,85) fa-wrench 13x14 black at left10 bottom987, at start (leftmost) of chat */
+#settingsBtn {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
   width: 34px;
   height: 30px;
   background: rgb(227, 121, 85);
   border: 0;
-  border-radius: 2px;
+  border-radius: 50%;
   cursor: pointer;
   font-size: 14px;
   color: rgb(0,0,0);
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 25;
 }
+#settingsBtn i, #settingsBtn span {
+  width: 13px;
+  height: 14px;
+  font-size: 14px;
+  display: inline-block;
+}
+/* Legacy chatWrench now hidden - replaced by settingsBtn at true start */
+#chatWrench { display: none; }
 #chatInputRow { display: flex; gap: 4px; align-items: center; }
 #chatInput {
   flex: 1;
