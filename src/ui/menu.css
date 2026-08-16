@@ -182,11 +182,12 @@
 .qBtn::after {
   content: "?";
   position: relative;
-  font-size: 28px;
-  font-weight: 800;
-  color: rgba(46,49,56,0.95); /* ? in contrasting dark */
+  font-size: 26px;
+  font-weight: 900;
+  color: #fff; /* fa-question-circle has light ? inside orange circle, not dark */
   line-height: 1;
   z-index: 1;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.35);
 }
 #shopRow { display: flex; gap: 8px; width: 100%; margin: 0; }
 /* real site: pure image buttons, no text; grow slightly on hover */
