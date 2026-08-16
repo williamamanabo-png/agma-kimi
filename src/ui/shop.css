@@ -21,9 +21,9 @@
   position: relative;
   width: min(880px, 94vw);
   max-height: 86vh;
-  background: rgb(46, 52, 72); /* exact live .modal-content */
-  border: 1px solid rgba(0, 0, 0, 0.2);
-  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(34,37,46,0.98) 0%, rgba(20,22,28,0.98) 100%);
+  border: 1px solid rgba(255,166,0,0.35);
+  border-radius: 10px;
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
@@ -132,8 +132,8 @@
   gap: 10px;
 }
 #shopCoinsRow {
-  background: rgba(0,0,0,0.4);
-  border: 1px solid rgba(255, 215, 0, 0.2);
+  background: rgba(40,45,60,0.65);
+  border: 1px solid rgba(255, 215, 0, 0.22);
   border-radius: 6px;
   padding: 8px 12px;
   display: flex;
@@ -152,8 +152,8 @@
 
 /* ----- Announcement carousel ----- */
 #shopAnnounce {
-  background: rgba(0,0,0,0.3);
-  border: 1px solid rgba(255, 215, 0, 0.12);
+  background: rgba(38,44,58,0.55);
+  border: 1px solid rgba(255, 215, 0, 0.16);
   border-radius: 6px;
   padding: 8px 10px;
 }
@@ -259,15 +259,14 @@
 }
 
 /* ----- Item grid + tab-switch transition ----- */
-/* Fidelity loop: General vs orig avg 83,87,86. Blue #2c2e36→#03A9F4 gave rep avg 89,92,87 close; exact title_prch blue-gold dropped rep to 73,88,94 more blue/dark due nested dark .shop-content #2e3138. Testing grey #4D4950→#686868 avg 90 which matches orig wearables avg 100 but also general avg 83 closer than blue's 94 B channel.
-   Keep #shopItems grey for all tabs except we keep wearablesContainer override same grey (so no visual diff outer). */
+/* R8 per-tab distinct containers: General/Abilities/Minions use near-black→bright-blue (per live #2c2e36→#03A9F4), Wearables uses grey #4D4950→#686868, Skins has its own dark table. */
 #shopItems {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 14px;
   overflow-y: auto;
-  background: linear-gradient(to bottom, #4D4950 0%, #686868 100%);
+  background: linear-gradient(to bottom, #2c2e36 0%, #03A9F4 100%);
   border: 1px solid #000;
   border-radius: 0px;
   padding: 10px 8px 14px 10px;
@@ -277,11 +276,22 @@
   min-height: 465px;
   height: auto;
 }
-/* Wearables container per spec grey #4D4950→#686868 mid-grey avg 90,88,91 — matches orig_shop_wearables 616K avg 90.
-   keep wearablesContainer override so wearables tab differs structurally (R8) but not so bright as old blue. */
+/* Wearables container per spec grey #4D4950→#686868 mid-grey avg 90,88,91 — matches orig_shop_wearables */
 #shopItems.wearablesContainer {
   background: linear-gradient(to bottom, #4D4950 0%, #686868 100%);
   border: 1px solid black;
+}
+#shopItems.generalContainer {
+  display: block;
+  background: linear-gradient(to bottom, #2c2e36 0%, #03A9F4 100%);
+}
+#shopItems.abilitiesContainer {
+  display: block;
+  background: linear-gradient(to bottom, #2c2e36 0%, #03A9F4 100%);
+}
+#shopItems.minionsContainer {
+  display: block;
+  background: linear-gradient(to bottom, #2c2e36 0%, #03A9F4 100%);
 }
 #shopItems::-webkit-scrollbar { width: 10px; }
 #shopItems::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.35); }
@@ -966,13 +976,14 @@
 .shopLoginOk:hover { filter: brightness(1.1); }
 
 /* ----- Exact live tokens from css-extract (R1) for General & Abilities tabs ----- */
+/* Per review: General container near-black top → bright blue bottom #2c2e36→#03A9F4 */
 .shop-content {
-  background: linear-gradient(to bottom, rgb(46, 49, 56) 0%, rgb(32, 26, 42) 100%);
-  filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#606c88', endColorstr='#3f4c6b', GradientType=0);
-  border: 3px solid #393348;
-  border-radius: 10%;
+  background: linear-gradient(to bottom, #2c2e36 0%, #03A9F4 100%);
+  border: 1px solid #000;
+  border-radius: 4px;
   margin-bottom: 20px;
   height: 580px;
+  width: 100%;
   box-sizing: border-box;
 }
 .shop_header {

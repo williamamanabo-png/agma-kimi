@@ -579,9 +579,11 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     document.getElementById('shopCoinCount').textContent = world.wallet.toLocaleString();
     hideTooltip();
     hideLoginNotice();
-    // Wearables uses its own grey container (shop-tab-container-wearables);
-    // every other catalogue tab keeps the default blue-gradient container.
+    // R8 per-tab distinct containers
     shopItems.classList.toggle('wearablesContainer', currentShopTab === 'wearables');
+    shopItems.classList.toggle('generalContainer', currentShopTab === 'general');
+    shopItems.classList.toggle('abilitiesContainer', currentShopTab === 'abilities');
+    shopItems.classList.toggle('minionsContainer', currentShopTab === 'minions');
     if (currentShopTab === 'skins') {
       renderSkinBrowser();
       return;
@@ -606,10 +608,12 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     // Real outer: <div class="col-md-6 shop-content"><div class="tab-content text-center" id="tabcontent1"><div id="menuhot|menuabilities" class="tab-pane fade [active in]"><h3 class="shop_header">Welcome...</h3> OR <h3>Abilities</h3>
     // <div class="tab-container-section scroll shop-tab-container" style="height:465px;overflow-x:hidden;overflow-y:auto;padding:10px"><div class="col-xs-12"><ul><li class="masterTooltip" title="..."><div class="title_prch">[<div id="...">] <img width70 height70><h3>Name</h3><h3>Sub</h3> OR <h5 class="white_shopdesc">Sub</h5><span class="win-price">price</span>[<br>]</div><a href="#" price="..." item="..." class="purchase-btn confirmation">Buy</a>[<img class="checkmark"...><small class="minionDescription" style="...">Free for Gold members</small>]</li>
     const outerContent = document.createElement('div');
-    outerContent.className = 'col-md-6 shop-content';
+    outerContent.className = 'shop-content';
+    outerContent.style.width = '100%';
     const tabContent = document.createElement('div');
     tabContent.className = 'tab-content text-center';
     tabContent.id = 'tabcontent1';
+    tabContent.style.width = '100%';
     outerContent.appendChild(tabContent);
 
     const pane = document.createElement('div');

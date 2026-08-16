@@ -27,8 +27,8 @@
 .menu-panel {
   position: relative;
   width: 352px;
-  min-height: 0;
-  background: rgba(44, 44, 44, 0.7); /* measured over #999998 -> #565656/#545453 */
+  min-height: 560px;
+  background: rgba(22,25,30,0.78);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 6px;
   padding: 12px 14px 18px;
@@ -58,13 +58,13 @@
 #loginPanel .tabRow.loginTabs {
   gap: 4px; /* real: small dark divider between the two segments */
   margin: -12px -14px 12px; /* bleed to panel edges: control spans full width */
-  background: #1f2126; /* divider track */
+  background: #101014; /* TECH_SPEC: #101014 bar */
   border-radius: 6px;
-  box-shadow: 0 0 2px 1px #2e3138 inset; /* real: 0 0 2px #2e3138 inset */
+  box-shadow: 0 0 2px 1px #2e3138 inset;
   overflow: hidden;
 }
 #loginPanel .tabRow.loginTabs .mTab {
-  background: #2f3138; /* measured inactive segment */
+  background: #131318; /* TECH_SPEC inactive #131318 */
   border: 0;
   border-radius: 0;
   padding: 12px 0;
@@ -72,11 +72,11 @@
   box-shadow: none;
   color: #b5b9c0;
 }
-/* real active tab: light grey-blue pill, WHITE text; inactive shows ORANGE label */
+/* real active tab: #1c1e24 per TECH_SPEC */
 #loginPanel .tabRow.loginTabs .mTab.active {
-  background: #525764; /* measured */
+  background: #1c1e24; /* TECH_SPEC active #1c1e24 */
   box-shadow: 0 0 2px 1px #2e3138 inset;
-  border-radius: 10px; /* real: pill-like active segment */
+  border-radius: 10px;
   color: #fff;
   font-weight: 700;
 }
