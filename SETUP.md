@@ -37,9 +37,26 @@ src/
 - R4 todo: docs/fidelity_r4_todo.md with measured before→after, gate compliance log.
 
 ## Features
-- Menu 3 translucent panels 352px rgba(22,25,30,0.78) over live spectate game (bots keep simulating, camera clamped so red border never shows)
-- Shop 6 tabs distinct per R8 (General gold-rim blue cards, Skins circular 128px, Wearables vertical 150x150 92 catalog exact markup, Abilities 4 FREE ribbon, Minions bots.php new tab, Coins login popup rgba(0,0,0,0.28) lighter)
+- Menu 2 translucent panels 352px rgba(22,25,30,0.78) over live spectate game (bots keep simulating, camera clamped so red border never shows) — **login/register removed**
+- Shop 6 tabs distinct per R8 (General gold-rim blue cards, Skins circular 128px, Wearables vertical 150x150 92 catalog exact markup, Abilities 4 FREE ribbon, Minions self-contained bots, Coins login popup rgba(0,0,0,0.28) lighter)
 - In-game HUD: statsLeft Mass+coin+X+level badge, statsTop FPS/Ping/Top Mass/Cells, leaderboard top-10 pink self, minimap 5x5 A1-E5 local radar, chat simulated bot chat 6-12s + commands /claim /level etc, actionBar skin preview + 8 powerup slots with pop-in/bounce, death K.O. overlay.
+
+## Intentional Scope Cuts (per official web-craft Scope Guidance)
+
+Per `web-craft` skill Scope Guidance — Must-Have vs Cuttable:
+
+> OK to cut: Whole routes or pages that don't break main user path. Removing a route requires removing its entry point too — no orphaned nav items, no dead links, no leftover mentions in PRD.md. Anything you can remove cleanly. If you cut it, cut it everywhere — including the PRD and any links.
+> Must-have (don't cut): Audio, animations, transitions, self-contained navigation.
+
+**Cut: Login/Register panel (#loginPanel)**
+
+- **Reason:** Visual-only, non-functional (TECH_SPEC: "login/register are VISUAL ONLY — no auth; guest play needs no account"). No backend, no auth flow. Keeping a non-functional login with broken POST is worse than no button (docs: "A clicked button with a broken POST is worse than no button").
+- **Main path preserved:** Nickname → PLAY → spawn works without account (Guest). Original agma allows guest play; our replica already supports it.
+- **Clean removal:** Deleted `#loginPanel` section from `index.html`, removed `#mobileLoginBtn`, removed `loginTab/regTab/loginForm/regForm/guestBtn` refs and listeners from `src/ui/menu.js` (including `showLoginForm`), removed mobile-show-login toggle. No orphaned nav items, no dead links, no dangling endpoints.
+- **PRD updated:** Removed login panel description, changed menu from 3 panels to 2 panels, removed Login/Register tabs description.
+- **SETUP documented here:** This intentional cut is noted only in SETUP.md (per PRD hard rules: "Do NOT include a log of what was done or replication notes — those go in SETUP.md").
+
+Other non-functional decorative links (social icons, FAQ/Help, Terms, Privacy) kept as decorative static text without href to avoid broken navigation, per self-contained navigation rule.
 
 ## Deployment
 - Live URL: http://localhost:3001 (dev) — for Vercel would need firewall Meta IPs 163.114.128.0/20 + 199.201.64.0/22

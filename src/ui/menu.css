@@ -37,56 +37,19 @@
 }
 
 
-/* real login panel is NOT a solid card: transparent middle, dark form top +
-   shoutout card bottom (matches real 38% dark density vs solid 90%) */
-#loginPanel {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-}
-#loginPanel .tabRow.loginTabs,
-#loginForm, #regForm {
-  background: rgba(34, 35, 40, 0.91); /* measured over #999998 -> #323335 */
-  border-radius: 6px;
-}
-#loginForm, #regForm { padding: 12px 10px; }
+/* INTENTIONAL CUT: loginPanel removed per SETUP.md — visual-only non-functional, guest play works.
+   Per web-craft Scope Guidance: OK to cut whole routes that don't break main path; cut everywhere including PRD and entry points.
+   See SETUP.md ## Intentional Scope Cuts for justification. No orphaned nav, no dead links. */
 
 /* tab rows */
 .tabRow { display: flex; gap: 4px; margin-bottom: 12px; }
 .tabRow.three .mTab { flex: 1; }
-/* login panel: real site uses a dark full-width segmented control at the very top */
-#loginPanel .tabRow.loginTabs {
-  gap: 4px; /* real: small dark divider between the two segments */
-  margin: -12px -14px 12px; /* bleed to panel edges: control spans full width */
-  background: #101014; /* TECH_SPEC: #101014 bar */
-  border-radius: 6px;
-  box-shadow: 0 0 2px 1px #2e3138 inset;
-  overflow: hidden;
-}
-#loginPanel .tabRow.loginTabs .mTab {
-  background: #131318; /* TECH_SPEC inactive #131318 */
-  border: 0;
-  border-radius: 0;
-  padding: 12px 0;
-  font-size: 15px;
-  box-shadow: none;
-  color: #b5b9c0;
-}
-/* real active tab: #1c1e24 per TECH_SPEC */
-#loginPanel .tabRow.loginTabs .mTab.active {
-  background: #1c1e24; /* TECH_SPEC active #1c1e24 */
-  box-shadow: 0 0 2px 1px #2e3138 inset;
-  border-radius: 10px;
-  color: #fff;
-  font-weight: 700;
-}
-#loginPanel .tabRow.loginTabs .mTab:not(.active) { color: #ff9800; }
-/* real server-panel tabs: grey gradient pill (#45484f -> #3a3d44) with inset shadow */
+/* server-panel tabs: grey gradient pill (#45484f -> #3a3d44) with inset shadow */
 .mTab {
   flex: 1;
-  background: #2f3138; /* measured inactive pill (over panel) */
-  border: 2px solid #313b4c; /* real tab pill border */
-  box-shadow: 0 0 2px 1px #2e3138 inset; /* real: inset shadow */
+  background: #2f3138;
+  border: 2px solid #313b4c;
+  box-shadow: 0 0 2px 1px #2e3138 inset;
   color: #9a9ea6;
   padding: 8px 0;
   font-size: 14px;
@@ -94,98 +57,6 @@
   border-radius: 10px;
 }
 .mTab.active { background: linear-gradient(180deg, #525764, #45484f); color: #ff9800; font-weight: 700; }
-
-/* login panel: tall dark panel, shoutout pinned to the bottom */
-#loginPanel {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  align-self: flex-start; /* real: login column is top-anchored; shoutout sits right under the form */
-  height: 372px; /* real: tabs 112..436, shoutout card ends ~436 @1x */
-}
-
-/* login form: real inputs are tall (~44px), #222328, with a subtle inner shadow */
-#loginPanel input {
-  width: 100%;
-  height: 44px;
-  padding: 10px 12px;
-  margin-bottom: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 4px;
-  background: #222328; /* measured */
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
-  color: #fff;
-  font-size: 14px;
-  outline: none;
-  box-sizing: border-box;
-}
-#loginPanel input:focus { border-color: #64c9ff; }
-/* real login/register submit: flat #e25e13, same orange family as PLAY */
-#loginPanel .orangeBtn {
-  width: 100%;
-  height: 46px;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background-color: #e25e13;
-  color: #fff;
-  font-size: 17px;
-  font-weight: 700;
-  cursor: pointer;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-}
-#loginPanel .orangeBtn:hover { filter: brightness(1.1); }
-/* real .hvnotact: two tight ~13px link lines directly under the button */
-#loginPanel .formLinks { margin-top: 12px; font-size: 13px; line-height: 1.5; color: #c9cdd4; }
-#loginPanel .formLinks p { margin: 0 0 2px; }
-#loginPanel .formLinks a { color: #ff9800; text-decoration: none; }
-/* real menu shows no guest CTA — keep the flow but hide it on the menu screen */
-#guestRow { display: none; }
-.guestBtn {
-  padding: 4px 10px;
-  border: 1px solid rgba(76, 175, 80, 0.35);
-  border-radius: 4px;
-  background: transparent;
-  color: #6fae73;
-  font-size: 12px;
-  font-weight: 400;
-  cursor: pointer;
-}
-.guestBtn:hover { background: rgba(76, 175, 80, 0.1); }
-/* real shoutout: SAME translucent grey as the panel, gold glow, pinned to bottom */
-#shoutout {
-  margin-top: auto; /* pin to panel bottom like the real tall login panel */
-  padding: 10px;
-  border: 1px solid rgba(255, 215, 0, 0.25);
-  border-radius: 5px;
-  background: rgba(44, 44, 44, 0.7); /* measured: identical to .menu-panel */
-  box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
-  font-size: 14px;
-  color: #ffcc33;
-  text-align: center;
-}
-#shoutout > div { margin-top: 8px; display: flex; gap: 8px; justify-content: center; }
-.shoutName, .shoutGift {
-  border: 0;
-  border-radius: 4px;
-  padding: 5px 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.shoutName {
-  background: linear-gradient(180deg, #fae40b 50%, #f5c807 50%); /* real goldBar split, measured */
-  color: #111;
-  border: 2px solid #feff00;
-  border-radius: 5px;
-  box-shadow: 0 0 15px rgba(245, 200, 7, 0.6);
-}
-.shoutGift {
-  background: linear-gradient(180deg, #26d32d 50%, #28ca2f 50%); /* real modBar split, measured */
-  color: #0f0f0f;
-  border: 2px solid #46e24c;
-  border-radius: 5px;
-  box-shadow: 0 0 12px rgba(50, 245, 7, 0.5);
-}
 
 /* center / main panel: real agma is a 590px-tall column — top cluster
    (nick, PLAY/spectate, shop) then bottom cluster (news, social, footer) */
@@ -535,17 +406,14 @@ body.menu-mode #massLabel { display: none; }
   font-weight: 700;
   cursor: pointer;
 }
-.mobLogin { background: #4caf50; }
 .mobServer { background: #2196f3; }
 
-/* mobile: stack panels */
+/* mobile: stack panels — login removed, only server panel toggles */
 @media (max-width: 980px) {
   #menu { flex-direction: column; align-items: center; gap: 14px; padding-top: 110px; overflow-y: auto; }
   .menu-panel { width: min(340px, 92vw); min-height: 0; }
-  #loginPanel, #serverPanel { display: none; }
-  #menu.mobile-show-login #loginPanel { display: block; }
+  #serverPanel { display: none; }
   #menu.mobile-show-server #serverPanel { display: block; }
-  #menu.mobile-show-login #mobileNav,
   #menu.mobile-show-server #mobileNav { display: none; }
   #mobileNav { display: flex; }
 }

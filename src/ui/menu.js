@@ -10,8 +10,7 @@ try {
   SKIN_CATALOG = null;
 }
 
-// Menu matching the real agma layout: three side-by-side panels
-// (#loginPanel | #mainPanel | #serverPanel) + skins modal.
+// Menu now 2 panels (main | server) — login/register removed per SETUP.md intentional cut.
 // Guest play flow: nick → #playBtn → spawn. No login required.
 // onPlay({ name, color, serverLabel }) fires when PLAY is clicked.
 export class Menu {
@@ -20,11 +19,9 @@ export class Menu {
     this.openShop = openShop;
     this.el = {
       menu: document.getElementById('menu'),
-      loginPanel: document.getElementById('loginPanel'),
       mainPanel: document.getElementById('mainPanel'),
       serverPanel: document.getElementById('serverPanel'),
       nick: document.getElementById('nick'),
-      guestBtn: document.getElementById('guestBtn'),
       playBtn: document.getElementById('playBtn'),
       spectateBtn: document.getElementById('spectateBtn'),
       previewSkin: document.getElementById('previewSkin'),
@@ -35,10 +32,6 @@ export class Menu {
       skinPageLabel: document.getElementById('skinPageLabel'),
       skinSubcat: document.getElementById('skinSubcat'),
       serverList: document.getElementById('serverList'),
-      loginTab: document.getElementById('loginTab'),
-      regTab: document.getElementById('regTab'),
-      loginForm: document.getElementById('loginForm'),
-      regForm: document.getElementById('regForm'),
     };
 
     this.skinColor = pick(CONFIG.colors.playerSkins);
@@ -113,24 +106,6 @@ export class Menu {
   }
 
   wire() {
-    // login/register tabs (visual only — guest play needs no account)
-    this.el.loginTab.addEventListener('click', () => this.showLoginForm(true));
-    this.el.regTab.addEventListener('click', () => this.showLoginForm(false));
-    document.getElementById('regNow').addEventListener('click', (e) => {
-      e.preventDefault();
-      this.showLoginForm(false);
-    });
-    document.getElementById('loginNow').addEventListener('click', (e) => {
-      e.preventDefault();
-      this.showLoginForm(true);
-    });
-
-    // guest button: jump straight to the center panel nick field
-    this.el.guestBtn.addEventListener('click', () => {
-      this.el.nick.focus();
-      this.el.nick.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-
     // PLAY
     this.el.playBtn.addEventListener('click', () => this.play());
     this.el.nick.addEventListener('keydown', (e) => {
@@ -184,14 +159,9 @@ export class Menu {
       });
     });
 
-    // mobile nav: Login / Servers buttons swap the visible panel
-    document.getElementById('mobileLoginBtn').addEventListener('click', () => {
-      this.el.menu.classList.toggle('mobile-show-login');
-      this.el.menu.classList.remove('mobile-show-server');
-    });
-    document.getElementById('mobileServerBtn').addEventListener('click', () => {
+    // mobile nav: Servers button toggles server panel (login panel removed)
+    document.getElementById('mobileServerBtn')?.addEventListener('click', () => {
       this.el.menu.classList.toggle('mobile-show-server');
-      this.el.menu.classList.remove('mobile-show-login');
     });
 
     // server panel top tabs (Servers / Hiscores / Settings)
@@ -230,13 +200,6 @@ export class Menu {
         document.body.classList.toggle(cls, negative ? !input.checked : input.checked);
       });
     });
-  }
-
-  showLoginForm(login) {
-    this.el.loginForm.hidden = !login;
-    this.el.regForm.hidden = login;
-    this.el.loginTab.classList.toggle('active', login);
-    this.el.regTab.classList.toggle('active', !login);
   }
 
   play(spectate = false) {

@@ -31,10 +31,10 @@ src/
                      self-highlight), 5x5 minimap (A1–E5 sectors), chat stub,
                      action bar, death overlay w/ respawn
   ui/
-    menu.js          #loginPanel → #mainPanel → #serverPanel flow, #nick,
+    menu.js          #mainPanel → #serverPanel flow (loginPanel removed per SETUP.md intentional cut), #nick,
                      #playBtn, skin picker tabs, region/server list
   probe.js           (Prompt 2) localhost-guarded __compareProbeRaw + test hooks
-index.html           canvas #canvas + menu panels + HUD DOM (agma-matching ids)
+index.html           canvas #canvas + 2 menu panels + HUD DOM (agma-matching ids, login removed)
 ```
 
 ## Mechanics (per reference spec + features.json)
@@ -55,9 +55,7 @@ index.html           canvas #canvas + menu panels + HUD DOM (agma-matching ids)
 - **Death**: all cells eaten → death overlay (mass/score) → respawn back in game.
 
 ## UI/HUD (agma layout, dark near-black theme, "Aller Bold"-ish fallback stack)
-- Menu: 3-panel flow `#loginPanel` (nick + skin preview) → `#mainPanel` (skin tabs +
-  pager + PLAY `#playBtn`) → `#serverPanel` (region tabs EU/NA/Asia + mode list
-  Crazy/Selffeed/Battle Royale/Infection). PLAY hides menu, spawns player.
+- Menu: 2-panel flow `#mainPanel` (nick + skin preview, skin tabs pager + PLAY `#playBtn`) → `#serverPanel` (region tabs EU/NA/Asia + mode list Crazy/Selffeed/Battle Royale/Infection). `#loginPanel` **intentionally removed** per SETUP.md Scope Guidance (visual-only non-functional, guest play works, no broken POST). PLAY hides menu, spawns player.
 - In-game: top-left Mass + XP/coin line; top-center FPS/Ping/Top Mass/Cells; right
   leaderboard top-10 w/ pink self row; bottom-right minimap 5x5 A1–E5 grid w/ dots;
   bottom-left chat stub (Public/Party/Private + "Press Enter To Chat"); bottom-center

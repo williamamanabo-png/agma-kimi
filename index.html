@@ -137,47 +137,11 @@
     </div>
   </div>
 
-  <!-- ===== Menu: matches real agma layout (login | main | server) ===== -->
+  <!-- ===== Menu: now 2 panels (main | server) — login/register removed deliberately, see SETUP.md === -->
   <div id="menu">
     <img id="menuLogo" src="/img/agmalogo_a.png" alt="Agma.io" />
 
-    <!-- LEFT: login panel -->
-    <section id="loginPanel" class="menu-panel">
-      <div class="tabRow loginTabs">
-        <button class="mTab active" id="loginTab">Login</button>
-        <button class="mTab" id="regTab">Register</button>
-      </div>
-
-      <div id="loginForm">
-        <input id="loginUser" type="text" placeholder="Username" maxlength="20" />
-        <input id="loginPass" type="password" placeholder="Enter password" maxlength="25" />
-        <button id="loginBtn" class="orangeBtn">Login</button>
-        <div class="formLinks">
-          <p>Don't have an account? <a href="#" id="regNow">REGISTER NOW</a></p>
-          <p>Forgot your password? <a href="#">Click to Reset</a></p>
-        </div>
-        <div id="guestRow">
-          <button id="guestBtn" class="guestBtn" aria-label="PLAY AS GUEST">play as guest</button>
-        </div>
-      </div>
-
-      <div id="regForm" hidden>
-        <input type="text" placeholder="Username" maxlength="20" />
-        <input type="password" placeholder="Password" maxlength="25" />
-        <input type="password" placeholder="Confirm password" maxlength="25" />
-        <button class="orangeBtn" id="regBtn">Register</button>
-        <div class="formLinks">
-          <p>Already registered? <a href="#" id="loginNow">LOGIN</a></p>
-        </div>
-      </div>
-
-      <div id="shoutout">
-        🎉 Random G-Member Shoutout Of the Day:
-        <div><button class="shoutName">Boxing</button><button class="shoutGift">Gift $</button></div>
-      </div>
-    </section>
-
-    <!-- CENTER: main panel (real agma: nick -> PLAY/spectate -> circles -> shop, no preview ball) -->
+    <!-- CENTER: main panel (nick -> PLAY/spectate -> circles -> shop) -->
     <section id="mainPanel" class="menu-panel">
       <div id="menuGrid">
         <input id="nick" type="text" placeholder="Nickname" maxlength="24" />
@@ -199,7 +163,6 @@
       </div>
 
       <div id="mobileNav">
-        <button id="mobileLoginBtn" class="mobLogin">Login</button>
         <button id="mobileServerBtn" class="mobServer">Servers</button>
       </div>
 

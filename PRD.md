@@ -8,16 +8,16 @@ Single-page agar.io-style replica replica (agar.io-style MMO). One full-window `
 - Category: multiplayer agar.io clone, Canvas 2D, dark translucent UI over live game
 
 ## Routes / States (requiredStates)
-- `menu` — 3 panels over live spectate game: loginPanel (transparent, #101014 bar, #131318 inactive, #1c1e24 active), mainPanel 352px 603px tall #menuGrid 3x3 nick+Skins+PLAY+spectate+?+shop, serverPanel region tabs Europe(active blue #64c9ff)/NA/Asia + 14 EU rows default CRAZY 2 Dynamic Map, hiscores, settings.
-- `spectate` — eye button, no player spawn, banner "Press Q to switch spectate mode...", Agma Minions/Start bots green pills, camera roams bot follow clamped so red border never shows.
+- `menu` — 2 panels over live spectate game (main + server) — login/register intentionally removed per SETUP.md scope cut (non-functional, visual-only, guest play works). mainPanel 352px 603px tall #menuGrid 3x3 nick+Skins+PLAY+spectate+?+shop, serverPanel region tabs Europe(active blue #64c9ff)/NA/Asia + 14 EU rows default CRAZY 2 Dynamic Map, hiscores, settings.
+- `spectate` — eye button, no player spawn, banner "Press Q to switch spectate mode...", Start bots green pill, camera roams bot follow clamped so red border never shows.
 - `in-game` — PLAY spawns 120-mass cell radius 10√120 random pos ≥300u from border, movement mouse-follow speed 550×(1−min(1,r/700)×0.68) min 0.32 at r=700, proximity brake 200u, merge timers, eat factor 1.18, decay >1000 0.16%/s, virus pop, death K.O. overlay.
 - `shop` 6 distinct tabs per R8:
   - General: welcome banner dark navy #283145→#171c2a gold #c9a227 17px, container near-black→bright-blue #2c2e36→#03A9F4 black border, cards gold-rim linear-gradient(#ffd700→#8a750f→#171204) padding 3 3 16 border rgba(0,0,0,.85) inner blue #809fdd→#c0b556 border 2px #4a6a9a radius8 hover lift, 70px art, price gold stroked + coin icon, Buy buy.png wooden plank #ffcd2e font-size0.
   - Skins: sub-tabs Free/Level/Buy/Owned/Gold/Custom flex equal gold #d8a924 inactive active #6b6f78→#43464d white bold, 6-col circular tiles 128px border 1px rgba(0,0,0,.25) shadow 0 0 2px #000 bg #222, hover scale1.06 gold ring selected #ffd700 glow, 24 per page orange pager ABOVE grid First/Prev/Page X/Y/Next/Last gradient #ff9d2e→#e07b00→#b95f00, images /skins/{id}_lo.png, Custom upload dashed +.
   - Wearables: 92 catalog ids 1-139 exact markup li#wearableContainer{id} masterTooltip wearable-container list-style none title lock, div#wearableDiv{id} wear-legend/rare/common 272px, img 150x150, h3 #eee 20px -10px text-shadow, lock p or price span.win-price, btn row flex absolute bottom 0 width100% Try onclick toggleWearable exact args + Buy purchaseWearable(price,id) "Buy " trailing space, Owned badge green top-right, grey container #4D4950→#686868.
   - Abilities: 4 FREE blue cards price 0 FREE green #2e7d32 ribbon Free for Gold members dark gradient gold text #ffd700.
-  - Minions/Bots: 2 cards FREE+25k interaction opens bots.php?camp=5 new tab.
-  - Coins: login popup overlay rgba(0,0,0,0.28) lighter not blacked out, box #222 border 2px #ff8c00 glow 0 0 20px title #575757 body #797979 OK #b8ddf2 pop anim scale+fade.
+  - Minions/Bots: 2 cards self-contained bots, no outbound to original domain (validation).
+  - Coins: shop coin packs self-contained, no login required (original had login popup).
 - `death` — K.O. overlay pink letterspaced, level badge 1 + XP bar pct=(massEaten+coins*10)%1000, stats Time m:ss Rank best, Mass/cells/coins, buttons menu/wheel disabled/friends disabled/respawn green.
 
 ## Tech Details
