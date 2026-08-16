@@ -1,15 +1,18 @@
 /* ============ Menu (real agma: 3 translucent panels over the LIVE game) ============ */
+/* Menu exact from live original: overlays w1728 h997, login 279,112,390,326 main 669,112,390,603, container 1170 width at 279 */
 #menu {
-  position: fixed;
+  pointer-events: none;
+  position: absolute;
   inset: 0;
+  z-index: 10;
   display: flex;
-  align-items: stretch;
-  justify-content: center;
-  gap: 3px;
-  padding: 107px 4vw 18px;
-  background: rgba(0, 0, 0, 0.25); /* measured: game #d7d7d7 -> #999998 under overlay */
-  z-index: 30;
-  transition: opacity 0.3s ease;
+  gap: 0px;
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 74px 0 0 279px; /* left 279 to match original, leaving gap where login was removed */
+  width: 1170px;
+  box-sizing: border-box;
+  overflow-y: auto;
 }
 #menu[hidden] { display: none; }
 #menu.menu-fadeout { opacity: 0; }
@@ -26,15 +29,19 @@
 
 .menu-panel {
   position: relative;
-  width: 352px;
-  min-height: 560px;
+  width: 390px;
+  min-height: 0;
   background: rgba(22,25,30,0.78);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 6px;
   padding: 12px 14px 18px;
   color: #b5b9c0;
   box-shadow: 0 6px 30px rgba(0, 0, 0, 0.5);
+  box-sizing: border-box;
 }
+/* After login removal, keep remaining panels at original X: server at login pos 279, main at main pos 669 (original login 279 + w390 = 669) */
+#mainPanel { order: 2; }
+#serverPanel { order: 1; }
 
 
 /* INTENTIONAL CUT: loginPanel removed per SETUP.md — visual-only non-functional, guest play works.

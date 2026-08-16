@@ -28,10 +28,10 @@
     </div>
 
     <div id="statsTop">
-      <div id="fpsBox" style="background:rgba(0,0,0,0.65); position:absolute; top:6px; left:198px; width:155px; height:44px; padding:0; display:block;">
+      <div id="fpsBox" style="background:rgba(0,0,0,0.65); position:relative; top:0; left:0; width:155px; height:44px; padding:0; display:block; box-sizing:border-box;">
         <table>
           <tbody>
-            <tr><td>FPS:</td><td id="fps" style="font-size:14px; padding-left:4px; color:rgb(34,221,34);"><span id="fpsValue">60</span></td></tr>
+            <tr><td>FPS:</td><td id="fps" style="font-size:14px; padding-left:4px; color:rgb(255,170,68);"><span id="fpsValue">60</span></td></tr>
             <tr><td>Ping:</td><td id="ping" style="font-size:14px; padding-left:4px;"><span id="pingValue" style="color:#2d2;">12<span style="font-size:12px;">ms</span></span></td></tr>
           </tbody>
         </table>
@@ -41,9 +41,10 @@
         </tbody></table>
       </div>
     </div>
+  </div>
 
-    <!-- Daily Challenge exact from live: #challengeInfoBox 311x195 bg rgba(12,18,35,0.57) top105 left10, header yellow #fdde00 with #challengeDifficulty absolute top14 left20 w38 h24 cstar.png 19x20 x2 -->
-    <div id="dailyChallenge">
+  <!-- Daily Challenge exact from live: #challengeInfoBox 311x195 bg rgba(12,18,35,0.57) top105 left10, header yellow #fdde00 with #challengeDifficulty absolute top14 left20 w38 h24 cstar.png 19x20 x2 — visible in menu and game per original -->
+  <div id="dailyChallenge">
       <div id="dcHeader" class="challenge-header"><div id="challengeDifficulty" style="position:absolute; top:14px; left:20px; width:38px; height:24px; display:block;"><img src="/img/cstar.png" width="19" height="20" alt="star"><img src="/img/cstar.png" width="19" height="20" alt="star"></div><span class="dcTitle" style="color:rgb(253,222,0);">Daily Challenge</span><span id="dcCollapse">‹</span></div>
       <div id="dcTask">Teleport through a portal 20 times</div>
       <div id="dcProgress">Progress:</div>
