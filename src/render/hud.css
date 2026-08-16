@@ -295,7 +295,7 @@
 }
 #leaderboardList li .lbCrown { margin-left: 5px; font-size: 11px; vertical-align: middle; }
 
-/* Chat bigger per user: width 550 (was 500) height 110 (was 84) + subtle bg */
+/* Chat — original has custom scrollbar #chtScrollbar 12x244 track rgba(0,0,0,0.1) thumb 10x144 bg rgb(252,114,0) orange, canvas 601x244 */
 #chatBox {
   position: absolute;
   left: 12px;
@@ -304,10 +304,20 @@
   color: #ddd;
   font-size: 12px;
 }
+/* spanner/settings button at very start per original #settingsBtn 34x30 bg rgb(227,121,85) */
+#chatBox::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  bottom: 0;
+  width: 0;
+  height: 0;
+}
 #chatStatus { color: var(--accent-green); margin-bottom: 3px; text-shadow: 0 1px 2px #000; }
 #chatLog {
-  height: 110px;
+  height: 244px; /* original #chtCanvas 601x244 — bigger per user request */
   overflow-y: auto;
+  overflow-x: hidden;
   margin-bottom: 4px;
   display: flex;
   flex-direction: column;
@@ -315,46 +325,74 @@
   font-family: 'Aller Bold', 'Segoe UI', Ubuntu, sans-serif;
   font-size: 14px;
   text-shadow: 0 1px 2px rgba(0,0,0,0.6);
-  padding: 2px 2px;
+  padding: 2px 6px 2px 2px;
   background: rgba(0,0,0,0.15);
   border-radius: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(252,114,0) rgba(0,0,0,0.1);
 }
+#chatLog::-webkit-scrollbar { width: 12px; }
+#chatLog::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+#chatLog::-webkit-scrollbar-thumb { background: rgb(252,114,0); border-radius: 2px; min-height: 44px; }
+#chatLog::-webkit-scrollbar-thumb:hover { background: rgb(255,130,20); }
 #chatLog .sys { color: #9fc5e8; }
 #chatLog .agma { color: #5cb85c; }
 #chatLog .nmPink { color: #ff6d8d; font-weight: 700; }
 #chatLog .nmBlue { color: #9fc5e8; font-weight: 700; }
-#chatTabsRow { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
-.chatEye { color: #888; }
+/* Chat tabs exact from live original: Public bg rgb(48,204,48) selected, Party/Private rgb(124,217,143), eye #chtDim 22x22 bg rgb(238,221,68) fa-eye black */
+#chatTabsRow { display: flex; gap: 4px; align-items: center; margin-bottom: 4px; }
+.chatEye {
+  width: 22px;
+  height: 22px;
+  background: rgb(238, 221, 68);
+  color: rgb(0,0,0);
+  border: 0;
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  cursor: pointer;
+}
+.chatEye i {
+  width: 14px;
+  height: 14px;
+  font-size: 14px;
+}
 .chatTab {
   font-size: 11px;
   padding: 3px 9px;
   border: 0;
   border-radius: 2px;
-  background: #abdead;
-  color: #3d3d3c;
+  background: rgb(124, 217, 143);
+  color: rgb(0,0,0);
   cursor: pointer;
 }
-.chatTab.active { background: #74cd5c; color: #3d3d3c; }
-/* Spanner/wrench for chat settings at start of chat per user — was margin-left auto (end), now start */
+.chatTab.active { background: rgb(48, 204, 48); color: rgb(0,0,0); }
+.chatTab.semi-selected { background: rgb(124, 217, 143); }
+/* Spanner/wrench for chat settings — original #settingsBtn 34x30 bg rgb(227,121,85) fa-wrench 13x14 black at left10 bottom987 */
 #chatWrench {
-  background: none;
+  width: 34px;
+  height: 30px;
+  background: rgb(227, 121, 85);
   border: 0;
+  border-radius: 2px;
   cursor: pointer;
   font-size: 14px;
-  padding: 2px 4px;
-  color: #ccc;
+  color: rgb(0,0,0);
   display: inline-flex;
   align-items: center;
+  justify-content: center;
 }
 #chatInputRow { display: flex; gap: 4px; align-items: center; }
 #chatInput {
   flex: 1;
-  background: #979796;
+  background: rgb(68, 68, 68);
   border: 0;
   border-radius: 1px;
   color: #fff;
   height: 30px;
-  padding: 0 8px;
+  padding: 4px 8px;
   font-family: 'Aller Bold', 'Segoe UI', Ubuntu, sans-serif;
   font-size: 14px;
   outline: none;
@@ -363,15 +401,23 @@
 }
 #chatInput:focus { opacity: 1; }
 #chatInput::placeholder { color: #6e6e6d; opacity: 1; }
+/* Original: emojiBtn 30x30 bg rgba(68,68,68,0.5) with 20x20 img, commandsBtn same */
 #chatEmoji, #chatHelpBtn {
   width: 30px;
   height: 30px;
   border: 0;
   border-radius: 2px;
-  background: rgba(0, 0, 0, 0.25);
+  background: rgba(68, 68, 68, 0.5);
   color: #ffd668;
   cursor: pointer;
   font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#chatEmoji img, #chatHelpBtn img {
+  width: 20px;
+  height: 20px;
 }
 #chatCmdPanel {
   position: absolute;
