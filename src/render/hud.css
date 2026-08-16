@@ -182,7 +182,7 @@
   gap: 8px;
   align-items: flex-start;
 }
-/* Friends btn exact from live original: div.btn.friends#btnFriends right 110px w36 h40.9 bg rgb(55,55,55) with i.fa-users fa-lg margin-top 8px w20 h14 color 181,185,192 font 18.66 content \f0c0 */
+/* Friends btn exact from live: #btnFriends x1472 y10 w36 h41 right220 absolute bg 55,55,55 with i.fa-users w20 h14 color 238,238,238 font 18.66 margin-top8 content f0c0 */
 #friendsBtn {
   width: 36px;
   height: 40.9062px;
@@ -194,6 +194,7 @@
   position: relative;
   text-align: center;
   box-sizing: border-box;
+  flex-shrink: 0;
 }
 #friendsBtn i.fa-users {
   display: inline-block;
@@ -201,12 +202,13 @@
   font-size: 18.6667px;
   width: 20px;
   height: 14px;
-  color: rgb(181, 185, 192);
+  color: rgb(238, 238, 238);
+  line-height: 14px;
 }
-/* Exact FA rule from your snippet */
+/* Exact FA rule per your snippet — users group icon */
 .fa-group:before, .fa-users:before {
   content: "\f0c0";
-  font-family: FontAwesome, sans-serif;
+  font-family: FontAwesome, "Font Awesome", sans-serif;
 }
 
 /* Top menu/FPS exact from live original: fpsBox 155x44 bg rgba(0,0,0,0.65) absolute top6 left198, FPS/Ping table + mass2chat margin-left80 top-44, FPS color rgb(34,221,34) orange 255,170,68, etc */
