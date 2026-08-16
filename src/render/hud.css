@@ -182,33 +182,63 @@
   gap: 8px;
   align-items: flex-start;
 }
-/* Friends btn exact from live: #btnFriends x1472 y10 w36 h41 right220 absolute bg 55,55,55 with i.fa-users w20 h14 color 238,238,238 font 18.66 margin-top8 content f0c0 */
-#friendsBtn {
-  width: 36px;
-  height: 40.9062px;
-  border: 0;
-  border-radius: 4px;
-  background: rgb(55, 55, 55);
-  cursor: pointer;
-  display: block;
-  position: relative;
-  text-align: center;
+/* Friendlist exact HTML/CSS you provided: outer btn friends #btnFriends right110px */
+#btnFriends {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  color: #B5B9C0;
+  font-family: "Aller Bold", sans-serif;
   box-sizing: border-box;
-  flex-shrink: 0;
-}
-#friendsBtn i.fa-users {
   display: inline-block;
+  margin-bottom: 0;
+  font-size: 14px;
+  font-weight: normal;
+  line-height: 1.42857143;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: middle;
+  touch-action: manipulation;
+  cursor: pointer;
+  user-select: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  transition: color .2s;
+  position: absolute;
+  top: 10px;
+  background: #373737;
+  padding: 7px;
+  z-index: 135;
+  opacity: .7;
+  transform: scale(.7);
+  transform-origin: right top;
+  right: 110px;
+  width: 36px;
+  height: auto;
+}
+#btnFriends i.fa-users {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  color: #B5B9C0;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
+  display: inline-block;
+  font: normal normal normal 14px/1 FontAwesome;
+  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+  font-size: 1.33333333em;
+  line-height: .75em;
+  vertical-align: -15%;
   margin-top: 8px;
-  font-size: 18.6667px;
   width: 20px;
   height: 14px;
-  color: rgb(238, 238, 238);
-  line-height: 14px;
 }
-/* Exact FA rule per your snippet — users group icon */
+/* Legacy hidden */
+#friendsBtn { display: none; }
 .fa-group:before, .fa-users:before {
   content: "\f0c0";
-  font-family: FontAwesome, "Font Awesome", sans-serif;
 }
 
 /* Top menu/FPS exact from live original: fpsBox 155x44 bg rgba(0,0,0,0.65) absolute top6 left198, FPS/Ping table + mass2chat margin-left80 top-44, FPS color rgb(34,221,34) orange 255,170,68, etc */
