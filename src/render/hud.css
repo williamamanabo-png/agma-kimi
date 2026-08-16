@@ -310,10 +310,10 @@
 }
 #leaderboardList li .lbCrown { margin-left: 5px; font-size: 11px; vertical-align: middle; }
 
-/* Chat — original has custom scrollbar #chtScrollbar 12x244 track rgba(0,0,0,0.1) thumb 10x144 bg rgb(252,114,0) orange, canvas 601x244, input 400x30 bg rgb(68,68,68) */
+/* Chat — original canvas 601x244 input 400x30 bg 68,68,68, scrollbar 12x244 thumb #fc7200 — replica intentionally bigger 550x244 per user request */
 #chatBox {
   position: absolute;
-  left: 52px; /* 12 + 34 wrench + 6 gap = start after spanner */
+  left: 12px;
   bottom: 12px;
   width: 550px;
   color: #ddd;
@@ -329,8 +329,9 @@
   height: 0;
 }
 #chatStatus { color: var(--accent-green); margin-bottom: 3px; text-shadow: 0 1px 2px #000; }
+/* Original #chtCanvas 601x244 no bg — transparent over game, scrollbar custom */
 #chatLog {
-  height: 244px; /* original #chtCanvas 601x244 — bigger per user request */
+  height: 244px;
   overflow-y: auto;
   overflow-x: hidden;
   margin-bottom: 4px;
@@ -341,7 +342,7 @@
   font-size: 14px;
   text-shadow: 0 1px 2px rgba(0,0,0,0.6);
   padding: 2px 6px 2px 2px;
-  background: rgba(0,0,0,0.15);
+  background: rgba(0,0,0,0);
   border-radius: 2px;
   scrollbar-width: thin;
   scrollbar-color: rgb(252,114,0) rgba(0,0,0,0.1);
@@ -385,11 +386,8 @@
 }
 .chatTab.active { background: rgb(48, 204, 48); color: rgb(0,0,0); }
 .chatTab.semi-selected { background: rgb(124, 217, 143); }
-/* Spanner/wrench — original #settingsBtn 34x30 bg rgb(227,121,85) fa-wrench 13x14 black at left10 bottom987, at start (leftmost) of chat */
+/* Spanner/wrench — original #settingsBtn 34x30 bg rgb(227,121,85) fa-wrench 13x14 black at left10 bottom987, at start of chat input row */
 #settingsBtn {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
   width: 34px;
   height: 30px;
   background: rgb(227, 121, 85);
@@ -398,10 +396,10 @@
   cursor: pointer;
   font-size: 14px;
   color: rgb(0,0,0);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  z-index: 25;
+  flex-shrink: 0;
 }
 #settingsBtn i, #settingsBtn span {
   width: 13px;
@@ -409,11 +407,17 @@
   font-size: 14px;
   display: inline-block;
 }
-/* Legacy chatWrench now hidden - replaced by settingsBtn at true start */
+/* Chat input row: spanner at start + input 400 + emoji 30 + commands 30 with gap4 */
+#chatInputRow #settingsBtn {
+  order: -1; /* ensure spanner first */
+}
+/* Legacy chatWrench hidden */
 #chatWrench { display: none; }
+/* Original #chtbox 400x30 bg 68,68,68 padding4, input row gap4 */
 #chatInputRow { display: flex; gap: 4px; align-items: center; }
 #chatInput {
-  flex: 1;
+  width: 400px;
+  flex: none;
   background: rgb(68, 68, 68);
   border: 0;
   border-radius: 1px;
