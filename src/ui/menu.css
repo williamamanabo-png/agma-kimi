@@ -134,7 +134,7 @@
   cursor: pointer;
   box-sizing: border-box;
 }
-/* TECH_SPEC R1: Skins 68px circle rgba(30,33,40,.9) gold text, ? 62px orange #ff9800 30px glyph */
+/* Skins 68px circle rgba(30,33,40,.9) gold text — per TECH_SPEC */
 .circleBtn {
   width: 68px;
   height: 68px;
@@ -148,14 +148,24 @@
   justify-self: center;
   box-sizing: border-box;
 }
+/* ? button exact from live original CDP 9224: w58 h58 bg rgba(46,49,56,0.43) radius 50% color rgb(246,146,45) margin 18px 0 0, icon 50px question-circle */
 .qBtn {
-  width: 62px;
-  height: 62px;
-  font-size: 30px;
-  color: #ff9800;
-  background: linear-gradient(180deg, #f2a13b, #e0820f);
-  border: 1px solid rgba(0,0,0,0.35);
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 0px solid rgb(34,35,40);
+  background: rgba(46,49,56,0.43);
+  color: rgb(246,146,45);
+  font-size: 50px;
+  padding: 0px;
+  margin: 18px 0px 0px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
   box-sizing: border-box;
+  line-height: 1;
+  text-align: center;
 }
 #shopRow { display: flex; gap: 8px; width: 100%; margin: 0; }
 /* real site: pure image buttons, no text; grow slightly on hover */
