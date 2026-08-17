@@ -2,7 +2,6 @@
 #hud { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
 #hud[hidden] { display: none; }
 #hud > * { pointer-events: auto; }
-
 #statsLeft {
   position: absolute;
   top: 5px;
@@ -12,7 +11,6 @@
   gap: 2px;
   color: #111;
 }
-/* real agma: single blue box, level number stacked over the "menu" caption */
 #levelBadgeRow { display: flex; flex-direction: column; gap: 0; align-items: stretch; text-align: center; width: 94px; transform: translateY(-4px); }
 #menuReturnBtn {
   order: 2;
@@ -26,7 +24,6 @@
   font-size: 10px;
   cursor: pointer;
 }
-/* "☰ menu" is one text node: the ☰ glyph takes the extracted 16px, the menu caption stays 10px */
 #menuReturnBtn::first-letter { font-size: 16px; }
 #levelBadge {
   order: 1;
@@ -40,7 +37,6 @@
   padding: 2px 5px;
   font-size: 16px;
 }
-/* real agma: wide gold coin bar beside the level box */
 #xpLine {
   position: relative;
   display: inline-flex;
@@ -62,7 +58,6 @@
   box-shadow: 0 0 5px #f5c207;
   padding: 0 4px 0 1px;
 }
-/* dark xp-percent strip the real agma shows directly above the gold bar */
 #xpLine::before {
   content: "";
   position: absolute;
@@ -80,7 +75,6 @@
 .coinIcon { font-size: 16px; margin-left: -10px; z-index: 1; }
 #xpLine #coinCount { position: relative; z-index: 1; }
 #xpLine #coinCount { flex: 1; text-align: center; }
-/* mass kept but low-prominence: small text tucked beside the gold bar, like real agma */
 #massLabel {
   position: absolute;
   top: 66px;
@@ -90,11 +84,34 @@
   font-weight: 700;
   color: #626262;
 }
-/* Hud.js toggles .hidden (class, not the attribute) when the player is dead */
 #massLabel.hidden { display: none; }
-
-/* Daily Challenge card (real agma: transparent grey wash over the game) */
-/* Daily Challenge exact from live original CDP 9224: w311 h195 bg rgba(12,18,35,0.57) top105 left10 padding6 12 8, border 2px solid rgba(0,163,255,0.5), header yellow #fdde00 */
+.innerBoxDashboard2 {
+  margin-top: 2px;
+  width: 40%;
+  max-width: 200px;
+  height: 100px;
+  opacity: 1.0;
+  float: left;
+  padding: 10px;
+  margin-left: -20px;
+  pointer-events: none;
+  position: relative;
+  z-index: 100;
+  background: transparent;
+  border-radius: 2px;
+}
+#dailyChallengeShade {
+  position: absolute;
+  top: 105px;
+  left: 10px;
+  width: 311.352px;
+  height: 195px;
+  z-index: 34;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 3px;
+  pointer-events: none;
+  box-sizing: border-box;
+}
 #dailyChallenge {
   position: absolute;
   top: 105px;
@@ -172,8 +189,6 @@
   transition: background 0.15s ease;
 }
 #dcCheck:hover { background: rgba(70, 74, 94, 0.8); }
-
-/* top-right: friends icon + leaderboard */
 #topRight {
   position: absolute;
   top: 12px;
@@ -182,7 +197,6 @@
   gap: 8px;
   align-items: flex-start;
 }
-/* Friendlist exact HTML/CSS you provided: outer btn friends #btnFriends right110px */
 #btnFriends {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
@@ -211,13 +225,11 @@
   opacity: .7;
   transform: scale(.7);
   transform-origin: right top;
-  right: 110px;
+  right: 220px;
   width: 36px;
   height: auto;
 }
 #btnFriends i.fa-users {
-  -webkit-text-size-adjust: 100%;
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
   color: #B5B9C0;
   text-align: center;
   white-space: nowrap;
@@ -235,49 +247,47 @@
   width: 20px;
   height: 14px;
 }
-/* Legacy hidden */
 #friendsBtn { display: none; }
 .fa-group:before, .fa-users:before {
   content: "\f0c0";
 }
-
-/* Top menu/FPS exact from live original: fpsBox 155x44 bg rgba(0,0,0,0.65) absolute top6 left198, FPS/Ping table + mass2chat margin-left80 top-44, FPS color rgb(34,221,34) orange 255,170,68, etc */
 #statsTop {
   position: absolute;
-  top: 6px;
-  left: 198px;
+  top: 5px;
+  left: 230px;
   display: block;
   background: transparent;
-  width: 235px;
-  min-width: 235px;
+  width: 155.016px;
+  min-width: 155.016px;
   height: 44px;
   min-height: 44px;
   box-sizing: border-box;
   overflow: visible;
+  pointer-events: auto;
 }
-/* FPS container bigger per user — increase from 44px to 60px to prevent clipping */
 #fpsBox {
-  width: 180px;
-  height: 60px;
+  width: 155.016px;
+  height: 44px;
   background: rgba(0, 0, 0, 0.65);
   color: rgb(221,221,221);
   font-size: 12px;
   display: block;
   position: relative;
-  padding: 4px;
+  top: 0;
+  left: 0;
+  padding: 0px;
+  margin: 0px;
   box-sizing: border-box;
   overflow: visible;
+  border: 0px none;
 }
 #statsTop #fpsValue, #statsTop #pingValue, #statsTop #topMassValue, #statsTop #cellCountValue { font-size: 14px; font-weight: 700; }
-/* DOM order FPS,Ping,TopMass,Cells -> visual rows [FPS,TopMass]/[Ping,Cells] */
 #statsTop > span:nth-child(1) { order: 1; }
 #statsTop > span:nth-child(3) { order: 2; }
 #statsTop > span:nth-child(2) { order: 3; }
 #statsTop > span:nth-child(4) { order: 4; }
 #statsTop #fpsValue, #statsTop #pingValue, #statsTop #topMassValue { color: #69da4a; }
 #statsTop #cellCountValue { color: #ff4444; }
-
-/* spectate hint banner (hidden by default; Hud.setSpectate toggles it) */
 #spectateBanner {
   position: absolute;
   top: 2px;
@@ -290,15 +300,13 @@
   pointer-events: none;
 }
 #spectateBanner[hidden] { display: none; }
-
-/* real agma: semi-transparent dark card behind the leaderboard */
 #leaderboard {
   width: 200px;
   box-sizing: border-box;
   padding: 10px 14px;
   color: #eee;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
-  background: rgba(0, 0, 0, 0.52);
+  background: rgba(0, 0, 0, 0.70);
   border-radius: 10px;
 }
 #leaderboardTitle {
@@ -311,7 +319,6 @@
   align-items: center;
   gap: 8px;
 }
-/* real agma: small dark circle with a colorful swirl (logo mark) left of the title */
 .lbIcon {
   flex: 0 0 auto;
   width: 20px;
@@ -333,42 +340,21 @@
   overflow: hidden;
   white-space: nowrap;
   font-weight: 700;
+  color: #fff;
 }
 #leaderboardList li .nm { overflow: hidden; text-overflow: ellipsis; max-width: 130px; vertical-align: middle; }
-#leaderboardList li.me { color: #ff6d8d; font-weight: 700; }
-/* role/status badge rendered inline right after the name (real agma style):
-   👑 crown for #1, small colored circle badge for the others */
-#leaderboardList li .lbDot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  margin-left: 6px;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
-  vertical-align: middle;
-}
+#leaderboardList li.me { color: #fff; font-weight: 700; }
+#leaderboardList li .lbDot { display: none; }
 #leaderboardList li .lbCrown { margin-left: 5px; font-size: 11px; vertical-align: middle; }
-
-/* Chat — original canvas 601x244 input 400x30 bg 68,68,68, scrollbar 12x244 thumb #fc7200 — replica intentionally bigger 550x244 per user request */
 #chatBox {
   position: absolute;
   left: 12px;
   bottom: 12px;
-  width: 550px;
+  width: 420px;
   color: #ddd;
   font-size: 12px;
 }
-/* spanner/settings button at very start per original #settingsBtn 34x30 bg rgb(227,121,85) */
-#chatBox::before {
-  content: "";
-  position: absolute;
-  left: -2px;
-  bottom: 0;
-  width: 0;
-  height: 0;
-}
 #chatStatus { color: var(--accent-green); margin-bottom: 3px; text-shadow: 0 1px 2px #000; }
-/* Original #chtCanvas 601x244 no bg — transparent over game, scrollbar custom */
 #chatLog {
   height: 244px;
   overflow-y: auto;
@@ -394,7 +380,6 @@
 #chatLog .agma { color: #5cb85c; }
 #chatLog .nmPink { color: #ff6d8d; font-weight: 700; }
 #chatLog .nmBlue { color: #9fc5e8; font-weight: 700; }
-/* Chat tabs exact from live original: Public bg rgb(48,204,48) selected, Party/Private rgb(124,217,143), eye #chtDim 22x22 bg rgb(238,221,68) fa-eye black */
 #chatTabsRow { display: flex; gap: 4px; align-items: center; margin-bottom: 4px; }
 .chatEye {
   width: 22px;
@@ -409,23 +394,25 @@
   font-size: 14px;
   cursor: pointer;
 }
-.chatEye i {
-  width: 14px;
-  height: 14px;
-  font-size: 14px;
-}
 .chatTab {
   font-size: 11px;
-  padding: 3px 9px;
+  padding: 0 4px;
   border: 0;
   border-radius: 2px;
-  background: rgb(124, 217, 143);
-  color: rgb(0,0,0);
+  background: #555;
+  color: #000;
   cursor: pointer;
+  height: 22px;
+  min-width: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  opacity: 0.65;
+  margin: 0 4px 0 0;
 }
-.chatTab.active { background: rgb(48, 204, 48); color: rgb(0,0,0); }
-.chatTab.semi-selected { background: rgb(124, 217, 143); }
-/* Spanner container exact from live: w34 h30 bg 227,121,85 border 2px solid 227,121,85 radius 10px 1px 5px 1px (only two round corners per user) */
+.chatTab.active { background: #30cc30; color: #000; opacity: 0.9; }
+.chatTab.semi-selected { background: #7cd98f; opacity: 0.75; }
+.chatTab:hover { opacity: 0.85; }
+.chatTab.active:hover, .chatTab.semi-selected:hover { opacity: 1; }
 #settingsBtn {
   width: 34px;
   height: 30px;
@@ -446,24 +433,12 @@
   padding: 0px;
   overflow: visible;
 }
-#settingsBtn i, #settingsBtn span {
-  width: 13px;
-  height: 14px;
-  font-size: 14px;
-  display: inline-block;
-}
-/* Chat input row: spanner at start + input 400 + emoji 30 + commands 30 with gap4 */
-#chatInputRow #settingsBtn {
-  order: -1; /* ensure spanner first */
-}
-/* Legacy chatWrench hidden */
 #chatWrench { display: none; }
-/* Original #chtbox 400x30 bg 68,68,68 padding4, input row gap4 */
 #chatInputRow { display: flex; gap: 4px; align-items: center; }
 #chatInput {
   width: 400px;
   flex: none;
-  background: rgb(68, 68, 68);
+  background: #444;
   border: 0;
   border-radius: 1px;
   color: #fff;
@@ -472,12 +447,11 @@
   font-family: 'Aller Bold', 'Segoe UI', Ubuntu, sans-serif;
   font-size: 14px;
   outline: none;
-  opacity: 1;
+  opacity: 0.5;
   transition: opacity 0.4s ease-in-out;
 }
 #chatInput:focus { opacity: 1; }
 #chatInput::placeholder { color: #6e6e6d; opacity: 1; }
-/* Original: emojiBtn 30x30 bg rgba(68,68,68,0.5) with 20x20 img, commandsBtn same */
 #chatEmoji, #chatHelpBtn {
   width: 30px;
   height: 30px;
@@ -491,39 +465,13 @@
   align-items: center;
   justify-content: center;
 }
-#chatEmoji img, #chatHelpBtn img {
-  width: 20px;
-  height: 20px;
-}
-#chatCmdPanel {
-  position: absolute;
-  bottom: 70px;
-  left: 0;
-  width: 320px;
-  max-height: 260px;
-  overflow-y: auto;
-  background: rgba(10, 10, 12, 0.92);
-  border: 1px solid #333;
-  border-radius: 8px;
-  padding: 10px;
-  z-index: 5;
-}
-#chatCmdPanel .cmdHeader { color: #ffd79b; font-weight: 700; margin: 6px 0 4px; }
-#chatCmdPanel table { width: 100%; border-collapse: collapse; }
-#chatCmdPanel td { padding: 2px 6px; font-size: 11px; }
-#chatCmdPanel kbd { background: #222; border-radius: 3px; padding: 1px 5px; color: #73ffd0; }
-
-
 #minimap {
   position: absolute;
   right: 12px;
   bottom: 12px;
-  /* real minimap is much more transparent; the canvas grid lines drawn on
-     top live in Hud.js (Agent scope there), only the container wash is here */
   background: rgba(0, 0, 0, 0.35);
   border-radius: 8px;
 }
-
 #deathOverlay {
   position: absolute;
   inset: 0;
@@ -543,134 +491,28 @@
   color: var(--text-bright);
   min-width: 320px;
 }
-#deathCard h1 { color: var(--accent-pink); margin-bottom: 18px; letter-spacing: 3px; font-size: 28px; }
-
-/* level badge + xp bar row (agma dashboard style) */
-#dsLevelRow { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
-#dsLevelBadge {
-  flex: 0 0 auto;
-  background: var(--accent-blue);
-  color: #06222f;
-  font-weight: 700;
-  font-size: 15px;
-  padding: 5px 12px;
-  border-radius: 8px;
-}
-#dsXpWrap { flex: 1; display: flex; align-items: center; gap: 8px; }
-#dsXpBarWrap {
-  flex: 1;
-  height: 14px;
-  background: #1a1a1e;
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 7px;
-  overflow: hidden;
-}
-#dsXpBar {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, #2f9be8, #64c9ff);
-  transition: width 0.5s ease-out;
-}
-#dsXpPct { font-size: 11px; color: #9aa0a8; min-width: 30px; text-align: right; }
-
-#deathStatsGrid { margin-bottom: 20px; min-width: 240px; }
-.dsRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 5px 4px;
-  font-size: 14px;
-  color: var(--text);
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-}
-.dsRow b { color: var(--text-bright); }
-.dsRow span { display: flex; align-items: center; gap: 8px; }
-.dsIcon { width: 20px; height: 20px; }
-
-/* bottom row of icon buttons (agma dashboard style) */
-#deathBtns { display: flex; gap: 14px; justify-content: center; align-items: center; }
-#deathBtns button {
-  width: 52px;
-  height: 52px;
-  border: 0;
-  border-radius: 10px;
-  background: rgba(255,255,255,0.10);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  transition: background 0.15s ease, transform 0.1s ease;
-}
-#deathBtns button:hover { background: rgba(255,255,255,0.18); transform: translateY(-1px); }
-#deathBtns button img { width: 34px; height: 34px; pointer-events: none; }
-#deathBtns .dsIconBtn:disabled { opacity: 0.45; cursor: default; }
-#deathBtns .dsIconBtn:disabled:hover { background: rgba(255,255,255,0.10); transform: none; }
-#respawnBtn {
-  background: var(--accent-green);
-  box-shadow: 0 2px 10px rgba(90, 220, 120, 0.35);
-}
-#respawnBtn:hover { background: #4fd06f; }
-#deathMenuBtn { background: rgba(255,255,255,0.10); }
-
-/* emoji popover */
-#chatEmojiPanel {
-  position: absolute;
-  bottom: 74px;
-  right: 0;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 3px;
-  background: rgba(10, 10, 12, 0.92);
-  border: 1px solid #333;
-  border-radius: 8px;
-  padding: 8px;
-  z-index: 6;
-}
-#chatEmojiPanel[hidden] { display: none; }
-.emojiBtn {
-  background: none;
-  border: 0;
-  font-size: 17px;
-  cursor: pointer;
-  padding: 2px;
-  border-radius: 4px;
-}
-.emojiBtn:hover { background: rgba(255,255,255,0.12); }
-
-/* mass pulse */
-@keyframes massPulseKF {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.12); }
-  100% { transform: scale(1); }
-}
-#massLabel { display: inline-block; }
-.massPulse { animation: massPulseKF 0.22s ease-out; }
-
-/* leaderboard: slide-in for new rows (real agma rows are all white; #1 gets a crown icon) */
-#leaderboardList li.first { color: #fff; }
-@keyframes lbSlideIn {
-  from { transform: translateX(14px); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
-}
-#leaderboardList li.lbNew { animation: lbSlideIn 0.25s ease-out; }
-
-/* daily challenge progress bar transition */
-#dcBar { transition: width 0.4s ease-out; }
-
-/* mobile menu mode: the real agma mobile menu shows ONLY the center panel —
-   hide the in-game HUD furniture that would overlap it */
+body.menu-mode #actionBar,
+body.menu-mode #massLabel { display: none; }
 @media (max-width: 980px) {
   body.menu-mode #topRight,
   body.menu-mode #statsTop,
   body.menu-mode #minimap,
   body.menu-mode #chatBox { display: none; }
   body.menu-mode #statsLeft { transform: scale(0.8); transform-origin: top left; }
-  /* dailyChallenge visible in menu per original challengeInfoBox top105 left10 */
-  body.menu-mode #dailyChallenge { display: block; }
+  body.menu-mode #dailyChallengeShade {
+  position: absolute;
+  top: 105px;
+  left: 10px;
+  width: 311.352px;
+  height: 195px;
+  z-index: 34;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 3px;
+  pointer-events: none;
+  box-sizing: border-box;
 }
-
-/* spectate banner (real agma: thin top-center strip in spectate mode) */
+#dailyChallenge { display: block; }
+}
 #spectateBanner {
   position: absolute;
   top: 44px;
@@ -686,8 +528,6 @@
   z-index: 22;
 }
 #spectateBanner[hidden] { display: none; }
-
-/* spectate minions/bots buttons (real agma: small green pills below the banner) */
 #spectateBtns {
   position: absolute;
   top: 86px;

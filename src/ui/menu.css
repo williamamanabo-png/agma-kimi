@@ -1,23 +1,41 @@
 /* ============ Menu (real agma: 3 translucent panels over the LIVE game) ============ */
-/* Menu exact: original container 1170 at left279, panels 390 each, login 279 main 669 server 1059 — after removal keep main center 669 server right 1059 */
 #menu {
-  pointer-events: none;
-  position: absolute;
+  pointer-events: auto;
+  position: fixed;
   inset: 0;
-  z-index: 10;
+  z-index: 30;
   display: flex;
   gap: 0px;
   justify-content: flex-start;
   align-items: flex-start;
-  padding: 74px 0 0 279px;
-  width: 1440px;
+  padding: 111px 0 0 0;
+  width: 100vw;
+  height: 100vh;
+  min-width: 100vw;
+  min-height: 100vh;
   box-sizing: border-box;
   overflow-y: auto;
   overflow-x: hidden;
+  background: transparent;
 }
+.menuDim {
+  position: fixed;
+  background: rgba(0, 0, 0, 0.37);
+  pointer-events: none;
+  z-index: 0;
+}
+#menuDimTop { top:0; left:0; right:0; height:111px; }
+#menuDimLeft { top:111px; left:0; width:190px; bottom:0; background: rgba(0, 0, 0, 0.37); }
+#menuDimLoginMainGap { top:111px; left:542px; width:2px; height:590px; }
+#menuDimMid { top:111px; left:896px; width:29px; height:590px; }
+#menuDimRight { top:111px; left:1278px; right:0; bottom:0; }
+#menuDimBelowServer { top:651px; left:925px; width:353px; height:50px; }
+#menuDimBottom { top:701px; left:0; right:0; bottom:0; }
+#menu > .menu-panel { position: relative; z-index: 1; pointer-events: auto; }
+.menuDim { position: fixed !important; z-index: 0 !important; pointer-events: none !important; }
+#menuLogo { position: absolute !important; z-index: 1; pointer-events: auto; }
 #menu[hidden] { display: none; }
 #menu.menu-fadeout { opacity: 0; }
-
 #menuLogo {
   position: absolute;
   top: 6px;
@@ -27,11 +45,10 @@
   image-rendering: auto;
   filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.6));
 }
-
 .menu-panel {
   position: relative;
-  width: 390px;
-  min-height: 0;
+  width: 352px;
+  min-height: 560px;
   background: rgba(22,25,30,0.78);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 6px;
@@ -42,23 +59,35 @@
   flex-shrink: 0;
   flex-grow: 0;
 }
-/* After login removal: leave empty 390px where login was, main center at 669, server right at 1059 */
+#loginPanel {
+  margin-left: 190px;
+  min-height: 590px;
+  height: 590px;
+  width: 352px;
+  background: rgba(22,25,30,0.78);
+}
 #mainPanel {
-  margin-left: 390px;
+  margin-left: 2px;
+  min-height: 590px;
+  height: 590px;
+  width: 352px;
+  background: rgba(22,25,30,0.78);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  margin-top: 0;
 }
 #serverPanel {
-  margin-left: 0px;
+  margin-left: 29px;
+  min-height: 540px;
+  height: 540px;
+  width: 353px;
+  background: rgba(22,25,30,0.78);
 }
-
-
-/* INTENTIONAL CUT: loginPanel removed per SETUP.md — visual-only non-functional, guest play works.
-   Per web-craft Scope Guidance: OK to cut whole routes that don't break main path; cut everywhere including PRD and entry points.
-   See SETUP.md ## Intentional Scope Cuts for justification. No orphaned nav, no dead links. */
-
-/* tab rows */
+#menu { background: transparent; }
 .tabRow { display: flex; gap: 4px; margin-bottom: 12px; }
 .tabRow.three .mTab { flex: 1; }
-/* server-panel tabs: grey gradient pill (#45484f -> #3a3d44) with inset shadow */
 .mTab {
   flex: 1;
   background: #2f3138;
@@ -71,24 +100,10 @@
   border-radius: 10px;
 }
 .mTab.active { background: linear-gradient(180deg, #525764, #45484f); color: #ff9800; font-weight: 700; }
-
-/* center / main panel: real agma is a 590px-tall column — top cluster
-   (nick, PLAY/spectate, shop) then bottom cluster (news, social, footer) */
-#mainPanel {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-self: flex-start;
-  height: 607px; /* real panel 224..1431 */
-  min-height: 0;
-  margin-top: 0;
-}
-
-/* 3×3 control grid per TECH_SPEC R1: 315px wide cols 1fr 1fr 76px rows 38/38/48 gap 10/8 */
 #menuGrid {
   display: grid;
   grid-template-columns: 1fr 1fr 76px;
-  grid-template-rows: 38px 38px 48px; /* TECH_SPEC exact */
+  grid-template-rows: 38px 38px 48px;
   gap: 10px 8px;
   width: 315px;
   margin: 24px auto 8px;
@@ -102,8 +117,6 @@
 #howToBtn { grid-column: 3; grid-row: 2 / 4; align-self: start; justify-self: center; margin-top: 2px; }
 #shopRow { grid-column: 1 / 3; grid-row: 3; display: flex; gap: 8px; width: 100%; margin: 0; align-self: start; }
 #shopBtn, #vipBtn { flex: 1; height: 48px; }
-
-/* Exact from original live via CDP 9224: #nick w 254.398px h 38px margin -7px 0 7px padding 6px 12px */
 #nick {
   width: 254px;
   height: 38px;
@@ -119,7 +132,6 @@
   outline: none;
   box-sizing: border-box;
 }
-/* real .playgame2: flat orange, yellow uppercase label — original h38 w127 */
 .playBtn {
   width: 100%;
   height: 38px;
@@ -136,7 +148,6 @@
   box-sizing: border-box;
 }
 .playBtn:hover { filter: brightness(1.1); }
-/* real .spec2: flat darker orange, inline beside PLAY — h38 w122 */
 .spectBtn {
   width: 100%;
   height: 38px;
@@ -148,7 +159,6 @@
   cursor: pointer;
   box-sizing: border-box;
 }
-/* Skins 68px circle rgba(30,33,40,.9) gold text — per TECH_SPEC */
 .circleBtn {
   width: 68px;
   height: 68px;
@@ -162,14 +172,13 @@
   justify-self: center;
   box-sizing: border-box;
 }
-/* ? button double-circle: outer greyish 58px, inner orangish 42px with ? centered — avoid transform (Chrome pseudo transform bug) use 8px offset for inner, flex for ? */
 .qBtn {
   position: relative;
   width: 58px;
   height: 58px;
   border-radius: 50%;
   border: 0px solid rgb(34,35,40);
-  background: rgba(46,49,56,0.43);
+  background: rgba(46, 49, 56, 0.43);
   color: rgb(246,146,45);
   padding: 0px;
   margin: 18px 0px 0px;
@@ -183,15 +192,16 @@
 .qBtn::before {
   content: "";
   position: absolute;
-  top: 8px; /* (58-42)/2 = 8 centered without transform */
+  top: 8px;
   left: 8px;
   display: block;
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: rgb(246,146,45);
+  background: rgb(246, 146, 45);
   border: 2px solid rgba(0,0,0,0.25);
   box-sizing: border-box;
+  z-index: 0;
 }
 .qBtn::after {
   content: "?";
@@ -204,40 +214,7 @@
   z-index: 1;
   text-shadow: 0 1px 2px rgba(0,0,0,0.35);
 }
-/* inner orangish circle centered — display block needed for transform */
-.qBtn::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: block;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: rgb(246,146,45);
-  border: 2px solid rgba(0,0,0,0.25);
-  box-sizing: border-box;
-  transform: translate(-50%, -50%);
-  -webkit-transform: translate(-50%, -50%);
-}
-/* ? centered inside inner circle — white 26px 900 */
-.qBtn::after {
-  content: "?";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: block;
-  font-size: 26px;
-  font-weight: 900;
-  color: #fff;
-  line-height: 1;
-  z-index: 1;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.35);
-  transform: translate(-50%, -50%);
-  -webkit-transform: translate(-50%, -50%);
-}
 #shopRow { display: flex; gap: 8px; width: 100%; margin: 0; }
-/* real site: pure image buttons, no text; grow slightly on hover */
 .shopBtn,
 .goldBtn {
   flex: 1;
@@ -253,13 +230,13 @@
 .goldBtn:hover { transform: scale(1.15); }
 #menuNews {
   margin-top: auto;
-  margin: auto auto 0; /* pinned to panel bottom like the real tall center panel */
+  margin: auto auto 0;
   width: 100%;
   padding: 8px 10px;
   border: 1px solid rgba(245, 200, 7, 0.35);
   border-radius: 6px;
-  background: rgba(191, 131, 61, 0.55); /* measured #bf833d amber, translucent */
-  box-shadow: 0 0 8px rgba(245, 200, 7, 0.3); /* real gold glow */
+  background: rgba(191, 131, 61, 0.55);
+  box-shadow: 0 0 8px rgba(245, 200, 7, 0.3);
   color: #fff3dd;
   font-size: 12px;
   text-align: left;
@@ -267,7 +244,6 @@
   box-sizing: border-box;
 }
 .newsMore { float: right; color: #ffd79b; font-weight: 700; margin-left: 8px; }
-/* real social icons: pure image glyphs on the panel, no colored chips */
 #socialRow { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
 #socialRow .soc { width: 38px; height: 38px; }
 .soc {
@@ -284,9 +260,9 @@
   border: 0;
 }
 .soc svg { width: 34px; height: 34px; }
-.soc-yt svg { fill: #c3352e; } /* real: brighter YT red */
-.soc-dc svg { fill: #7383c6; } /* measured */
-.soc-fb svg { fill: #526a9d; } /* measured */
+.soc-yt svg { fill: #c3352e; }
+.soc-dc svg { fill: #7383c6; }
+.soc-fb svg { fill: #526a9d; }
 .soc-ig svg { stroke: #c13584; }
 .soc-tt svg { fill: #eeeeee; }
 #menuFooter {
@@ -296,12 +272,10 @@
   font-size: 12px;
   color: #8a8e96;
 }
-
-/* server panel */
 #regionTabs { display: flex; gap: 4px; margin-bottom: 8px; }
 .regionTab {
   flex: 1;
-  background: #1f2126; /* measured inactive region tab */
+  background: #1f2126;
   border: 1px solid rgba(255, 255, 255, 0.05);
   color: #b5b9c0;
   padding: 7px 0;
@@ -309,20 +283,19 @@
   cursor: pointer;
   border-radius: 4px;
 }
-.regionTab.active { background: #2c2c2c; color: #fff; font-weight: 400; } /* measured active bg; real label not bold */
-#serverTable { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.15; } /* real glyphs ~21px @2x */
+.regionTab.active { background: #2c2c2c; color: #fff; font-weight: 400; }
+#serverTable { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.15; }
 #serverTable th {
   text-align: left;
-  color: #36c8ff; /* measured header blue */
+  color: #36c8ff;
   padding: 4px 6px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   font-weight: 700;
 }
-#serverTable td { padding: 3px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); color: #c9cdd4; font-size: 13px; line-height: 1.15; } /* real row pitch ~27px @1x */
+#serverTable td { padding: 3px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); color: #c9cdd4; font-size: 13px; line-height: 1.15; }
 #serverTable tbody tr { cursor: pointer; }
 #serverTable tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
-#serverTable tbody tr.active { background: #e17232; color: #fff; } /* measured #d37842 over #999998 */
-/* hiscores: User | Level header + ranked list, top 3 rows highlighted gold */
+#serverTable tbody tr.active { background: #e17232; color: #fff; }
 .hisHead {
   display: flex;
   justify-content: space-between;
@@ -344,8 +317,6 @@
 .hisList li:nth-child(2)::before { content: "🥈 "; }
 .hisList li:nth-child(3)::before { content: "🥉 "; }
 .hisNote { margin-top: 10px; font-size: 11px; font-style: italic; color: #8b8b8b; }
-
-/* settings: grouped toggle rows + controls key table */
 .setGroup {
   margin: 12px 0 2px;
   color: #64c9ff;
@@ -378,8 +349,6 @@
   font-weight: 700;
   color: #ffd700;
 }
-
-/* skins modal */
 #skinsModal {
   position: fixed;
   inset: 0;
@@ -440,41 +409,8 @@
   background: #222;
 }
 .skin.selected { border-color: #ff9800; }
-.skin-tab-pager {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 8px 0 10px;
-  padding: 6px 0;
-  border-bottom: 1px solid rgba(255, 166, 0, 0.22);
-}
-.pagerBtn {
-  min-width: 64px;
-  border-radius: 7px;
-  border: 1px solid rgba(255, 166, 0, 0.45);
-  padding: 4px 12px;
-  background: linear-gradient(180deg, #2e3443 0%, #202632 100%);
-  color: #ffd79b;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.pagerBtn:disabled { opacity: 0.45; cursor: not-allowed; }
-#skinPageLabel { color: #ffcc80; font-weight: 700; font-size: 12px; }
-.skin-subcategory {
-  font-size: 12px;
-  color: #888;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  text-align: center;
-}
-
-/* menu mode: hide in-game-only HUD pieces (real menu shows stats/lb/minimap/chat only) */
 body.menu-mode #actionBar,
 body.menu-mode #massLabel { display: none; }
-
-/* mobile nav buttons (real site: green Login / blue Servers under the shop row) */
 #mobileNav { display: none; gap: 8px; width: 88%; margin: 12px auto 0; }
 #mobileNav button {
   flex: 1;
@@ -487,8 +423,6 @@ body.menu-mode #massLabel { display: none; }
   cursor: pointer;
 }
 .mobServer { background: #2196f3; }
-
-/* mobile: stack panels — login removed, only server panel toggles */
 @media (max-width: 980px) {
   #menu { flex-direction: column; align-items: center; gap: 14px; padding-top: 110px; overflow-y: auto; }
   .menu-panel { width: min(340px, 92vw); min-height: 0; }
@@ -497,3 +431,14 @@ body.menu-mode #massLabel { display: none; }
   #menu.mobile-show-server #mobileNav { display: none; }
   #mobileNav { display: flex; }
 }
+#loginPanel .tabRow.loginTabs,
+#loginForm, #regForm {
+  background: rgba(34, 35, 40, 0.91);
+  border-radius: 6px;
+}
+#loginPanel .tabRow.loginTabs { background: #101014; }
+#loginPanel .tabRow.loginTabs .mTab { background: #131318; color: #b5b9c0; }
+#loginPanel .tabRow.loginTabs .mTab.active { background: #1c1e24; color: #fff; }
+#loginPanel input { background: #222328; color: #fff; }
+#loginPanel .orangeBtn { background-color: #e25e13; color: #fff; }
+#shoutout { background: rgba(40, 40, 40, 0.85); }

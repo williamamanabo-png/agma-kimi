@@ -4,349 +4,69 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Agma.io - A free multiplayer MMO game</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
   <canvas id="canvas"></canvas>
-
-  <!-- ===== In-game HUD ===== -->
   <div id="hud" hidden>
-    <div id="statsLeft" style="display:flex; gap:2px; align-items:flex-start;">
-      <div id="levelTopLeft" style="width:30%; max-width:60px; float:left; line-height:33px;">
-        <div class="user-level-wrapper">
-          <p id="level2" class="user-level" style="height:50px; cursor:pointer; margin:0 0 10px; padding:5px; border:2px solid rgb(71,75,86); background:linear-gradient(rgb(85,146,227) 50%, rgb(73,133,214) 50%); color:#fff; font-size:25px; text-align:center; box-sizing:border-box;" onclick="topLeftClick();"><span id="levelBadge">1</span><span style="display:block; font-size:10px; position:relative; max-height:24px; top:-14px; color:#f4c912; text-decoration:overline;">menu</span></p>
-        </div>
-      </div>
-      <div id="coinsTopLeft" class="lowerCoins cTopBar" style="float:left; width:60%; min-width:calc(70% - 10px); margin-left:2px; cursor:pointer; width:130px; height:24px;" data-toggle="modal" data-target=".bs-example-modal-lg8">
-        <img class="dash-coin dcTopBar" style="position:absolute; z-index:105; margin-top:2px; width:23px; margin-left:2px;" src="/img/coinShop.png" alt="coin">
-        <div class="progress" style="width:100%; margin-top:-1px; height:24px; background:rgba(0,0,0,0.35); border-radius:2px; overflow:hidden;">
-          <div class="progress-bar-coins" role="progressbar" style="padding-left:25px; padding-right:25px; white-space:pre; overflow:visible; border:1px solid rgb(222,125,0); text-shadow:0 2px 2px rgb(254,255,0); background:linear-gradient(rgb(250,199,11) 50%, rgb(245,200,7) 50%); color:#fff; font-size:12px; text-align:center; line-height:22px; box-sizing:border-box;"><span id="coinCount">0</span></div>
-        </div>
-      </div>
-      <div id="massLabel" style="display:none;">Mass: <span id="massValue">0</span></div>
-      <button id="menuReturnBtn" hidden>menu</button>
-    </div>
-
-    <div id="statsTop">
-      <div id="fpsBox" style="background:rgba(0,0,0,0.65); position:relative; top:0; left:0; width:155px; height:44px; padding:0; display:block; box-sizing:border-box;">
-        <table>
-          <tbody>
-            <tr><td>FPS:</td><td id="fps" style="font-size:14px; padding-left:4px; color:rgb(255,170,68);"><span id="fpsValue">60</span></td></tr>
-            <tr><td>Ping:</td><td id="ping" style="font-size:14px; padding-left:4px;"><span id="pingValue" style="color:#2d2;">12<span style="font-size:12px;">ms</span></span></td></tr>
-          </tbody>
-        </table>
-        <table style="margin-left:80px; margin-top:-44px; display:block; padding:2px 5px;" id="mass2chat">
-          <tbody><tr><td>Top Mass:</td><td id="topMass" style="font-size:14px; padding-left:4px; color:rgb(34,221,34);"><span id="topMassValue">0</span></td></tr>
-          <tr><td>Cells:</td><td id="cellsAmount" style="font-size:14px; padding-left:4px; color:rgb(255,68,68);"><span id="cellCountValue">0</span></td></tr>
-        </tbody></table>
-      </div>
-    </div>
-  </div>
-
-  <!-- Daily Challenge exact from live: #challengeInfoBox 311x195 bg rgba(12,18,35,0.57) top105 left10, header yellow #fdde00 with #challengeDifficulty absolute top14 left20 w38 h24 cstar.png 19x20 x2 — visible in menu and game per original -->
-  <div id="dailyChallenge">
-      <div id="dcHeader" class="challenge-header"><div id="challengeDifficulty" style="position:absolute; top:14px; left:20px; width:38px; height:24px; display:block;"><img src="/img/cstar.png" width="19" height="20" alt="star"><img src="/img/cstar.png" width="19" height="20" alt="star"></div><span class="dcTitle" style="color:rgb(253,222,0);">Daily Challenge</span><span id="dcCollapse">‹</span></div>
-      <div id="dcTask">Teleport through a portal 20 times</div>
-      <div id="dcProgress">Progress:</div>
-      <div id="dcMidRow">
-        <b id="dcCount">0/20</b>
-        <span id="dcTimer"><img src="/img/icons/time-played_lo.png" width="20" height="20" alt="time">14h 17m</span>
-        <span id="dcRewards">
-          <span class="dcR dcStar"><img class="chall-inv" src="/img/icons/star.png" style="width:35px;height:35px;" alt="star">+1</span>
-          <span class="dcR dcCoin"><img class="chall-inv" src="/img/icons/sp.png" style="width:35px;height:35px;" alt="sp">+1</span>
-          <span class="dcR dcXp"><img class="chall-inv" src="/img/icons/xp_icon.png" style="width:35px;height:35px;" alt="xp">+2%</span>
-        </span>
-      </div>
-      <div id="dcPct">0%</div>
-      <div id="dcBarWrap"><div id="dcBar"></div></div>
-      <button id="dcCheck">Check Reward</button>
-    </div>
-
-    <div class="btn friends" id="btnFriends" style="right:110px;">
-      <i class="fa fa-users fa-lg" style="margin-top:8px;"></i>
-    </div>
-    <div id="topRight">
-      <button id="friendsBtn" hidden></button>
-      <button id="progressBtn" title="Progress">
-        <img src="/img/icons/challenge-icon.png" width="26" height="26" alt="Progress">
-      </button>
-      <div id="leaderboard">
-        <div id="leaderboardTitle"><span class="lbIcon">●</span> Leaderboard</div>
-        <ol id="leaderboardList"></ol>
-      </div>
-    </div>
-
-    <div id="chatBox">
-      <div id="chatStatus">Agma.io : Connected to server EU | CRAZY 2 Dynamic Map</div>
-      <div id="chatLog"></div>
-      <div id="chatTabsRow">
-        <button id="chatDim" class="chatEye" title="Toggle chat dimmed"><span>👁</span></button>
-        <button class="chatTab active" data-tab="public">Public</button>
-        <button class="chatTab" data-tab="party">Party</button>
-        <button class="chatTab" data-tab="private">Private</button>
-      </div>
-      <div id="chatInputRow">
-        <button id="settingsBtn" class="btn-circle settings ingame" title="Chat settings"><span style="font-size:14px;">🔧</span></button>
-        <input id="chatInput" type="text" placeholder="Press Enter To Chat" maxlength="80" />
-        <button id="chatEmoji" title="Emoji"><img src="/emotes/svg/1f642.svg" alt="emoji" width="20" height="20"></button>
-        <button id="chatHelpBtn" title="Chat commands"><img src="/emotes/svg/2753.svg" alt="commands" width="20" height="20"></button>
-      </div>
-      <div id="chatCmdPanel" hidden>
-        <p class="cmdHeader">Chat Commands</p>
-        <table>
-          <tr><td><kbd>/help</kbd></td><td>Show list of commands</td></tr>
-          <tr><td><kbd>/claim</kbd></td><td>Claim free coins every day</td></tr>
-          <tr><td><kbd>/level</kbd></td><td>Shout your level in the game</td></tr>
-          <tr><td><kbd>/rank</kbd></td><td>Shout your rank in the game</td></tr>
-          <tr><td><kbd>/hours</kbd></td><td>Shout total time spent online</td></tr>
-          <tr><td><kbd>/stats</kbd></td><td>Shout your battleroyale stats</td></tr>
-          <tr><td><kbd>/coins</kbd></td><td>Shout your coins in the game</td></tr>
-          <tr><td><kbd>/pm username</kbd></td><td>Private message a friend</td></tr>
-          <tr><td><kbd>/party message</kbd></td><td>Message all party members</td></tr>
-          <tr><td><kbd>/ping</kbd></td><td>Show your ping</td></tr>
-          <tr><td><kbd>/fps</kbd></td><td>Show your FPS</td></tr>
-        </table>
-        <p class="cmdHeader">Dances</p>
-        <table>
-          <tr><td><kbd>/spin</kbd></td><td>Spin your cells</td></tr>
-          <tr><td><kbd>/shake</kbd></td><td>Shake your cells</td></tr>
-        </table>
-      </div>
-    </div>
-
-    <!-- action bar: skin preview + inventory slots + shop card -->
-    <div id="actionBar">
-      <div id="actionSkin"></div>
-      <button class="abItem" id="abAdd" title="Open shop">＋</button>
-      <div id="abSlots"></div>
-      <button class="abItem" id="abShop" title="Shop"><svg viewBox="0 0 24 24" width="18" height="18" fill="#ffd700" style="vertical-align:-3px"><path d="M7 18a2 2 0 1 0 2 2 2 2 0 0 0-2-2zm10 0a2 2 0 1 0 2 2 2 2 0 0 0-2-2zM7.2 14.6h7.5a2 2 0 0 0 2-1.6L18.6 7H6.2l-.5-2H2v2h2.4l2 7.2-1.2 2.2A1.9 1.9 0 0 0 7 18.4h12v-2H7.4z"/></svg><span class="abCount" id="abShopCount">0</span></button>
-    </div>
-
-    <canvas id="minimap" width="150" height="150"></canvas>
-
-    <div id="spectateBanner" hidden>Press Q to switch spectate mode, or click on a player to spectate</div>
-    <div id="spectateBtns" hidden>
-      <button id="agmaMinionsBtn" type="button">Agma Minions</button>
-      <button id="startBotsBtn" type="button">Start bots</button>
-    </div>
-
-    <div id="deathOverlay" hidden>
-      <div id="deathCard">
-        <h1>K.O.</h1>
-        <div id="dsLevelRow">
-          <span id="dsLevelBadge" title="Level">1</span>
-          <div id="dsXpWrap">
-            <div id="dsXpBarWrap"><div id="dsXpBar"></div></div>
-            <span id="dsXpPct">0%</span>
+    <div style="padding:0px 15px; font-size:17px; font-weight:bold; top:0px; left:0px; width:100%; position:absolute; pointer-events:none; box-sizing:border-box;">
+      <div class="innerBoxDashboard2" style="">
+        <div style="pointer-events:auto;">
+          <div style="width:260px; max-width:260px;">
+            <div id="levelTopLeft" style="width:30%; max-width:60px; float:left; line-height:33px;">
+              <div class="user-level-wrapper">
+                <p id="level2" class="user-level" style="height:30px; cursor:pointer; margin:0; padding:0; border:2px solid rgb(71,75,86); background:linear-gradient(rgb(85,146,227) 50%, rgb(73,133,214) 50%); color:#fff; font-size:25px; text-align:center; line-height:33px; box-sizing:border-box; min-width:60px; min-height:50px;" onclick="topLeftClick();"><span id="levelBadge" style="display:block; line-height:33px; font-size:25px;">0</span><span style="display:block; font-size:10px; position:relative; max-height:14px; top:0; color:#f4c912; text-decoration:overline; line-height:10px; margin-top:-8px;">menu</span></p>
+              </div>
+            </div>
+            <div class="innerRight xpBarTop" style="float:left; width:60%; min-width:130px; max-width:130px; margin-left:2px; margin-bottom:1px; height:0px; overflow:hidden; position:relative; top:0;">
+              <div class="progress" style="border:1px solid #3F51B5; width:100%; height:10px; min-height:10px; margin-top:0; background:rgba(0,0,0,0.25); border-radius:2px; overflow:hidden; min-width:130px; max-width:130px;">
+                <div id="sr-progress-bar" class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width:0%; height:8px; background:linear-gradient(90deg,#2f9be8,#64c9ff);"><span class="sr-only exp-bar" style="position:relative; font-size:10px; color:#fff;">0%</span></div>
+              </div>
+            </div>
+            <div id="coinsTopLeft" class="lowerCoins cTopBar" data-toggle="modal" data-target=".bs-example-modal-lg8" style="cursor:pointer; float:left; width:60%; min-width:130px; max-width:130px; margin-left:2px; height:24px; position:relative; top:1px; clear:right;">
+              <img class="dash-coin dcTopBar" style="position:absolute; z-index:105; margin-top:2px; width:23px; margin-left:2px;" src="/img/coinShop.png" alt="coin">
+              <div class="progress" style="width:100%; margin-top:-1px; height:24px; background:rgba(0,0,0,0.25); border-radius:2px; overflow:hidden; min-width:130px;">
+                <div class="progress-bar-coins" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="padding-left:25px; padding-right:25px; white-space:pre; overflow:visible; border:1px solid rgb(222,125,0); text-shadow:rgb(254,255,0) 0px 2px 2px; background:linear-gradient(rgb(241,194,74) 50%, rgb(243,204,80) 50%); box-shadow:none; height:100%; top:5px; width:100%; border-radius:1px; font-size:12px; line-height:20px; color:#fff; text-align:center; text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000; box-sizing:border-box;"><span id="coinCount">0</span></div>
+              </div>
+            </div>
           </div>
         </div>
-        <div id="deathStatsGrid">
-          <div class="dsRow"><span><img class="dsIcon" src="/img/svg/time_played.svg" alt="" /> Time played</span><b id="dsTime">0:00</b></div>
-          <div class="dsRow"><span><img class="dsIcon" src="/img/svg/rank.svg" alt="" /> Your rank</span><b id="dsRank">#–</b></div>
-          <div class="dsRow"><span>Mass eaten</span><b id="dsMass">0</b></div>
-          <div class="dsRow"><span>Cells eaten</span><b id="dsCells">0</b></div>
-          <div class="dsRow"><span>Coins earned</span><b id="dsCoins">0</b></div>
-        </div>
-        <div id="deathBtns">
-          <button id="deathMenuBtn" title="Back to menu"><img src="/img/svg/logout_user.svg" alt="Menu" /></button>
-          <button id="dsWheelBtn" class="dsIconBtn" title="Wheel of Fortune" disabled><img src="/img/svg/wheel.svg" alt="Wheel" /></button>
-          <button id="dsFriendsBtn" class="dsIconBtn" title="Friendlist" disabled><img src="/img/svg/friendlist_icon.svg" alt="Friends" /></button>
-          <button id="respawnBtn" title="Respawn"><img src="/img/svg/user_respawn.svg" alt="Respawn" /></button>
-        </div>
+      </div>
+    </div>
+    <div id="massLabel" style="display:none;">Mass: <span id="massValue">0</span></div>
+    <button id="menuReturnBtn" hidden>menu</button>
+    <div id="statsTop" style="position:absolute; top:5px; left:230px; width:155.016px; height:44px; pointer-events:auto;">
+      <div id="fpsBox" style="width:155.016px; height:44px; background:rgba(0,0,0,0.65); color:rgb(221,221,221); font-size:12px; display:block; position:relative; top:0; left:0; padding:2px 4px; margin:0; box-sizing:border-box; overflow:visible; border:0 none;">
+        <table style="border-collapse:collapse; font-size:12px; position:absolute; left:2px; top:2px; width:80px;"><tbody><tr><td style="padding:0 2px;">FPS:</td><td id="fps" style="font-size:14px; padding-left:4px; color:rgb(34,221,34);"><span id="fpsValue">63</span></td></tr><tr><td style="padding:0 2px;">Ping:</td><td id="ping" style="font-size:14px; padding-left:4px;"><span id="pingValue" style="color:#2d2;">17<span style="font-size:12px;">ms</span></span></td></tr></tbody></table>
+        <table style="position:absolute; left:88px; top:2px; width:100px; height:40px; padding:2px 5px; border-collapse:collapse; font-size:12px; box-sizing:border-box;" id="mass2chat"><tbody><tr><td style="padding:0 2px;">Top Mass:</td><td id="topMass" style="font-size:14px; padding-left:4px; color:rgb(34,221,34);"><span id="topMassValue">0</span></td></tr><tr><td style="padding:0 2px;">Cells:</td><td id="cellsAmount" style="font-size:14px; padding-left:4px; color:rgb(255,68,68);"><span id="cellCountValue">0</span></td></tr></tbody></table>
       </div>
     </div>
   </div>
-
-  <!-- ===== Menu: now 2 panels (main | server) — login/register removed deliberately, see SETUP.md === -->
-  <div id="menu">
-    <img id="menuLogo" src="/img/agmalogo_a.png" alt="Agma.io" />
-
-    <!-- CENTER: main panel (nick -> PLAY/spectate -> circles -> shop) -->
-    <section id="mainPanel" class="menu-panel">
-      <div id="menuGrid">
-        <input id="nick" type="text" placeholder="Nickname" maxlength="24" />
-        <button id="skinsBtn" class="circleBtn" title="Skins">Skins</button>
-        <button id="playBtn" class="playBtn">Play</button>
-        <button id="spectateBtn" class="spectBtn" title="Spectate">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="#ffeb2f"><path d="M12 5c-5 0-9.3 3-11 7 1.7 4 6 7 11 7s9.3-3 11-7c-1.7-4-6-7-11-7zm0 11.5A4.5 4.5 0 1 1 16.5 12 4.5 4.5 0 0 1 12 16.5zm0-7.2A2.7 2.7 0 1 0 14.7 12 2.7 2.7 0 0 0 12 9.3z"/></svg>
-        </button>
-        <button id="howToBtn" class="circleBtn qBtn" title="How to play">?</button>
-        <div id="shopRow">
-          <button id="shopBtn" class="shopBtn" aria-label="SHOP"></button>
-          <button id="vipBtn" class="goldBtn" aria-label="Become a Gold Member"></button>
-        </div>
-      </div>
-
-      <div id="menuNews">
-        <span class="newsMore">Click to see more</span>
-        16 Feb 2026: FPS++, Mobile+, Secret World &amp; Steal Pows,Bots
-      </div>
-
-      <div id="mobileNav">
-        <button id="mobileServerBtn" class="mobServer">Servers</button>
-      </div>
-
-      <div id="socialRow">
-        <span class="soc soc-yt" title="YouTube"><svg viewBox="0 0 24 24" width="16" height="16" fill="#fff"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.28 5 12 5 12 5s-6.28 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.76 1.77C5.72 19 12 19 12 19s6.28 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg></span>
-        <span class="soc soc-dc" title="Discord"><svg viewBox="0 0 24 24" width="16" height="16" fill="#fff"><path d="M19.3 5.3A16 16 0 0 0 15.4 4l-.5 1a14.7 14.7 0 0 0-5.8 0L8.6 4a16 16 0 0 0-3.9 1.3A17.3 17.3 0 0 0 2.6 18a16 16 0 0 0 4.9 2.5l1-1.6a10 10 0 0 1-1.6-.8l.4-.3a11.3 11.3 0 0 0 9.4 0l.4.3-1.6.8 1 1.6a16 16 0 0 0 4.9-2.5 17.3 17.3 0 0 0-2.1-12.7zM9.7 15.3c-.9 0-1.7-.9-1.7-1.9s.8-1.9 1.7-1.9 1.8.9 1.7 1.9c0 1-.8 1.9-1.7 1.9zm4.6 0c-.9 0-1.7-.9-1.7-1.9s.8-1.9 1.7-1.9 1.8.9 1.7 1.9c0 1-.8 1.9-1.7 1.9z"/></svg></span>
-        <span class="soc soc-fb" title="Facebook"><svg viewBox="0 0 24 24" width="16" height="16" fill="#fff"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9a17 17 0 0 0-2-.1c-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7z"/></svg></span>
-        <span class="soc soc-ig" title="Instagram"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r="1.1" fill="#fff" stroke="none"/></svg></span>
-        <span class="soc soc-tt" title="TikTok"><svg viewBox="0 0 24 24" width="16" height="16" fill="#fff"><path d="M16.6 3c.4 1.9 1.7 3.4 3.9 3.6v2.9c-1.5 0-2.9-.5-3.9-1.3v5.9A5.9 5.9 0 1 1 10.7 8v3.1a2.9 2.9 0 1 0 2.9 2.9V3z"/></svg></span>
-      </div>
-
-      <div id="menuFooter">
-        <span>FAQ?/Help</span><span>Terms</span><span>Privacy ⚙</span>
-      </div>
-    </section>
-
-    <!-- RIGHT: server panel -->
-    <section id="serverPanel" class="menu-panel">
-      <div class="tabRow three">
-        <button class="mTab active" data-stab="servers">Servers</button>
-        <button class="mTab" data-stab="hiscores">Hiscores</button>
-        <button class="mTab" data-stab="settings">Settings</button>
-      </div>
-
-      <div id="serverTabPage">
-        <div id="regionTabs">
-          <button class="regionTab active" data-region="europe">Europe</button>
-          <button class="regionTab" data-region="na">North America</button>
-          <button class="regionTab" data-region="asia">Asia</button>
-        </div>
-        <table id="serverTable">
-          <thead>
-            <tr><th>Server</th><th>Players</th><th>Game Mode</th></tr>
-          </thead>
-          <tbody id="serverList"></tbody>
-        </table>
-      </div>
-
-      <div id="hiscoresPage" hidden>
-        <div class="hisHead"><span>User</span><span>Level</span></div>
-        <ol class="hisList">
-          <li><b class="hisName">SURAJ</b> <span class="hisLvl">Lvl 212</span></li>
-          <li><b class="hisName">kimorley</b> <span class="hisLvl">Lvl 187</span></li>
-          <li><b class="hisName">Swlfyy</b> <span class="hisLvl">Lvl 174</span></li>
-          <li><b class="hisName">Temprix</b> <span class="hisLvl">Lvl 163</span></li>
-          <li><b class="hisName">lektro</b> <span class="hisLvl">Lvl 151</span></li>
-          <li><b class="hisName">Magical</b> <span class="hisLvl">Lvl 142</span></li>
-          <li><b class="hisName">brewery</b> <span class="hisLvl">Lvl 135</span></li>
-          <li><b class="hisName">Geldy</b> <span class="hisLvl">Lvl 128</span></li>
-          <li><b class="hisName">deniz</b> <span class="hisLvl">Lvl 121</span></li>
-          <li><b class="hisName">Nom nom</b> <span class="hisLvl">Lvl 114</span></li>
-        </ol>
-        <p class="hisNote">Inactive users past 4 months are not shown</p>
-      </div>
-
-      <div id="settingsPage" hidden>
-        <p class="setGroup">Visual</p>
-        <label class="setRow"><input type="checkbox" data-setting="showNames" checked /> Show names</label>
-        <label class="setRow"><input type="checkbox" data-setting="showMass" checked /> Show mass</label>
-        <label class="setRow"><input type="checkbox" data-setting="showGrid" checked /> Show grid / map borders</label>
-        <label class="setRow"><input type="checkbox" data-setting="showSkins" checked /> Show skins</label>
-        <label class="setRow"><input type="checkbox" data-setting="showMinimap" checked /> Show minimap</label>
-        <label class="setRow"><input type="checkbox" data-setting="transparentVirus" /> Transparent viruses</label>
-        <label class="setRow"><input type="checkbox" data-setting="darkTheme" /> Dark theme</label>
-        <p class="setGroup">Performance</p>
-        <label class="setRow"><input type="checkbox" data-setting="lowGraphics" /> Low graphics / performance</label>
-        <label class="setRow"><input type="checkbox" data-setting="animations" checked /> Animations</label>
-        <label class="setRow"><input type="checkbox" data-setting="showFps" checked /> Show FPS / ping</label>
-        <p class="setGroup">Controls</p>
-        <div class="keyTable">
-          <div class="keyRow"><span>Split</span><kbd>SPACE</kbd></div>
-          <div class="keyRow"><span>Feed</span><kbd>W</kbd></div>
-          <div class="keyRow"><span>Autosplit</span><kbd>Z</kbd></div>
-          <div class="keyRow"><span>Double split</span><kbd>D</kbd></div>
-          <div class="keyRow"><span>Triple split</span><kbd>T</kbd></div>
-          <div class="keyRow"><span>Freeze cell</span><kbd>F</kbd></div>
-          <div class="keyRow"><span>Recombine</span><kbd>E</kbd></div>
-          <div class="keyRow"><span>2x Speed</span><kbd>S</kbd></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Skins modal -->
-    <div id="skinsModal" hidden>
-      <div id="skinsCard">
-        <button id="skinsClose">✕</button>
-        <nav id="skinTabs">
-          <button class="skinTab active" data-cat="free">Free</button>
-          <button class="skinTab" data-cat="level">Level</button>
-          <button class="skinTab" data-cat="buy">Buy</button>
-          <button class="skinTab" data-cat="gold">Gold</button>
-          <button class="skinTab" data-cat="custom">Custom</button>
-        </nav>
-        <div id="skinGrid"></div>
-        <div class="skin-tab-pager">
-          <button id="skinPrev" class="pagerBtn">Prev</button>
-          <span id="skinPageLabel">Page 1 / 1</span>
-          <button id="skinNext" class="pagerBtn">Next</button>
-        </div>
-        <div class="skin-subcategory" id="skinSubcat">Popular</div>
-      </div>
+  <div id="dailyChallengeShade" style="position:absolute; top:105px; left:10px; width:311.352px; height:195px; background:rgba(0, 0, 0, 0.05); z-index:34; border-radius:3px; pointer-events:none;"></div>
+  <div id="challengeInfoBox" class="slide-box visible" style="position:absolute; top:105px; left:10px; width:311.352px; height:195px; background-color: rgba(12, 18, 35, 0.57); transform:scale(1); visibility:hidden; pointer-events:none; z-index:33; border:2px solid rgba(0,163,255,0.5); box-sizing:border-box; padding:6px 12px 8px;"></div>
+  <div id="dailyChallenge" class="slide-box visible" style="background-color: rgba(12, 18, 35, 0.57); top:105px; left:10px; width:311.352px; height:195px; transform:scale(1);">
+    <div id="challengeInfoContent" class="text-content">
+      <div id="dcHeader" class="challenge-header" style="color:#fdde00;"><div style="position:absolute; top:14px; left:20px;" id="challengeDifficulty"><img src="/img/cstar.png" width="19" height="20" alt="cstar"><img src="/img/cstar.png" width="19" height="20" alt="cstar"><img src="/img/cstar.png" width="19" height="20" alt="cstar"></div>Daily Challenge</div>
+      <p id="challengeDescription" class="minionDescription" style="color:#37a4ff;">Drop 15 gold blocks in the map (buy them from the shop)</p>
+      <div style="width:100%;display:flex;margin-top:3px;"><div style="width:33%;"><span id="challengeProgress">0</span>/<span id="challengeGoal" style="color:white;">15</span><img id="challengeGoalIcon" alt=""></div><div style="width:40%;"><span><img src="/img/icons/time-played_lo.png" style="width:20px; height:20px; vertical-align:middle;" alt="time"><span id="challengeTimeLeft">8h 33m </span></span></div><div id="chall-rewards-box" style="display:flex;align-items:center;justify-content:start;width:33%;margin:0 auto;margin-left:10px;margin-bottom:8px;margin-top:-15px;margin-right:15px;"><p class="chall-c-rewards" style="margin-right:5px;"><img class="chall-inv" style="width:35px;height:35px;" src="/img/icons/star.png" alt="star"><span class="chall-numb-box chall-reward-stars" style="margin-left:3px;font-size:14px;">+3</span></p><p class="chall-c-rewards" style="margin-right:3px;"><img class="chall-inv" style="width:35px;height:35px;" src="/img/icons/sp.png" alt="sp"><span class="sora-points chall-numb-box chall-reward-spoints" style="font-size:14px;margin-left:3px;">+30</span></p><p class="chall-c-rewards"><img class="chall-inv" style="width:35px;height:35px;" src="/img/icons/xp_icon.png" alt="xp"><span class="mystery-keys chall-numb-box chall-reward-xp" style="margin-left:18px;font-size:14px;">+2%</span></p></div></div>
+      <div class="progress"><div id="dcBar" class="progress-bar-challenge" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width:0%;"><span class="sr-only challenge-bar" style="position:relative;top:-5px;">0%</span></div></div>
+      <span id="dcCount" hidden>0/15</span><span id="dcTimer" hidden>8h 33m</span>
     </div>
+    <div id="challengeInfoControls" class="box-controls"><button id="dcCheck" class="agma-updates challenges-modal-btn">Check Reward</button><div id="challengeInfoCollapse" class="collapse-btn" onclick="this.parentElement.parentElement.classList.toggle('collapsed'); return false;"><i class="fa fa-caret-left"></i></div></div>
   </div>
-
-  <!-- ===== Shop modal ===== -->
-  <div id="shopModal" hidden>
-    <div id="shopCard">
-      <button id="shopClose">✕</button>
-      <div id="shopHeader">
-        <img id="shopTitle" src="/img/shop_03-min.png" alt="Shop">
-        <nav id="shopTabs">
-          <button class="shopTab active" data-shop="general">🎒 General</button>
-          <button class="shopTab" data-shop="skins">👕 Skins</button>
-          <button class="shopTab" data-shop="wearables">🎩 Wearables</button>
-          <button class="shopTab" data-shop="abilities">⚡ Abilities</button>
-          <button class="shopTab" data-shop="minions">🤖 Minions/Bots</button>
-          <button class="shopTab" data-shop="coins">🪙 Coins</button>
-        </nav>
-      </div>
-      <div id="shopBody">
-        <aside id="shopLeft">
-          <div id="shopCoinsRow"><span>Coins</span><b id="shopCoinCount">400</b></div>
-          <div id="shopAnnounce">
-            <p class="annTitle">Announcement</p>
-            <div class="annBox">▸ Gold Blocks now drop bonus coins!</div>
-          </div>
-          <div class="shopLeftBtns">
-            <button class="slBtn">Bots</button>
-            <button class="slBtn">Coins</button>
-            <button class="slBtn">Items</button>
-            <button class="slBtn">Gold Membership</button>
-          </div>
-          <div class="shopLeftBtns">
-            <button class="slBtn green">[+1K Coins] Watch Advert</button>
-            <button class="slBtn yellow">[Free Rewards] Invite Friends</button>
-          </div>
-        </aside>
-        <div id="shopItems"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== How to play modal ===== -->
-  <div id="howToModal" hidden>
-    <div id="howToCard">
-      <button id="howToClose">✕</button>
-      <h2>How to play agma.io</h2>
-      <div id="howToLangs">
-        <button class="langBtn active">English</button><button class="langBtn">Spanish</button><button class="langBtn">Italian</button><button class="langBtn">Russian</button><button class="langBtn">Turkish</button><button class="langBtn">Dutch</button><button class="langBtn">Tagalog (Filipino)</button><button class="langBtn">Japanese</button>
-      </div>
-      <p>Agma is a simple multiplayer game (but with very advanced features) where you eat food and other players to grow larger. The purpose of the game is to grow large by eating other smaller cells and dominate the server. As you grow larger, you will reach the leaderboard (top right of your screen). Depending on which server you play on, there are different ways and techniques.</p>
-      <h3 class="htBlue">Controls:</h3>
-      <p>Press <b>SPACE</b> to split your cells. <b>W</b> to feed. You can also hold <b>W</b> or <b>Z</b> to autofeed and autosplit. Use your mouse to control where your cell moves.</p>
-      <h3 class="htGreen">Powerups:</h3>
-      <p>Powerups help you reach the leaderboard, are incredibly satisfying, and make you feel powerful. Powerups will display in the bottom of your screen, in your inventory. If you are a new player, you will not have any powerups, so you will need to either farm them in the game, or collect coins in game and buy them from the shop. As you play, you will level up your account if you are registered and logged in.</p>
-      <h3 class="htPurple">Servers:</h3>
-      <p>The easiest servers to start playing on are "Crazy", and "Selffeed" servers. You will see all the servers in the serverlist on the right side of the menu. Click on a server and you will connect to it. Selffeed servers are easy to play on because you only need to hold W and Z keys on your keyboard at the same time to grow large! Very simple. Once you are large, you can try to split and eat other players, but you must time it correctly or they will eat you first!</p>
-      <h3 class="htGold">Friends:</h3>
-      <p>Agma is great to play with friends and teammates. You can chat, add friends to your friendlist (button located at the top right of the screen, left from the leaderboard), and private chat with friends. You can right click another player's cells in the game OR the player's name in the chat, and select the option "invite to party". You will then be in the same squad/group/party as that player and you can see each other on the map (located at the bottom right), speak privately in the Party chat, and team on the server.</p>
-      <h3 class="htRed">Advanced:</h3>
-      <p>You can also learn more advanced tips, tricks, secrets by reading a know-all agma guide written by our staff member Shade and the agma community.</p>
-    </div>
-  </div>
-
+  <div class="btn friends" id="btnFriends" style="right:220px;"><i class="fa fa-users fa-lg" style="margin-top:8px;"></i></div>
+  <div id="topRight"><button id="friendsBtn" hidden></button><button id="progressBtn" title="Progress" hidden><img src="/img/icons/challenge-icon.png" width="26" height="26" alt="Progress"></button><div id="leaderboard"><div id="leaderboardTitle"><span class="lbIcon">●</span> Leaderboard</div><ol id="leaderboardList"></ol></div></div>
+  <div id="chatBox"><div id="chatStatus">Agma.io : Connected to server EU | CRAZY 2 Dynamic Map</div><div id="chatLog"></div><div id="chatTabsRow"><button id="chatDim" class="chatEye" title="Toggle chat dimmed"><i class="fa fa-eye" style="font-size:14px; color:rgb(0,0,0);"></i></button><button class="chatTab active" data-tab="public">Public</button><button class="chatTab" data-tab="party">Party</button><button class="chatTab" data-tab="private">Private</button></div><div id="chatInputRow"><button id="settingsBtn" class="btn-circle settings ingame" title="Chat settings"><i class="fa fa-wrench" style="font-size:14px; color:rgb(0,0,0);"></i></button><input id="chatInput" type="text" placeholder="Press Enter To Chat" maxlength="80" /><button id="chatEmoji" title="Emoji"><img src="/emotes/svg/1f642.svg" alt="emoji" width="20" height="20"></button><button id="chatHelpBtn" title="Chat commands"><img src="/emotes/svg/2753.svg" alt="commands" width="20" height="20"></button></div></div>
+  <div id="actionBar"><div id="actionSkin"></div><button class="abItem" id="abAdd" title="Open shop">＋</button><div id="abSlots"></div><button class="abItem" id="abShop" title="Shop"><svg viewBox="0 0 24 24" width="18" height="18" fill="#ffd700" style="vertical-align:-3px"><path d="M7 18a2 2 0 1 0 2 2 2 2 0 0 0-2-2zm10 0a2 2 0 1 0 2 2 2 2 0 0 0-2-2zM7.2 14.6h7.5a2 2 0 0 0 2-1.6L18.6 7H6.2l-.5-2H2v2h2.4l2 7.2-1.2 2.2A1.9 1.9 0 0 0 7 18.4h12v-2H7.4z"/></svg><span class="abCount" id="abShopCount">0</span></button></div>
+  <canvas id="minimap" width="150" height="150"></canvas>
+  <div id="spectateBanner" hidden>Press Q to switch spectate mode, or click on a player to spectate</div>
+  <div id="spectateBtns" hidden><button id="agmaMinionsBtn" type="button">Agma Minions</button><button id="startBotsBtn" type="button">Start bots</button></div>
+  <div id="deathOverlay" hidden><div id="deathCard"><h1>K.O.</h1><div id="dsLevelRow"><span id="dsLevelBadge" title="Level">1</span><div id="dsXpWrap"><div id="dsXpBarWrap"><div id="dsXpBar"></div></div><span id="dsXpPct">0%</span></div></div><div id="deathStatsGrid"><div class="dsRow"><span><img class="dsIcon" src="/img/svg/time_played.svg" alt="" /> Time played</span><b id="dsTime">0:00</b></div><div class="dsRow"><span><img class="dsIcon" src="/img/svg/rank.svg" alt="" /> Your rank</span><b id="dsRank">#–</b></div><div class="dsRow"><span>Mass eaten</span><b id="dsMass">0</b></div><div class="dsRow"><span>Cells eaten</span><b id="dsCells">0</b></div><div class="dsRow"><span>Coins earned</span><b id="dsCoins">0</b></div></div><div id="deathBtns"><button id="deathMenuBtn" title="Back to menu"><img src="/img/svg/logout_user.svg" alt="Menu" /></button><button id="dsWheelBtn" class="dsIconBtn" title="Wheel of Fortune" disabled><img src="/img/svg/wheel.svg" alt="Wheel" /></button><button id="dsFriendsBtn" class="dsIconBtn" title="Friendlist" disabled><img src="/img/svg/friendlist_icon.svg" alt="Friends" /></button><button id="respawnBtn" title="Respawn"><img src="/img/svg/user_respawn.svg" alt="Respawn" /></button></div></div></div>
+</div>
+  <div id="menu"><div id="menuDimTop" class="menuDim"></div><div id="menuDimLeft" class="menuDim"></div><div id="menuDimLoginMainGap" class="menuDim"></div><div id="menuDimMid" class="menuDim"></div><div id="menuDimRight" class="menuDim"></div><div id="menuDimBelowServer" class="menuDim"></div><div id="menuDimBottom" class="menuDim"></div><section id="loginPanel" class="menu-panel" style="display:flex; flex-direction:column;"><div class="tabRow loginTabs"><button class="mTab active" id="loginTab">Login</button><button class="mTab" id="regTab">Register</button></div><div id="loginForm"><input id="loginUser" type="text" placeholder="Username" maxlength="20" /><input id="loginPass" type="password" placeholder="Enter password" maxlength="25" /><button id="loginBtn" class="orangeBtn">Login</button><div class="formLinks"><p>Don't have an account? <a href="#" id="regNow">REGISTER NOW</a></p><p>Forgot your password? <a href="#">Click to Reset</a></p></div><div id="guestRow"><button id="guestBtn" class="guestBtn" aria-label="PLAY AS GUEST">play as guest</button></div></div><div id="shoutout">🎉 Random G-Member Shoutout Of the Day:<div style="margin:6px 0 4px;"><span class="giftBox">Boxing</span> <span class="giftMoney">Gift 💰</span></div></div></section><img id="menuLogo" src="/img/agmalogo_a.png" alt="Agma.io" /><section id="mainPanel" class="menu-panel"><div id="menuGrid"><input id="nick" type="text" placeholder="Nickname" maxlength="24" /><button id="skinsBtn" class="circleBtn" title="Skins">Skins</button><button id="playBtn" class="playBtn">Play</button><button id="spectateBtn" class="spectBtn" title="Spectate"><svg viewBox="0 0 24 24" width="22" height="22" fill="#ffeb2f"><path d="M12 5c-5 0-9.3 3-11 7 1.7 4 6 7 11 7s9.3-3 11-7c-1.7-4-6-7-11-7zm0 11.5A4.5 4.5 0 1 1 16.5 12 4.5 4.5 0 0 1 12 16.5zm0-7.2A2.7 2.7 0 1 0 14.7 12 2.7 2.7 0 0 0 12 9.3z"/></svg></button><button id="howToBtn" class="circleBtn qBtn" title="How to play">?</button><div id="shopRow"><button id="shopBtn" class="shopBtn" aria-label="SHOP"></button><button id="vipBtn" class="goldBtn" aria-label="Become a Gold Member"></button></div></div><div id="menuNews"><span class="newsMore">More>></span>✨📜 16 Feb 2026: FPS++, Mobile+, Secret World</div><div id="socialRow"><button class="soc soc-yt" title="YouTube"><svg viewBox="0 0 24 24"><path d="M23 9.7a4 4 0 0 0-2.8-2.8C18 6 12 6 12 6S6 6 3.8 6.9A4 4 0 0 0 1 9.7 41.3 41.3 0 0 0 0 15a41.3 41.3 0 0 0 1 5.3 4 4 0 0 0 2.8 2.8C6 24 12 24 12 24s6 0 8.2-.9A4 4 0 0 0 23 20.3 41.3 41.3 0 0 0 24 15a41.3 41.3 0 0 0-1-5.3zM9.7 18V12l6 3-6 3z"/></svg></button><button class="soc soc-dc" title="Discord"><svg viewBox="0 0 24 24"><path d="M20.3 4.1a17.8 17.8 0 0 0-4.5-1.4c-.2.4-.4.9-.6 1.3a16.5 16.5 0 0 0-5 0 12 12 0 0 0-.6-1.3A17.7 17.7 0 0 0 4 4.1C1.3 8 .4 11.8.6 15.6A18 18 0 0 0 5.9 18c.5-.7.9-1.4 1.3-2.1-.7-.3-1.4-.6-2-1.1l.4-.3c3.8 1.7 7.9 1.7 11.7 0l.4.3c-.6.5-1.3.9-2 1.1.4.7.8 1.4 1.3 2.1a18 18 0 0 0 5.4-2.4c.3-4.4-.7-8.2-2.8-11.5zM8.5 14.3c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg></button><button class="soc soc-fb" title="Facebook"><svg viewBox="0 0 24 24"><path d="M22 12A10 10 0 1 0 10.5 22v-7h-2v-3h2v-2.2c0-2 1.2-3 2.9-3 .9 0 1.7.1 1.7.1v2h-1c-1 0-1.3.6-1.3 1.2V12h2.3l-.4 3h-1.9v7A10 10 0 0 0 22 12z"/></svg></button><button class="soc soc-ig" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></button><button class="soc soc-tt" title="TikTok"><svg viewBox="0 0 24 24"><path d="M19 8.5a6.5 6.5 0 0 1-3.3-1V16a4.8 4.8 0 1 1-4.8-4.8c.3 0 .5 0 .8.1V13a2.2 2.2 0 1 0 .8 1.7V2h2.4a4.1 4.1 0 0 0 3.3 3.3 5.7 5.7 0 0 0 2.8.5V8.5h-2z"/></svg></button></div><div id="menuFooter"><span>FAQ?/Help</span><span>Terms</span><span>Privacy</span></div></section><section id="serverPanel" class="menu-panel"><div class="tabRow three"><button class="mTab">Servers</button><button class="mTab">Hiscores</button><button class="mTab">Settings</button></div><div id="regionTabs"><button class="regionTab active">EU/Crazy</button><button class="regionTab">FFA</button><button class="regionTab">Teams</button><button class="regionTab">Experimental</button></div><table id="serverTable"><thead><tr><th>Name</th><th>Players</th><th>Type</th></tr></thead><tbody id="serverList"></tbody></table><div id="serverTabPage"></div><div id="hiscoresPage" hidden><div class="hisHead"><span>User</span><span>Level</span></div><ol class="hisList"><li><b class="hisName">SURAJ</b> <span class="hisLvl">Lvl 212</span></li><li><b class="hisName">kimorley</b> <span class="hisLvl">Lvl 187</span></li></ol></div><div id="settingsPage" hidden><p class="setGroup">Visual</p><label class="setRow"><input type="checkbox" data-setting="showNames" checked /> Show names</label><label class="setRow"><input type="checkbox" data-setting="showMass" checked /> Show mass</label></div></section><div id="skinsModal" hidden><div id="skinsCard"><button id="skinsClose">✕</button><nav id="skinTabs"><button class="skinTab active" data-cat="free">Free</button><button class="skinTab" data-cat="level">Level</button><button class="skinTab" data-cat="buy">Buy</button><button class="skinTab" data-cat="gold">Gold</button><button class="skinTab" data-cat="custom">Custom</button></nav><div id="skinGrid"></div><div class="skin-tab-pager"><button id="skinPrev" class="pagerBtn">Prev</button><span id="skinPageLabel">Page 1 / 1</span><button id="skinNext" class="pagerBtn">Next</button></div><div class="skin-subcategory" id="skinSubcat">Popular</div></div></div><div id="mobileNav"><button id="mobileServerBtn" class="mobServer">Servers</button></div></div>
+  <div id="shopModal" hidden><div id="shopCard"><button id="shopClose">✕</button><div id="shopHeader"><img id="shopTitle" src="/img/shop_03-min.png" alt="Shop"><nav id="shopTabs"><button class="shopTab active" data-shop="general">🎒 General</button><button class="shopTab" data-shop="skins">👕 Skins</button><button class="shopTab" data-shop="wearables">🎩 Wearables</button><button class="shopTab" data-shop="abilities">⚡ Abilities</button><button class="shopTab" data-shop="minions">🤖 Minions/Bots</button><button class="shopTab" data-shop="coins">🪙 Coins</button></nav></div><div id="shopBody"><aside id="shopLeft"><div id="shopCoinsRow"><span>Coins</span><b id="shopCoinCount">400</b></div><div id="shopAnnounce"><p class="annTitle">Announcement</p><div class="annBox">▸ Gold Blocks now drop bonus coins!</div></div><div class="shopLeftBtns"><button class="slBtn">Bots</button><button class="slBtn">Coins</button><button class="slBtn">Items</button><button class="slBtn">Gold Membership</button></div><div class="shopLeftBtns"><button class="slBtn green">[+1K Coins] Watch Advert</button><button class="slBtn yellow">[Free Rewards] Invite Friends</button></div></aside><div id="shopItems"></div></div></div></div>
+  <div id="howToModal" hidden><div id="howToCard"><button id="howToClose">✕</button><h2>How to play agma.io</h2></div></div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
