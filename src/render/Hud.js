@@ -65,12 +65,12 @@ export class Hud {
   applyLbFidelity() {
     const style = document.createElement('style');
     style.textContent = `
-#leaderboard{padding:0 6px 8px !important;background:rgba(0,0,0,0.47) !important;border-radius:3px !important}
-#leaderboardTitle{font-size:18px !important;gap:7px !important;margin:0 -6px 5px !important;padding:2px 6px 4px !important;background:rgba(16,16,16,0.85);border-radius:3px 3px 0 0}
-.lbIcon{width:21px !important;height:21px !important;box-shadow:0 0 0 1px rgba(0,0,0,0.5) inset}
+#leaderboard{padding:10px 14px !important;background:rgba(0,0,0,0.52) !important;border-radius:10px !important;width:200px !important;box-sizing:border-box !important}
+#leaderboardTitle{font-size:20px !important;gap:8px !important;margin:0 0 8px !important;padding:0 !important;background:transparent !important}
+.lbIcon{width:20px !important;height:20px !important;box-shadow:none !important}
 #leaderboardList{font-size:14px !important}
-#leaderboardList li{padding:2px 2px !important}
-#leaderboardList li.first{color:#ffd34d !important}
+#leaderboardList li{padding:3px 2px !important;color:#fff !important}
+#leaderboardList li.first{color:#fff !important}
 `;
     document.head.appendChild(style);
   }

@@ -323,6 +323,16 @@ howToModal.addEventListener('click', (e) => {
 // eval-harness probe + test hooks (localhost-guarded)
 installProbe({ world, camera });
 
+// Hook for exact map background darkness per task — localhost-guarded
+(function(){
+  const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1' || !!window.__ENABLE_COMPARE_PROBE;
+  if (!isLocal) return;
+  window.__getExactMapBg = function(){
+    return renderer.getExactMapBgLum();
+  };
+  window.__renderer = renderer;
+})();
+
 // ---- Snapshot fidelity hooks (game variant, localhost-guarded) ----
 // Implements __freeze/__unfreeze/__renderSnapshot + __drawFrame/__startLoop + game.setSnapshot
 // per webcraft-fidelity-loop/references/snapshot-fidelity.md and snapshot-hooks.example.js

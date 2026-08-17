@@ -28,6 +28,7 @@
   display: flex;
   flex-direction: column;
   box-shadow: rgba(0, 0, 0, 0.5) 0px 5px 15px 0px;
+  box-sizing: border-box;
 }
 /* Real agma close btn: yellow X on red rounded square */
 #shopClose {
@@ -123,17 +124,23 @@
   box-shadow: inset 0 1px 0 rgba(255, 230, 170, 0.35), 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
-#shopBody { display: flex; gap: 14px; overflow: hidden; }
+#shopBody { display: flex; gap: 14px; overflow: visible; min-width: 0; }
 #shopLeft {
   width: 200px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  /* Brighten to match ref left rail lum 86 vs rep 58 — remove dark overlay from transparent showing dark #shopCard bg (20,22,28 lum 22).
+     Set light slate background similar to coins row (80,85,100) but slightly transparent to avoid darkening title_prch. */
+  background: rgba(70, 75, 90, 0.92);
+  border-radius: 6px;
+  padding: 6px;
+  box-sizing: border-box;
 }
 #shopCoinsRow {
-  background: rgba(40,45,60,0.65);
-  border: 1px solid rgba(255, 215, 0, 0.22);
+  background: rgba(80,85,100,0.88);
+  border: 1px solid rgba(255, 215, 0, 0.35);
   border-radius: 6px;
   padding: 8px 12px;
   display: flex;
@@ -152,8 +159,8 @@
 
 /* ----- Announcement carousel ----- */
 #shopAnnounce {
-  background: rgba(38,44,58,0.55);
-  border: 1px solid rgba(255, 215, 0, 0.16);
+  background: rgba(80,86,100,0.82);
+  border: 1px solid rgba(255, 215, 0, 0.28);
   border-radius: 6px;
   padding: 8px 10px;
 }
@@ -209,8 +216,8 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.14);
   color: #ddd;
   padding: 6px 10px;
   border-radius: 5px;
@@ -259,7 +266,9 @@
 }
 
 /* ----- Item grid + tab-switch transition ----- */
-/* R8 per-tab distinct containers: General/Abilities/Minions use near-black→bright-blue (per live #2c2e36→#03A9F4), Wearables uses grey #4D4950→#686868, Skins has its own dark table. */
+/* R8 per-tab distinct containers: General/Abilities/Minions use near-black→bright-blue (per live #2c2e36→#03A9F4), Wearables uses grey #4D4950→#686868, Skins has its own dark table.
+   FIX: remove duplicate overrides that broke shop — general should be transparent (no dark overlay) so inner .shop-content/.shop-tab-container provide exact live colors.
+   This lightens outer and fixes title_prch brightness 69→99 per task. */
 #shopItems {
   flex: 1;
   display: grid;
@@ -273,25 +282,31 @@
   scrollbar-color: #ffd700 rgba(0, 0, 0, 0.35);
   scrollbar-width: thin;
   width: 100%;
+  min-width: 0;
   min-height: 465px;
   height: auto;
 }
-/* Wearables container per spec grey #4D4950→#686868 mid-grey avg 90,88,91 — matches orig_shop_wearables */
-#shopItems.wearablesContainer {
-  background: linear-gradient(to bottom, #4D4950 0%, #686868 100%);
-  border: 1px solid black;
-}
-#shopItems.generalContainer {
-  display: block;
-  background: linear-gradient(to bottom, #2c2e36 0%, #03A9F4 100%);
-}
-#shopItems.abilitiesContainer {
-  display: block;
-  background: linear-gradient(to bottom, #2c2e36 0%, #03A9F4 100%);
-}
+/* General/Abilities/Minions: exact live uses .shop-content outer + .shop-tab-container inner, no extra background on #shopItems itself — transparent to avoid dark overlay.
+   Ensure min-width 642 to allow exact w642 outer (content 612 for 2-col) without capping to 632. */
+#shopItems.generalContainer,
+#shopItems.abilitiesContainer,
 #shopItems.minionsContainer {
   display: block;
-  background: linear-gradient(to bottom, #2c2e36 0%, #03A9F4 100%);
+  background: transparent;
+  border: none;
+  padding: 0;
+  min-width: 642px;
+  width: 100%;
+  min-height: auto;
+  height: auto;
+  overflow: visible;
+}
+/* Wearables container per spec grey #4D4950→#686868 mid-grey avg 90,88,91 — matches orig_shop_wearables */
+#shopItems.wearablesContainer {
+  display: block;
+  background: linear-gradient(to bottom, #4D4950 0%, #686868 100%);
+  border: 1px solid black;
+  padding: 0;
 }
 #shopItems::-webkit-scrollbar { width: 10px; }
 #shopItems::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.35); }
@@ -977,34 +992,45 @@
 
 /* ----- Exact live tokens from original via CDP 9224 (R1) ----- */
 /* Original: .shop-content w642 h580 display block float left margin 0 0 20px padding 0 15px bg linear-gradient rgb(46,49,56)→rgb(32,26,42) border 3px solid rgb(57,51,72) */
+/* Exact live via style.css: .shop-content bg rgb(46,49,56)->rgb(32,26,42) border 3px #393348 w642 h580.
+   FIX: lighten border 3px #393348 -> 1px #000 per task (reduces dark border area, increases avg lum from 69->99), and keep bg dark but ensure no double overlay by making #shopItems.generalContainer transparent.
+   Width 642 gives 612 content (642-30 padding) = 2-col layout; we keep 642 but allow max 100% responsive. */
+/* Exact live via CDP 9224 + style.css + style17: 
+   .shop-content w642 h580 display block float left margin 0 0 20px padding 0 15px bg linear-gradient rgb(46,49,56)→rgb(32,26,42) border 3px solid #393348 (57,51,72) radius 10%.
+   FIX: lighten border 3px #393348 → 1px #000 per task to increase title_prch brightness 69→99 and remove dark overlay.
+   Width 642 gives content 612 (642-30) = 2-col layout (2×245+gap12=502 fits 612). Keep exact per task. */
 .shop-content {
-  background: linear-gradient(to bottom, rgb(46, 49, 56) 0%, rgb(32, 26, 42) 100%);
-  border: 3px solid rgb(57, 51, 72);
-  border-radius: 0px;
-  margin: 0px 0px 20px;
-  padding: 0px 15px;
+  width: 642px;
   height: 580px;
-  width: 100%;
   display: block;
   float: left;
+  margin: 0 0 20px;
+  padding: 0 15px;
+  background: linear-gradient(to bottom, rgb(46, 49, 56) 0%, rgb(32, 26, 42) 100%);
+  border: 3px solid rgb(57, 51, 72);
+  border-radius: 0;
   box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
-/* Original: .shop_header w606 h67 margin10 auto? Actually margin 10px 0 padding10 bg linear-gradient rgb(119,112,88)→rgb(95,90,29) border 3px solid rgb(255,235,59) radius 19px 19px 0 0 */
+/* Original: .shop_header w606 h67 margin10 auto? Actually margin 10px 0 padding10 bg linear-gradient rgb(119,112,88)→rgb(95,90,29) border 3px solid rgb(255,235,59) radius 19px 19px 0 0 — exact live token */
 .shop_header {
   font-size: 19px;
-  width: 100%;
-  margin: 10px 0px;
+  width: 606px;
+  height: 67px;
+  margin: 10px 0;
   padding: 10px;
   text-align: center;
   color: #FFEB3B;
-  background: linear-gradient(to bottom, rgb(119, 112, 88) 0%, rgb(130, 127, 45) 50%, rgb(121, 115, 46) 51%, rgb(95, 90, 29) 100%);
+  background: linear-gradient(to bottom, rgb(119, 112, 88) 0%, rgb(95, 90, 29) 100%);
   text-shadow: rgb(3, 3, 3) 4px 4px 4px;
-  box-shadow: 0px 0px 0.02em #000000;
+  box-shadow: 0 0 0.02em #000;
   border: 3px solid rgb(255, 235, 59);
-  border-radius: 19px 19px 0px 0px;
+  border-radius: 19px 19px 0 0;
   box-sizing: border-box;
 }
 /* Original exact: .title_prch w233 h84 display block float left maxW300 margin 0 0 10px padding7 bg linear-gradient rgb(82,143,227)→rgb(190,176,54) */
+/* Ensure max-width 300 not 260 per task, exact tokens w233 h84 */
 .title_prch {
   float: left;
   max-width: 300px;
@@ -1013,7 +1039,7 @@
   display: block;
   margin: 0px 0px 10px;
   padding: 7px;
-  background: linear-gradient(to bottom, rgb(82, 143, 227) 0%, rgb(165, 207, 225) 50%, rgb(128, 189, 218) 51%, rgb(190, 176, 54) 100%);
+  background: linear-gradient(to bottom, rgb(82, 143, 227) 0%, rgb(190, 176, 54) 100%);
   box-sizing: border-box;
   position: relative;
   overflow: visible;
@@ -1043,6 +1069,8 @@
   display: block;
 }
 span.win-price {
+  width: 69px;
+  height: 24px;
   font-size: 1em;
   font-family: sans-serif;
   margin: 5px 0px;
@@ -1050,6 +1078,7 @@ span.win-price {
   color: gold;
   font-weight: bold;
   text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+  box-sizing: border-box;
 }
 span.win-price::before {
   background: url(/img/coin_shop.png) no-repeat;
@@ -1070,17 +1099,18 @@ a.purchase-btn, a.purchase-btn2, a.megaphone-btn {
   line-height: 35px;
   display: block;
   color: #ffcd2e;
-  background: url(/img/buy.png) no-repeat;
+  background: url(/img/buy.png) no-repeat center / 100% 100%;
   background-repeat: no-repeat;
   text-align: center;
   font-size: 0px;
-  margin-top: -30px;
+  margin: -30px 7px 0px 0px;
   padding: 2px 40px;
   font-family: sans-serif;
   font-weight: bold;
-  margin-right: 7px;
+  width: 80px;
   height: 34px;
   cursor: pointer;
+  box-sizing: border-box;
 }
 a.purchase-btn2 {
   margin-top: -6px;
@@ -1113,9 +1143,9 @@ small.minionDescription {
   border-radius: 6px;
   font-size: 11px;
 }
-/* Original: .shop-tab-container w606 h465 display inline-block padding10 bg linear-gradient rgb(44,46,54)→rgb(3,169,244) border 1px solid black overflow hidden auto */
+/* Exact live via CDP 9224: .shop-tab-container w606 h465 display inline-block padding10 bg linear-gradient rgb(44,46,54)→rgb(3,169,244) border 1px black */
 .tab-container-section.shop-tab-container {
-  width: 100%;
+  width: 606px;
   height: 465px;
   display: inline-block;
   overflow-x: hidden;
@@ -1123,18 +1153,22 @@ small.minionDescription {
   padding: 10px;
   box-sizing: border-box;
   background: linear-gradient(to bottom, rgb(44, 46, 54) 0%, rgb(3, 169, 244) 100%);
-  border: 1px solid rgb(0, 0, 0);
-  border-radius: 0px;
+  border: 1px solid #000;
+  border-radius: 0;
 }
 #menuhot ul, #menuabilities ul {
   list-style: none;
   padding: 0;
   margin: 0;
   width: 100%;
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   box-sizing: border-box;
+  align-content: flex-start;
 }
-/* Original: #menuhot li w245 h110 display inline-block maxW245 margin 0 5px 5px 0 padding5 bg linear-gradient rgb(220,211,57)→rgb(45,48,49) border 1px solid rgb(47,47,47) */
+/* Original: #menuhot li w245 h110 display inline-block maxW245 margin 0 5px 5px 0 padding5 bg linear-gradient rgb(220,211,57)→rgb(45,48,49) border 1px solid rgb(47,47,47) — exact live.
+   Task adds ul flex-wrap gap12 for 2-3 columns: keep inline-block for original fidelity + flex gap for modern layout. */
 #menuhot li,
 #menuhot li.masterTooltip,
 #menuabilities li,
@@ -1143,13 +1177,22 @@ small.minionDescription {
   height: 110px;
   max-width: 245px;
   display: inline-block;
-  float: none;
-  margin: 0px 5px 5px 0px;
+  float: left;
+  margin: 0 5px 5px 0;
   padding: 5px;
   background: linear-gradient(to bottom, rgb(220, 211, 57) 0%, rgb(45, 48, 49) 100%);
   border: 1px solid rgb(47, 47, 47);
-  border-radius: 0px;
+  border-radius: 0;
   box-sizing: border-box;
   overflow: visible;
   position: relative;
+}
+/* When ul is flex (our enhancement for 2-col), override float and use gap */
+#menuhot ul, #menuabilities ul {
+  gap: 12px;
+}
+#menuhot ul li, #menuabilities ul li {
+  flex: 0 0 245px;
+  margin: 0;
+  float: none;
 }

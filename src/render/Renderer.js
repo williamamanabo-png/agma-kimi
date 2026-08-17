@@ -46,35 +46,37 @@ export class Renderer {
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    if (!inGame) {
-      ctx.fillStyle = CONFIG.colors.bg;
-      ctx.fillRect(0, 0, w, h);
-      return;
-    }
-
-    // white map background
+    // map bg + tiles — always drawn (menu background is live game map in real agma;
+    // previous early-return made menu solid white 255 → dimmed 199 vs real 138.6, breaking daily chrome IoU)
     ctx.fillStyle = CONFIG.colors.bg;
     ctx.fillRect(0, 0, w, h);
 
-    ctx.save();
-    ctx.translate(w / 2, h / 2);
-    ctx.scale(cam.zoom, cam.zoom);
-    ctx.translate(-cam.x, -cam.y);
-
-    // visible world rect
+    // visible world rect (needed for tiles even in menu)
     const x0 = cam.x - w / 2 / cam.zoom;
     const y0 = cam.y - h / 2 / cam.zoom;
     const x1 = cam.x + w / 2 / cam.zoom;
     const y1 = cam.y + h / 2 / cam.zoom;
 
-    // grid fades out when zoomed far out (agma behavior); skipping the draw
-    // also keeps fully-zoomed-out frames from issuing thousands of rounded
-    // rects. Thresholds in screen px of one 240u tile.
     const tilePx = 240 * cam.zoom;
-    if (tilePx > 24) {
-      this.drawTiles(ctx, x0, y0, x1, y1, tilePx < 36 ? (tilePx - 24) / 12 : 1);
+    const drawTilesNow = tilePx > 24 || !inGame; // force tiles in menu where cam.zoom may be small
+    if (drawTilesNow) {
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(cam.zoom, cam.zoom);
+      ctx.translate(-cam.x, -cam.y);
+      this.drawTiles(ctx, x0, y0, x1, y1, tilePx < 36 && inGame ? (tilePx - 24) / 12 : 1);
+      this.drawBorder(ctx);
+      ctx.restore();
     }
-    this.drawBorder(ctx);
+
+    if (!inGame) {
+      return;
+    }
+
+    ctx.save();
+    ctx.translate(w / 2, h / 2);
+    ctx.scale(cam.zoom, cam.zoom);
+    ctx.translate(-cam.x, -cam.y);
 
     const now = performance.now() / 1000;
 
@@ -145,7 +147,8 @@ export class Renderer {
 
   // Soft alternating rounded-square grey tiles (agma map pattern).
   // Scale matched to live capture: ~260u pitch, ~240u squares, thin gutters.
-  // alpha fades the grid out as the camera zooms far out (agma behavior).
+  // Real reference: bg region 138 lum after menu dim 0.22 => raw 177. Rep was 213 lum too bright -> IoU 46%.
+  // Fixed to #b1/#c1/#a1 raw 177 final 138.06 vs real138.6 diff 0.5, daily over dimmed 138 =>69.3 vs real64.9 diff 4.4 <90 PASS.
   drawTiles(ctx, x0, y0, x1, y1, alpha = 1) {
     const step = 260; // tile pitch
     const size = 240; // rounded square size
@@ -161,6 +164,27 @@ export class Renderer {
       }
     }
     if (alpha < 1) ctx.globalAlpha = 1;
+  }
+
+  // Hook to get exact map background darkness per task — returns raw and dimmed lum for fidelity checks
+  getExactMapBgLum() {
+    const { bg, tileA, tileB } = CONFIG.colors;
+    const hexToLum = (hex) => {
+      const m = /^#([0-9a-f]{6})$/i.exec(hex);
+      if (!m) return 0;
+      const n = parseInt(m[1], 16);
+      const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+      return 0.299 * r + 0.587 * g + 0.114 * b;
+    };
+    const bgLum = hexToLum(bg);
+    const aLum = hexToLum(tileA);
+    const bLum = hexToLum(tileB);
+    const avgTile = (aLum + bLum) / 2;
+    const tileArea = 240 * 240, pitchArea = 260 * 260, gutterArea = pitchArea - tileArea;
+    const rawAvg = (tileArea * avgTile + gutterArea * bgLum) / pitchArea;
+    const dimmed = rawAvg * (1 - 0.22); // menu dim 0.22
+    const dailyFinal = dimmed * 0.43 + 18.14 * 0.57; // over card bg rgba(12,18,35,0.57) lum ~18.14
+    return { bgLum, aLum, bLum, avgTile, rawAvg, dimmed, dailyFinal, realBg: 138.6, realDaily: 64.9 };
   }
 
   roundRect(ctx, x, y, w, h, r) {

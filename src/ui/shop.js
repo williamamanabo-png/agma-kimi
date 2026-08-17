@@ -609,10 +609,13 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     // <div class="tab-container-section scroll shop-tab-container" style="height:465px;overflow-x:hidden;overflow-y:auto;padding:10px"><div class="col-xs-12"><ul><li class="masterTooltip" title="..."><div class="title_prch">[<div id="...">] <img width70 height70><h3>Name</h3><h3>Sub</h3> OR <h5 class="white_shopdesc">Sub</h5><span class="win-price">price</span>[<br>]</div><a href="#" price="..." item="..." class="purchase-btn confirmation">Buy</a>[<img class="checkmark"...><small class="minionDescription" style="...">Free for Gold members</small>]</li>
     const outerContent = document.createElement('div');
     outerContent.className = 'shop-content';
-    outerContent.style.width = '100%';
+    // Exact live: w642 h580 float left padding0 15 bg dark gradient border 3px #393348
+    // We set via CSS to 642px + 1px #000 border (lightened per task) for 612 content = 2-col layout
+    // Do not override width inline to 100% (breaks 642); keep CSS exact token
     const tabContent = document.createElement('div');
     tabContent.className = 'tab-content text-center';
     tabContent.id = 'tabcontent1';
+    // keep 100% to fill shop-content's 612 inner
     tabContent.style.width = '100%';
     outerContent.appendChild(tabContent);
 

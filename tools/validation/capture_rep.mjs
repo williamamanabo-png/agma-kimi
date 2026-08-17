@@ -46,7 +46,7 @@ const STRIP=`(() => {
   for(const logical of tabs){
     console.log('REP activating', logical);
     await evalJs(send, `(() => { const tab=document.querySelector('.shopTab[data-shop="${logical}"]'); if(tab) tab.click(); return !!tab; })();`);
-    for(let i=0;i<30;i++){
+    for(let i=0;i<40;i++){
       const cnt = await evalJs(send, `(() => {
         const modal=document.getElementById('shopModal');
         if(!modal||modal.hidden) return 0;
@@ -54,7 +54,9 @@ const STRIP=`(() => {
         if(!active) return 0;
         const shopItems=document.getElementById('shopItems');
         if(!shopItems) return 0;
-        return shopItems.querySelectorAll('.skin-container,.wearable-container,.shopItem,.shopItemRim').length;
+        // Real per-tab lazy: General/Abilities/Minions use li.masterTooltip + div.title_prch, Skins uses td.skin-container, Wearables li.wearable-container
+        const sel = '.skin-container,.wearable-container,.shopItem,.shopItemRim,.title_prch,.masterTooltip';
+        return shopItems.querySelectorAll(sel).length;
       })();`);
       if(cnt>0){ console.log(logical+' populated '+cnt); break; }
       await sleep(300);
