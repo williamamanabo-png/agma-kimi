@@ -1,0 +1,11 @@
+site.url = "http://localhost:3001"
+site.original_url = "https://agma.io"
+site.description = "Fresh Canvas-2D replica of agar-style MMO with bot-simulated multiplayer, Vite on :3001. Menu 3 panels, shop 6 tabs, HUD leaderboard/minimap/chat/actionBar, gameplay split/eject/virus."
+site.category = "replication"
+site.tech.stack = "Vite 5 + Vanilla JS ES modules + Canvas2D"
+site.tech.hosting = "Vercel"
+site.tech.hosting_access_granted = true
+
+[[screenshots]]
+route = "/"
+file = "screenshots/menu.png"

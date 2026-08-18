@@ -1,0 +1,22 @@
+{
+  "region": "hiscores",
+  "rect": [
+    0.6423611111111112,
+    0.12333333333333334,
+    0.24513888888888888,
+    0.6
+  ],
+  "structurePct": 94,
+  "palettePct": 68,
+  "overlapPct": 61,
+  "thresholds": {
+    "structure": 0.5,
+    "palette": 0.7,
+    "overlap": 0.5
+  },
+  "pass": false,
+  "identical": false,
+  "real": "/tmp/orig_hiscores_menu.png",
+  "shot": "/tmp/rep_hiscores_menu.png",
+  "ts": 1786974396722
+}

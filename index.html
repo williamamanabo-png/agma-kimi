@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agma.io - A free multiplayer MMO game</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <div id="hud" hidden>
+    <div class="hud-topbar">
+      <div class="innerBoxDashboard2 hud-dashboard">
+        <div class="hud-dashboard__inner">
+          <div class="hud-dashboard__container">
+            <div id="levelTopLeft" class="hud-level">
+              <div class="user-level-wrapper">
+                <p id="level2" class="user-level hud-level__badge" onclick="topLeftClick();"><span id="levelBadge" class="hud-level__number">0</span><span class="hud-level__label">menu</span></p>
+              </div>
+            </div>
+            <div class="hud-top__right">
+              <div class="innerRight xpBarTop hud-xp">
+                <div class="progress hud-xp__track">
+                  <div id="sr-progress-bar" class="progress-bar hud-xp__fill" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                    <span class="sr-only exp-bar">0%</span>
+                  </div>
+                </div>
+              </div>
+              <div id="coinsTopLeft" class="lowerCoins cTopBar hud-coins" data-toggle="modal" data-target=".bs-example-modal-lg8">
+                <img class="dash-coin dcTopBar hud-coins__icon" src="/img/coinShop.png" alt="coin">
+                <div class="progress hud-coins__track">
+                  <div class="progress-bar-coins hud-coins__fill coin-bar--gold" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><span id="coinCount">0</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="massLabel" class="hud-mass">Mass: <span id="massValue">0</span></div>
+      <div id="statsTop" class="hud-stats">
+        <div id="fpsBox" class="hud-fps">
+          <table class="hud-fps__table"><tbody><tr><td class="hud-fps__cell">FPS:</td><td id="fps" class="hud-fps__value hud-fps__value--green"><span id="fpsValue">63</span></td></tr><tr><td class="hud-fps__cell">Ping:</td><td id="ping" class="hud-fps__value"><span id="pingValue" class="hud-ping--low">17<span class="hud-ping__unit">ms</span></span></td></tr></tbody></table>
+          <table class="hud-fps__table hud-fps__table--topmass" id="mass2chat"><tbody><tr><td class="hud-fps__cell">Top Mass:</td><td id="topMass" class="hud-fps__value hud-fps__value--green"><span id="topMassValue">0</span></td></tr><tr><td class="hud-fps__cell">Cells:</td><td id="cellsAmount" class="hud-fps__value hud-fps__value--red"><span id="cellCountValue">0</span></td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+    <div id="dailyChallengeShade" hidden></div>
+    <div id="challengeInfoBox" class="slide-box" hidden></div>
+    <div id="dailyChallenge" class="slide-box visible">
+      <div id="challengeInfoContent" class="text-content">
+        <div id="dcHeader" class="challenge-header"><div id="challengeDifficulty"><img src="/img/gold-star.png" width="19" height="20" alt="cstar"><img src="/img/gold-star.png" width="19" height="20" alt="cstar"><img src="/img/gold-star.png" width="19" height="20" alt="cstar"></div>Daily Challenge</div>
+        <p id="challengeDescription" class="minionDescription">Drop 15 gold blocks in the map (buy them from the shop)</p>
+        <div class="daily-progress-row"><div class="daily-progress-col"><span id="challengeProgress">0</span>/<span id="challengeGoal">15</span><img id="challengeGoalIcon" alt=""></div><div class="daily-time-col"><span><img src="/img/icons/time-played_lo.png" class="daily-time-icon" alt="time"><span id="challengeTimeLeft">8h 33m </span></span></div><div id="chall-rewards-box"><p class="chall-c-rewards"><img class="chall-inv" src="/img/icons/star.png" alt="star"><span class="chall-numb-box chall-reward-stars">+3</span></p><p class="chall-c-rewards"><img class="chall-inv" src="/img/icons/sp.png" alt="sp"><span class="sora-points chall-numb-box chall-reward-spoints">+30</span></p><p class="chall-c-rewards"><img class="chall-inv" src="/img/icons/xp_icon.png" alt="xp"><span class="mystery-keys chall-numb-box chall-reward-xp">+2%</span></p></div></div>
+        <div class="progress"><div id="dcBar" class="progress-bar-challenge" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><span class="sr-only challenge-bar">0%</span></div></div>
+        <span id="dcCount" hidden>0/15</span><span id="dcTimer" hidden>8h 33m</span>
+      </div>
+      <div id="challengeInfoControls" class="box-controls"><button id="dcCheck" class="agma-updates challenges-modal-btn">Check Reward</button><div id="challengeInfoCollapse" class="collapse-btn"><i class="fa fa-caret-left"></i></div></div>
+    </div>
+    <div class="btn friends" id="btnFriends"><i class="fa fa-users fa-lg"></i></div>
+    <div id="topRight"><button id="friendsBtn" hidden></button><button id="progressBtn" title="Progress" hidden><img src="/img/icons/challenge-icon.png" width="26" height="26" alt="Progress"></button><div id="leaderboard"><div id="leaderboardTitle"><span class="lbIcon">●</span> Leaderboard</div><ol id="leaderboardList"></ol></div></div>
+    <div id="chatBox"><div id="chatStatus">Agma.io : Connected to server EU | CRAZY 2 Dynamic Map</div><div id="chatLog"></div><div id="chatTabsRow"><button id="chatDim" class="chatEye" title="Toggle chat dimmed"><i class="fa fa-eye"></i></button><button class="chatTab chat-tab--tuned active" data-tab="public">Public</button><button class="chatTab chat-tab--tuned" data-tab="party">Party</button><button class="chatTab chat-tab--tuned" data-tab="private">Private</button></div><div id="chatInputRow"><button id="settingsBtn" class="btn-circle settings ingame" title="Chat settings"><i class="fa fa-wrench"></i></button><input id="chatInput" class="chat-input--tuned" type="text" placeholder="Press Enter To Chat" maxlength="80" /><button id="chatEmoji" title="Emoji"><img src="/emotes/svg/1f642.svg" alt="emoji" width="20" height="20"></button><button id="chatHelpBtn" title="Chat commands"><img src="/emotes/svg/2753.svg" alt="commands" width="20" height="20"></button></div></div>
+    <div id="actionBar"><div id="actionSkin"></div><button class="abItem" id="abAdd" title="Open shop">＋</button><div id="abSlots"></div><button class="abItem" id="abShop" title="Shop"><svg viewBox="0 0 24 24" width="18" height="18" fill="#ffd700" style="vertical-align:-3px"><path d="M7 18a2 2 0 1 0 2 2 2 2 0 0 0-2-2zm10 0a2 2 0 1 0 2 2 2 2 0 0 0-2-2zM7.2 14.6h7.5a2 2 0 0 0 2-1.6L18.6 7H6.2l-.5-2H2v2h2.4l2 7.2-1.2 2.2A1.9 1.9 0 0 0 7 18.4h12v-2H7.4z"/></svg><span class="abCount" id="abShopCount">0</span></button></div>
+    <canvas id="minimap" width="150" height="150"></canvas>
+    <div id="spectateBanner" hidden>Press Q to switch spectate mode, or click on a player to spectate</div>
+    <div id="spectateBtns" hidden><button id="agmaMinionsBtn" type="button">Agma Minions</button><button id="startBotsBtn" type="button">Start bots</button></div>
+    <div id="deathOverlay" hidden><div id="deathCard"><h1>K.O.</h1><div id="dsLevelRow"><span id="dsLevelBadge" title="Level">1</span><div id="dsXpWrap"><div id="dsXpBarWrap"><div id="dsXpBar"></div></div><span id="dsXpPct">0%</span></div></div><div id="deathStatsGrid"><div class="dsRow"><span><img class="dsIcon" src="/img/svg/time_played.svg" alt="" /> Time played</span><b id="dsTime">0:00</b></div><div class="dsRow"><span><img class="dsIcon" src="/img/svg/rank.svg" alt="" /> Your rank</span><b id="dsRank">#–</b></div><div class="dsRow"><span>Mass eaten</span><b id="dsMass">0</b></div><div class="dsRow"><span>Cells eaten</span><b id="dsCells">0</b></div><div class="dsRow"><span>Coins earned</span><b id="dsCoins">0</b></div></div><div id="deathBtns"><button id="deathMenuBtn" title="Back to menu"><img src="/img/svg/logout_user.svg" alt="Menu" /></button><button id="dsWheelBtn" class="dsIconBtn" title="Wheel of Fortune" disabled><img src="/img/svg/wheel.svg" alt="Wheel" /></button><button id="dsFriendsBtn" class="dsIconBtn" title="Friendlist" disabled><img src="/img/svg/friendlist_icon.svg" alt="Friends" /></button><button id="respawnBtn" title="Respawn"><img src="/img/svg/user_respawn.svg" alt="Respawn" /></button></div></div></div>
+  </div>
+
+  <!-- MENU: 2-panel intentional cut (login removed) -->
+  <div id="menu">
+    <div id="menuOverlay"></div>
+    <img id="menuLogo" src="/img/agmalogo_a.png" alt="Agma.io" />
+
+    <section id="mainPanel" class="menu-panel">
+      <div id="menuGrid">
+        <input id="nick" type="text" placeholder="Nickname" maxlength="24" />
+        <button id="skinsBtn" class="circleBtn" title="Skins">Skins</button>
+        <button id="playBtn" class="playBtn">Play</button>
+        <button id="spectateBtn" class="spectBtn" title="Spectate">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="#ffeb2f"><path d="M12 5c-5 0-9.3 3-11 7 1.7 4 6 7 11 7s9.3-3 11-7c-1.7-4-6-7-11-7zm0 11.5A4.5 4.5 0 1 1 16.5 12 4.5 4.5 0 0 1 12 16.5zm0-7.2A2.7 2.7 0 1 0 14.7 12 2.7 2.7 0 0 0 12 9.3z"/></svg>
+        </button>
+        <button id="howToBtn" class="circleBtn qBtn" title="How to play">?</button>
+        <div id="shopRow">
+          <button id="shopBtn" class="shopBtn" aria-label="SHOP"></button>
+          <button id="vipBtn" class="goldBtn" aria-label="Become a Gold Member"></button>
+        </div>
+      </div>
+      <div id="menuNews"><span class="newsMore">More>></span>✨📜 16 Feb 2026: FPS++, Mobile+, Secret World</div>
+      <div id="socialRow">
+        <button class="soc soc-yt" title="YouTube"><svg viewBox="0 0 24 24"><path d="M23 9.7a4 4 0 0 0-2.8-2.8C18 6 12 6 12 6S6 6 3.8 6.9A4 4 0 0 0 1 9.7 41.3 41.3 0 0 0 0 15a41.3 41.3 0 0 0 1 5.3 4 4 0 0 0 2.8 2.8C6 24 12 24 12 24s6 0 8.2-.9A4 4 0 0 0 23 20.3 41.3 41.3 0 0 0 24 15a41.3 41.3 0 0 0-1-5.3zM9.7 18V12l6 3-6 3z"/></svg></button>
+        <button class="soc soc-dc" title="Discord"><svg viewBox="0 0 24 24"><path d="M20.3 4.1a17.8 17.8 0 0 0-4.5-1.4c-.2.4-.4.9-.6 1.3a16.5 16.5 0 0 0-5 0 12 12 0 0 0-.6-1.3A17.7 17.7 0 0 0 4 4.1C1.3 8 .4 11.8.6 15.6A18 18 0 0 0 5.9 18c.5-.7.9-1.4 1.3-2.1-.7-.3-1.4-.6-2-1.1l.4-.3c3.8 1.7 7.9 1.7 11.7 0l.4.3c-.6.5-1.3.9-2 1.1.4.7.8 1.4 1.3 2.1a18 18 0 0 0 5.4-2.4c.3-4.4-.7-8.2-2.8-11.5zM8.5 14.3c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg></button>
+        <button class="soc soc-fb" title="Facebook"><svg viewBox="0 0 24 24"><path d="M22 12A10 10 0 1 0 10.5 22v-7h-2v-3h2v-2.2c0-2 1.2-3 2.9-3 .9 0 1.7.1 1.7.1v2h-1c-1 0-1.3.6-1.3 1.2V12h2.3l-.4 3h-1.9v7A10 10 0 0 0 22 12z"/></svg></button>
+        <button class="soc soc-ig" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></button>
+        <button class="soc soc-tt" title="TikTok"><svg viewBox="0 0 24 24"><path d="M19 8.5a6.5 6.5 0 0 1-3.3-1V16a4.8 4.8 0 1 1-4.8-4.8c.3 0 .5 0 .8.1V13a2.2 2.2 0 1 0 .8 1.7V2h2.4a4.1 4.1 0 0 0 3.3 3.3 5.7 5.7 0 0 0 2.8.5V8.5h-2z"/></svg></button>
+      </div>
+      <div id="menuFooter"><span>FAQ?/Help</span><span>Terms</span><span>Privacy</span></div>
+    </section>
+
+    <section id="serverPanel" class="menu-panel right_panel">
+      <div class="col-sm-4 menu-panel" style="background:transparent;border:0;box-shadow:none;padding:0;">
+        <div class="panel panel-default bg-transparent" style="border-radius:5px;">
+          <div class="panel-heading" style="border-top-left-radius:5px;border-top-right-radius:5px;">
+            <ul class="nav nav-tabs nav-tabs-rounded">
+              <li class="width-33 tab-radius active"><a data-toggle="tab" class="tab-radius mTab active" data-stab="servers" href="#serv">Servers</a></li>
+              <li id="hiscoresTab" class="width-33 tab-radius"><a data-toggle="tab" class="tab-radius mTab" data-stab="hiscores" href="#high">Hiscores</a></li>
+              <li id="gameSettingsTab" class="width-33 tab-radius"><a data-toggle="tab" class="tab-radius mTab" data-stab="settings" href="#setting">Settings</a></li>
+            </ul>
+          </div>
+          <div class="table_content">
+            <div class="panel-body">
+              <div class="tab-content">
+                <!-- SERVERS — exact live .tabbed radio hack -->
+                <div id="serv" class="tab-pane fade in active">
+                  <div class="tabbed">
+                    <input name="tabbed" id="tabEU" type="radio" checked>
+                    <section>
+                      <h1><label for="tabEU">Europe</label></h1>
+                      <div class="server-tabmenu">
+                        <table class="server-table" id="serverTable">
+                          <thead><tr><th>Server</th><th>Players</th><th>Game Mode</th></tr></thead>
+                          <tbody id="serverList"></tbody>
+                        </table>
+                      </div>
+                    </section>
+                    <input name="tabbed" id="tabNA" type="radio">
+                    <section>
+                      <h1><label for="tabNA">North America</label></h1>
+                      <div class="server-tabmenu">
+                        <table class="server-table">
+                          <thead><tr><th>Server</th><th>Players</th><th>Game Mode</th></tr></thead>
+                          <tbody id="serverListNA"></tbody>
+                        </table>
+                      </div>
+                    </section>
+                    <input name="tabbed" id="tabAS" type="radio">
+                    <section>
+                      <h1><label for="tabAS">Asia</label></h1>
+                      <div class="server-tabmenu">
+                        <table class="server-table">
+                          <thead><tr><th>Server</th><th>Players</th><th>Game Mode</th></tr></thead>
+                          <tbody id="serverListAS"></tbody>
+                        </table>
+                      </div>
+                    </section>
+                  </div>
+                </div>
+                <!-- HISCORES — exact live .main-box structure -->
+                <div id="high" class="tab-pane fade" hidden>
+                  <div id="hiscoresPage">
+                    <div class="container bootstrap snippet" style="padding:10px;border-color:#000;box-shadow:0 5px 10px rgba(0,0,0,.75), inset 0 0 0 1px rgba(255,255,255,.07);">
+                      <div class="row" style="margin:0 auto;">
+                        <div class="">
+                          <div class="main-box no-header clearfix" style="padding:1px;background:#414d63;box-shadow:0px 0px 2px #777373;border:1px solid #2f2f2f;">
+                            <div class="main-box-body clearfix">
+                              <div class="table-responsive" style="overflow:hidden;">
+                                <table class="table user-list" style="color:#4CAF50;font-weight:bold;width:100%;">
+                                  <thead>
+                                    <tr style="color:#ffc107;width:100%;">
+                                      <th><span style="margin-left:9px;">User</span></th>
+                                      <th><span>Level</span></th>
+                                    </tr>
+                                  </thead>
+                                  <tbody id="phpHiscores" style="font-size:12px;"><tr class="hscrY"><td><span style="color:white;">1</span> <a class="user-link minionDescription" style="color:#ff5621;" target="_blank">Miyeon</a></td><td style="color:white;">Level: 1,788</td></tr><tr class="hscrB"><td><span style="color:white;">2</span> <a class="user-link minionDescription" style="color:#03A9F4;" target="_blank">Light</a></td><td style="color:white;">Level: 1,691</td></tr><tr class="hscrG"><td><span style="color:white;">3</span> <a class="user-link minionDescription" style="color:#03f484;" target="_blank">Atineda</a></td><td style="color:white;">Level: 1,302</td></tr><tr class="hscrB"><td><span style="color:white;">4</span> <a class="user-link minionDescription" style="color:#03A9F4;" target="_blank">Knight-agma</a></td><td style="color:white;">Level: 1,250</td></tr><tr class="hscrG"><td><span style="color:white;">5</span> <a class="user-link minionDescription" style="color:#03f484;" target="_blank">apygou</a></td><td style="color:white;">Level: 1,224</td></tr><tr class="hscrB"><td><span style="color:white;">6</span> <a class="user-link minionDescription" style="color:#03A9F4;" target="_blank">Jun-Agma</a></td><td style="color:white;">Level: 1,188</td></tr><tr class="hscrG"><td><span style="color:white;">7</span> <a class="user-link minionDescription" style="color:#03f484;" target="_blank">Pablo-Escobar</a></td><td style="color:white;">Level: 1,166</td></tr><tr class="hscrB"><td><span style="color:white;">8</span> <a class="user-link minionDescription" style="color:#03A9F4;" target="_blank">Donga75</a></td><td style="color:white;">Level: 1,152</td></tr><tr class="hscrG"><td><span style="color:white;">9</span> <a class="user-link minionDescription" style="color:#03f484;" target="_blank">Josuecito12</a></td><td style="color:white;">Level: 1,141</td></tr><tr class="hscrB"><td><span style="color:white;">10</span> <a class="user-link minionDescription" style="color:#03A9F4;" target="_blank">night555</a></td><td style="color:white;">Level: 1,125</td></tr></tbody>
+                                </table>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span style="font-style:italic;margin-left:30px;">Inactive users past 4 months are not shown</span>
+                    <div class="hiscores-button"><a href="highscores.php" target="_blank" style="margin:0;padding:0;"><p>All Highscores</p></a></div>
+                    <div class="hiscores-button"><a href="stats.php" target="_blank" style="margin:0;padding:0;"><p>Battle Royale Leaderboard</p></a></div>
+                  </div>
+                </div>
+                <!-- SETTINGS — exact live 3-page pager -->
+                <!-- SETTINGS — EXACT LIVE from agma_live_dom.html (reference) with 3-page pagination -->
+                <div id="setting" class="tab-pane fade" hidden style="padding:10px 5px;color:#888;">
+                  <div id="settingsPage">
+                    <div class="setting-tabs">
+                      <button id="settingTab3" class="setting-tablink" onclick="openSettingPage(3);">User Settings</button>
+                      <button id="settingTab1" class="setting-tablink active" onclick="openSettingPage(1);">Game Settings</button>
+                      <button id="settingTab2" class="setting-tablink" onclick="openSettingPage(2);">Controls</button>
+                    </div>
+                    <div id="settingPage1" class="setting-tabcontent" style="display:block;">
+                      <div id="settingsPagerNav" class="settings-pager-nav"><button id="settingsPagePrev" type="button" class="settings-pager-btn" disabled>Previous</button><span class="settings-pager-indicator">Page <b id="settingsPageIndex">1</b>/<b id="settingsPageTotal">3</b></span><button id="settingsPageNext" type="button" class="settings-pager-btn">Next</button></div>
+                      <div id="settingPage1Main" class="settings-pager-page"><div class="row"><div class="col-md-10 col-md-offset-1 stng"><div class="row stng-row" style="font-size:14px;white-space:nowrap;">
+                        <div class="col-md-4" style="width:50%;padding:0px;margin:0px;overflow:hidden;">
+                          <label><input id="cDark" type="checkbox" onchange="setDark(this.checked)"><span> Dark Theme</span></label><br>
+                          <label><input id="cFancyGrid" type="checkbox" checked><span> Fancy Grid *</span></label><br>
+                          <label><input id="cSectionGrid" type="checkbox"><span> Section Grid *</span></label><br>
+                          <label><input id="cGrid" type="checkbox"><span> Gridlines *</span></label><br>
+                          <label><input id="cSkins" type="checkbox" checked><span> Skins *</span></label><br>
+                          <label><input id="cWearables" type="checkbox" checked><span> Wearables *</span></label><br>
+                          <label><input id="cNames" type="checkbox" checked><span> Show Names *</span></label><br>
+                          <label><input id="cMass" type="checkbox" checked><span> Show Mass *</span></label><br>
+                          <label><input id="cFood" type="checkbox" checked><span> Show Food *</span></label><br>
+                          <label><input id="cFoodHalf" type="checkbox" checked><span> Halve Food (FPS++)</span></label><br>
+                          <label><input id="cCellAnimations" type="checkbox" checked><span> Cell Animations *</span></label><br>
+                          <label><input id="cSkinAnimations" type="checkbox" checked><span> Skin Animations *</span></label><br>
+                          <label><input id="cCustomBack" type="checkbox"><span> Custom Background *</span></label><br>
+                          <a id="aCustomBack" href="#" style="margin-left:15px;padding:2px;border-radius:0px;">Set Background...</a><br>
+                        </div>
+                        <div class="col-md-4" style="width:50%;padding:0px;margin:0px;overflow:visible;">
+                          <label><input id="cSounds" type="checkbox" checked><span> Sounds</span></label><br>
+                          <label><input id="cZoom" type="checkbox" checked><span> Infinite Zoom</span></label><br>
+                          <label><input id="cFixedZoom" type="checkbox"><span> Fixed Zoom</span></label><br>
+                          <label><input id="cMinionUi" type="checkbox"><span> Minion Panel</span></label><br>
+                          <label><input id="cLeaderboard" type="checkbox" checked><span> Leaderboard</span></label><br>
+                          <label style="margin-left:60px;position:absolute"><input id="cChatSize" type="checkbox" checked><span> Chat Large</span></label>
+                          <label><input id="cChat" type="checkbox" checked><span> Chat</span></label><br>
+                          <label><input id="cMinimap" type="checkbox" checked><span> Minimap</span></label><br>
+                          <label><input id="cFPS" type="checkbox"><span> FPS / Ping / Stats</span></label><br>
+                          <label><input id="cColors" type="checkbox" checked><span> Cell Colors</span></label><br>
+                          <label><input id="cCellBorders" type="checkbox"><span> Cell Borders *</span></label><br>
+                          <label><input id="cCellSpikes" type="checkbox" checked><span> Cell Spikes *</span></label><br>
+                          <label><input id="cBubbleCells" type="checkbox"><span> Bubble Cells</span></label><br>
+                          <label><input id="cMobileChatTop" type="checkbox"><span> Mobile - Chat Top Right</span></label><br>
+                          <div class="touch-setting">
+                            <label class="touch-setting"><input id="cMobileLeft" type="checkbox"><span> Mobile Controls Left</span></label><br>
+                          </div>
+                          <i class="fa fa-question-circle" aria-hidden="true" style="font-size:20px;cursor:pointer;"></i><span>MultiFeed Amount:</span><input id="customEjectAmount" type="range" min="1" max="5" step="1" value="2" style="display:inline-block;width:35px;height:8px;margin-top:15px;padding:0px;outline:none;"> <span id="customEjectAmountValue">2</span>
+                        </div>
+                      </div><div class="row" style="padding:10px 0px 5px;white-space:nowrap;"><button type="submit" style="color:#fff;background-color:#4CAF50;border-color:#175c1a;" id="restoreBtn" class="btn btn-danger pull-right">Restore Defaults</button><p style="color:#888;font-style:italic;margin:0px;padding-top:15px;overflow:hidden;">* Can cause lag</p></div></div></div></div>
+                      <div id="settingPage1Perf" class="settings-pager-page" style="display:none;"><div id="perfSettingsBlock" style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);"><label><input id="cPerfBurstMode" type="checkbox"><span> Burst FPS Boost *</span></label><br><label><input id="cPerfEjectedCap" type="checkbox"><span> Limit Food Draw In Burst *</span></label><label style="display:block;margin-top:4px;margin-left:20px;"><span>Food Draw Limit: <b id="perfCapValue">180</b></span><input id="oPerfEjectedCap" type="range" min="40" max="420" step="10" style="width:78%"></label><label style="display:block;margin-bottom:10px;"><input id="cPerfOverlapCull" type="checkbox"><span> Hide Overlapping Food (risky)</span></label><label style="display:block;margin-bottom:8px;"><input id="cPerfSpectateAutoCap" type="checkbox"><span> Auto Spectate FPS Boost (requires food cap)</span></label><label><input id="cHideSmallCells" type="checkbox"><span> Hide Non-Own Cells Below Mass</span></label><label style="display:block;margin-top:4px;margin-left:20px;"><span>Mass Threshold: <b id="hideSmallCellsMassValue">100</b></span><input id="oHideSmallCellsMass" type="range" min="10" max="500" step="10" style="width:78%"></label><label style="display:block;margin-top:8px;"><input id="cHideMinionCells" type="checkbox"><span> Hide Minion Cells Below Mass</span></label><label style="display:block;margin-top:4px;margin-left:20px;"><span>Minion Threshold: <b id="hideMinionMassValue">100</b></span><input id="oHideMinionMass" type="range" min="0" max="510" step="10" style="width:78%"></label><label style="display:block;margin-top:8px;margin-bottom:10px;"><input id="cHideAllEjectedFood" type="checkbox"><span> Hide All Ejected Food Cells</span></label><br></div><div id="sizeSettingsBlock" style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);"><label style="display:block;margin-bottom:6px;"><span>Inventory Size: <b id="inventoryScaleValue">100%</b></span><input id="oInventoryScale" type="range" min="80" max="180" step="5" style="width:62%;margin-left:8px;vertical-align:middle;"></label><label style="display:block;margin-bottom:2px;"><span>Chat Size: <b id="chatScaleValue">100%</b></span><input id="oChatScale" type="range" min="80" max="200" step="5" style="width:62%;margin-left:8px;vertical-align:middle;"></label></div></div>
+                      <div id="settingPage1Advanced" class="settings-pager-page" style="display:none;"><label><input id="cSlowMotion" type="checkbox"><span> Slow Motion</span></label><br><label><input id="cClassicViruses" type="checkbox"><span> Classic Virus Look</span></label><br><label><input id="cPolygonShapes" type="checkbox"><span> Polygon Shapes</span></label><br><label><input id="cLineShapes" type="checkbox"><span> Line Shapes</span></label><br><label><input id="cMinionNames" type="checkbox" checked><span> Minion Names *</span></label><br><label><input id="cLargeNames" type="checkbox"><span> Large Names</span></label><br><label><input id="cNameOutlines" type="checkbox" checked><span> Name Outlines *</span></label><br><label><input id="cMapBorder" type="checkbox" checked><span> Map Border</span></label><br><label><input id="cHidePartyPings" type="checkbox"><span> Hide Party Pings</span></label><br><label class="touch-setting"><input id="cMobileFeedLock" type="checkbox" checked><span> Mobile Feedlock</span></label><br><label title="Sticky Drop"><input id="cMobileStickyDrop" type="checkbox"><span> Sticky Drop Mobile</span></label><br><div style="margin:5px -15px 0px;font-size:14px;color:#eee;">Graphics Quality: <select id="oGraphics" style="background-color:#eee;color:#555;outline:none;"><option value="0" selected>Very High</option><option value="1">High</option><option value="2">Medium</option><option value="3">Low</option><option value="4">Very Low</option></select> *<br></div></div>
+                    </div>
+                    <div id="settingPage2" class="setting-tabcontent" style="display:none;">
+                        <div class="row">
+                          <div class="col-md-10 col-md-offset-1 stng" style="padding:0px;">
+                            <div class="row hotkey-row">
+                              <div class="col-md-4 hotkey-col"><p class="hotkey-paragraph">Play</p>Split <div id="keySplit" class="hotkey-input">SPACE</div><br>Double Split <div id="keyDoubleSplit" class="hotkey-input">D</div><br>Triple Split <div id="keyTripleSplit" class="hotkey-input">T</div><br>Macro Split <div id="keyMacroSplit" class="hotkey-input">Z</div><br>Macro Feed <div id="keyMacroFeed" class="hotkey-input">W</div><br>Fixed Mouse <div id="keyFixedMouse" class="hotkey-input">C</div><br>Respawn <div id="keyRespawn" class="hotkey-input">M</div><br>Multi Feed <div id="keyMultiFeed" class="hotkey-input">V</div><br></div>
+                              <div class="col-md-4 hotkey-col"><p class="hotkey-paragraph">Powerups</p>Recombine <div id="keyRecombine" class="hotkey-input">E</div><br>2x Speed <div id="keySpeed" class="hotkey-input">S</div><br>360 Shot <div id="key360" class="hotkey-input">W</div><br>Freeze Self <div id="keyFreezeSelf" class="hotkey-input">F</div><br>Invisibility <div id="keyInvisibility" class="hotkey-input">I</div><br></div>
+                              <div class="col-md-4 hotkey-col"><p class="hotkey-paragraph">Infection Mode</p>Sticky Drop<div id="keyDropWall" class="hotkey-input" title="Sticky Drop">B</div><br>Rotate Wall<div id="keyRotateWall" class="hotkey-input">mouse.r</div><br></div>
+                            </div>
+                            <div class="row hotkey-row">
+                              <div class="col-md-4 hotkey-col"><p class="hotkey-paragraph">Spectate</p>Toggle Camera <div id="keyToggleCamera" class="hotkey-input">Q</div><br>Freeze Camera <div id="keyFreezeCamera" class="hotkey-input">F</div><br></div>
+                              <div class="col-md-4 hotkey-col"><p class="hotkey-paragraph">Minions</p>Toggle Control <div id="keyToggleControlBots" class="hotkey-input">Q</div><br>Split Bots <div id="keySplitBots" class="hotkey-input">D</div><br>Feed Bots <div id="keyFeedBots" class="hotkey-input">W</div><br></div>
+                            </div>
+                            <div class="row" style="padding:5px 10px;white-space:nowrap;"><button type="button" style="color:#fff;background-color:#4CAF50;border-color:#175c1a;" id="hotkeyRestoreBtn" class="btn btn-danger pull-right">Restore Defaults</button><p style="color:#888;font-style:italic;margin:0px;padding-top:15px;overflow:hidden;">Tip: right-click to remove</p></div>
+                          </div>
+                        </div>
+                    </div>
+                    <div id="settingPage3" class="setting-tabcontent" style="display:none;"><div class="row"><div class="col-md-10 col-md-offset-1 stng"><div id="userSettings" class="user-settings"><div class="row" style="white-space:nowrap;"><div class="settings-green"><label><input id="cVisibilityStatus" type="checkbox" disabled checked><span> Online Status</span></label><br><label><input id="cAllowPartyInvite" type="checkbox" checked><span> Allow Party Invitations</span></label><br><label><input id="cAllowPartyAnimations" type="checkbox"><span> Allow Party Animations</span></label><br><label><input id="cAutoFeed" type="checkbox" checked><span> Auto Feed</span></label><br><label><input id="cThrowSnowball" type="checkbox"><span style="color:red;">Throw Snowball (W + V)</span></label></div><div class="settings-gold" style="margin-top:5px;"><p>Gold Member Only Settings</p><label><input id="cGoldName" type="checkbox" disabled checked><span> Gold Nickname</span></label><br><label><input id="cGoldCrownChat" type="checkbox" disabled checked><span> Gold Crown in Chat</span></label><br><label><input id="cMinionSkinsStatus" type="checkbox" disabled><span> Set Skins on Minions</span></label><br><label><input id="cVideoAds" type="checkbox" disabled checked><span> Video Ads</span></label><br><label><input id="cRenderDistance" type="checkbox" checked><span> Large Render Distance</span></label></div></div></div></div></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="skinsModal" hidden>
+      <div id="skinsCard">
+        <button id="skinsClose">✕</button>
+        <nav id="skinTabs">
+          <button class="skinTab active" data-cat="free">Free</button>
+          <button class="skinTab" data-cat="level">Level</button>
+          <button class="skinTab" data-cat="buy">Buy</button>
+          <button class="skinTab" data-cat="gold">Gold</button>
+          <button class="skinTab" data-cat="custom">Custom</button>
+        </nav>
+        <div id="skinGrid"></div>
+        <div class="skin-tab-pager">
+          <button id="skinPrev" class="pagerBtn">Prev</button>
+          <span id="skinPageLabel">Page 1 / 1</span>
+          <button id="skinNext" class="pagerBtn">Next</button>
+        </div>
+        <div class="skin-subcategory" id="skinSubcat">Popular</div>
+      </div>
+    </div>
+
+    <div id="mobileNav">
+      <button id="mobileServerBtn" class="mobServer">Servers</button>
+    </div>
+  </div>
+
+  <!-- Shop modal (outside menu) -->
+  <div id="shopModal" hidden>
+    <div id="shopCard">
+      <button id="shopClose">✕</button>
+      <div id="shopHeader">
+        <img id="shopTitle" src="/img/shop_03-min.png" alt="Shop">
+        <nav id="shopTabs">
+          <button class="shopTab active" data-shop="general">General</button>
+          <button class="shopTab" data-shop="skins">Skins</button>
+          <button class="shopTab" data-shop="wearables">Wearables</button>
+          <button class="shopTab" data-shop="abilities">Abilities</button>
+          <button class="shopTab" data-shop="minions">Minions/Bots</button>
+          <button class="shopTab" data-shop="coins">Coins</button>
+        </nav>
+      </div>
+      <div id="shopBody">
+        <aside id="shopLeft">
+          <div id="shopCoinsRow"><span>Coins</span><b id="shopCoinCount">400</b></div>
+          <div id="shopAnnounce"><p class="annTitle">Announcement</p><div class="annBox">▸ Gold Blocks now drop bonus coins!</div></div>
+          <div class="shopLeftBtns"><button class="slBtn">Bots</button><button class="slBtn">Coins</button><button class="slBtn">Items</button><button class="slBtn">Gold Membership</button></div>
+          <div class="shopLeftBtns"><button class="slBtn green">[+1K Coins] Watch Advert</button><button class="slBtn yellow">[Free Rewards] Invite Friends</button></div>
+        </aside>
+        <div id="shopItems"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="howToModal" hidden><div id="howToCard"><button id="howToClose">✕</button><h2>How to play agma.io</h2></div></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
