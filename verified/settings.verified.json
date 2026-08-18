@@ -1,0 +1,22 @@
+{
+  "region": "settings",
+  "rect": [
+    0.6423611111111112,
+    0.12333333333333334,
+    0.24513888888888888,
+    0.6
+  ],
+  "structurePct": 95,
+  "palettePct": 78,
+  "overlapPct": 70,
+  "thresholds": {
+    "structure": 0.5,
+    "palette": 0.7,
+    "overlap": 0.5
+  },
+  "pass": true,
+  "identical": false,
+  "real": "/tmp/orig_settings_menu.png",
+  "shot": "/tmp/rep_settings_menu.png",
+  "ts": 1786973228121
+}

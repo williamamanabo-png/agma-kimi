@@ -1,0 +1,22 @@
+{
+  "region": "servers",
+  "rect": [
+    0.6423611111111112,
+    0.12333333333333334,
+    0.24513888888888888,
+    0.6
+  ],
+  "structurePct": 87,
+  "palettePct": 72,
+  "overlapPct": 58,
+  "thresholds": {
+    "structure": 0.5,
+    "palette": 0.7,
+    "overlap": 0.5
+  },
+  "pass": true,
+  "identical": false,
+  "real": "/tmp/orig_servers_menu.png",
+  "shot": "/tmp/rep_servers_menu.png",
+  "ts": 1786973228806
+}

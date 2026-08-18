@@ -10,44 +10,44 @@ import { SKIN_CATALOG, COLOR_SKINS, WEARABLES } from './skins-data.js';
 export const SHOP_ITEMS = {
   // Exact live from raw shop HTML you pasted (menuhot 19 items + menuabilities 5 items) + brainstorm dump.
   general: [
-    { key: 'ripple', name: '(NEW) Ripple Virus', sub: '(10 ejects only)', price: 24000, img: '/img/store/ripple-virus.png', tip: 'Ejects a mutated ripple virus out of a green virus when you feed the green virus in game. Control the ripple direction with your mouse, as the mutated virus will follow your cursor. You have max 10 ripple viruses per purchase of this item, and disappears on logout.', grant: null, multi: 1, itemId: 42 },
-    { key: 'recombine', name: 'Recombine Powerup', sub: '(max 10 per day)', price: 9000, img: '/img/store/recombine-min.png', tip: 'Instantly recombines all your cells when you press E key in game. If you are split into lots of pieces, press E, and all your pieces will recombine instantly! A beautiful flash effect is emitted when powerup is used.', grant: 'recombine', multi: 1, itemId: 1 },
-    { key: 'speed', name: '2x Speed Powerup', sub: '(max 15 per day)', price: 5900, img: '/img/store/speed-min.png', tip: 'Boosts your cells with 2x movement speed for 10 seconds when you press S key ingame. You move double as fast as usual, and can reach other playercells in no time! A joyful powerup indeed!', grant: 'speed', multi: 1, itemId: 2 },
-    { key: 'growth', name: 'Growth Potion', sub: '(+1000 Mass)', price: 8000, img: '/img/growth.png', tip: 'Grows your cell with +1000 mass. If you own this item, drag and drop it from your inventory and to your (or anyone else) playercell to add +1000 mass to the cell.', grant: 'growth', multi: 1, itemId: 6 },
-    { key: 'push', name: 'Push Enemies', sub: '(360 Shot)', price: 3000, img: '/img/push_lo.png', tip: 'Lets your playercell radiate a powerful force to push away all enemies around you within a radius of 5x your cell size', grant: 'push', multi: 1, itemId: 30, imgAttr: 'deluminate_imagetype="png"' },
-    { key: 'freeze', name: 'Freeze Opponents', sub: '(max 15 per day)', price: 8000, img: '/img/inv_freeze2.png', tip: 'Gives you the power to freeze your opponents! Drag a freeze pellet from your inventory and drop it on a player. The player will be frozen for 3 seconds!', grant: 'freeze', multi: 1, itemId: 5, domId: 'freezeOpponents' },
-    { key: 'virus', name: 'Spawn Virus', sub: '', price: 38000, img: '/img/store/virus3.png', tip: 'Lets you spawn a virus. Drag and drop the virus from your inventory, and place it anywhere on the map.', grant: 'virus', multi: 1, itemId: 7 },
-    { key: 'mothercell', name: 'Spawn Mothercell', sub: '', price: 38000, img: '/img/store/mothercell3.png', tip: 'Lets you spawn a mothercell (ONLY IN EXPERIMENTAL SERVERS). Drag and drop the mothercell from your inventory, and place it anywhere on the map.', grant: 'mothercell', multi: 1, itemId: 8 },
-    { key: 'portal', name: 'Spawn Portal', sub: '', price: 39000, img: '/img/store/portal.png', tip: 'Lets you spawn a portal. Drag and drop the portal from your inventory, and place it anywhere on the map. The portal will teleport players on top of it to a random location. Portal disappears after 5 minutes.', grant: 'portal', multi: 1, itemId: 9 },
-    { key: 'goldBlock', name: 'Spawn Gold Block', sub: '', price: 45000, img: '/img/store/goldore.png', tip: 'Lets you spawn a gold block. Drag and drop the gold block from your inventory, and place it anywhere on the map. A gold block can be used to farm coins or to set a barricade for other players. The gold block disappears after 10 minutes.', grant: 'goldBlock', multi: 1, itemId: 10, domId: 'shopGoldOre' },
-    { key: 'megaphone', name: 'Megaphone Shout', sub: '(To all servers)', price: 29000, img: '/img/store/megaphone_shout.png', tip: 'Shout a message of your choice (max 130 characters) to all players on all servers. Your message pops up on the top right corner of the screen and is visible for 30 seconds.', grant: null, itemId: 14, btnClass: 'megaphone-btn', priceHasBr: true },
-    { key: 'wheel', name: 'Wheel of Fortune', sub: '(+1 spin ability)', price: 16000, img: '/img/store/wheel_fortune_plusone.png', tip: 'Adds you +1 spin ability, so you can spin the fortune wheel and win rewards! May the odds be in your favor.', grant: null, multi: 1, itemId: 26, domId: 'wheelFortunePlusOne' },
-    { key: 'zombie', name: 'Zombie to Human', sub: '(Vaccine for Infection mode)', price: 75000, img: '/img/store/syringe_infection.png', tip: 'Cures and turns you into a human if you are a zombine in the Infection gamemode', grant: null, itemId: 32 },
-    { key: 'walls', name: '100 Walls Infection Mode', sub: '(+100 walls, removed after disconnect)', price: 100000, img: '/img/store/100walls.png', tip: 'Adds you 100 walls to your inventory in the Infection gamemode. The 100 walls disappear from your inventory if you disconnect from the server! So make sure to spend all of them after you bought them, before switching server or logging off otherwise they will disappear', grant: null, itemId: 33 },
-    { key: 'antiRecombine', name: 'Anti-Recombine', sub: '(Cancels a player recombining with recombine powerup)', price: 6000, img: '/skins/objects/21.png', tip: 'Prevents a player from recombining for 5 seconds and instantly cancels any active recombine', grant: null, multi: 1, itemId: 34 },
-    { key: 'antiFreeze', name: 'Anti-Freeze', sub: '(Freeze protect for 15 seconds)', price: 4000, img: '/skins/objects/20.png', tip: 'Prevents a player from freezing for 15 seconds and instantly cancels any active freeze', grant: null, multi: 1, itemId: 35 },
-    { key: 'frozenVirus', name: 'Frozen Virus', sub: '(Ejected. Split and Freeze opponent)', price: 25000, img: '/img/store/frozen_virus.png', tip: 'A virus that splits and freezes the player it hits. You aim and shoot at other players by clicking it on your inventory and then pressing W while aiming with your mouse. After the virus is shot, it moves continuously and never stops until it hits a target', grant: 'frozenVirus', multi: 1, itemId: 36 },
-    { key: 'shield', name: 'Shield Powerup', sub: '(Protects against sorts of viruses and destroys portals)', price: 15000, img: '/img/inv_shield5.png', tip: 'Shield protects against virus and mothercell for 3 seconds, but not against frozen virus. 360 shots against shield do not work either. One more secret power with this powerup :)', grant: 'shield', multi: 1, itemId: 38 },
-    { key: 'minionNuker', name: 'Minion Nuker', sub: '(Removes and obliterates all minions in the server)', price: 50000, img: '/img/store/minion_nuker.png', tip: 'The minion nuker will destroy and remove all player spawned minions that exist in the map. A player can restart their mininons some time again after the nuke, so it is only a temporary effect. Can be used for fun trolling, or tactical and strategical playing to overtake someone. Protect against it using the shield powerup.', grant: null, multi: 1, itemId: 39 },
+    { key: 'ripple', name: '(NEW) Ripple Virus', sub: '(10 ejects only)', price: 10, img: '/img/store/ripple-virus.png', tip: 'Ejects a mutated ripple virus out of a green virus when you feed the green virus in game. Control the ripple direction with your mouse, as the mutated virus will follow your cursor. You have max 10 ripple viruses per purchase of this item, and disappears on logout.', grant: null, multi: 1, itemId: 42 },
+    { key: 'recombine', name: 'Recombine Powerup', sub: '(max 10 per day)', price: 10, img: '/img/store/recombine-min.png', tip: 'Instantly recombines all your cells when you press E key in game. If you are split into lots of pieces, press E, and all your pieces will recombine instantly! A beautiful flash effect is emitted when powerup is used.', grant: 'recombine', multi: 1, itemId: 1 },
+    { key: 'speed', name: '2x Speed Powerup', sub: '(max 15 per day)', price: 10, img: '/img/store/speed-min.png', tip: 'Boosts your cells with 2x movement speed for 10 seconds when you press S key ingame. You move double as fast as usual, and can reach other playercells in no time! A joyful powerup indeed!', grant: 'speed', multi: 1, itemId: 2 },
+    { key: 'growth', name: 'Growth Potion', sub: '(+1000 Mass)', price: 10, img: '/img/growth.png', tip: 'Grows your cell with +1000 mass. If you own this item, drag and drop it from your inventory and to your (or anyone else) playercell to add +1000 mass to the cell.', grant: 'growth', multi: 1, itemId: 6 },
+    { key: 'push', name: 'Push Enemies', sub: '(360 Shot)', price: 10, img: '/img/push_lo.png', tip: 'Lets your playercell radiate a powerful force to push away all enemies around you within a radius of 5x your cell size', grant: 'push', multi: 1, itemId: 30, imgAttr: 'deluminate_imagetype="png"' },
+    { key: 'freeze', name: 'Freeze Opponents', sub: '(max 15 per day)', price: 10, img: '/img/inv_freeze2.png', tip: 'Gives you the power to freeze your opponents! Drag a freeze pellet from your inventory and drop it on a player. The player will be frozen for 3 seconds!', grant: 'freeze', multi: 1, itemId: 5, domId: 'freezeOpponents' },
+    { key: 'virus', name: 'Spawn Virus', sub: '', price: 10, img: '/img/store/virus3.png', tip: 'Lets you spawn a virus. Drag and drop the virus from your inventory, and place it anywhere on the map.', grant: 'virus', multi: 1, itemId: 7 },
+    { key: 'mothercell', name: 'Spawn Mothercell', sub: '', price: 10, img: '/img/store/mothercell3.png', tip: 'Lets you spawn a mothercell (ONLY IN EXPERIMENTAL SERVERS). Drag and drop the mothercell from your inventory, and place it anywhere on the map.', grant: 'mothercell', multi: 1, itemId: 8 },
+    { key: 'portal', name: 'Spawn Portal', sub: '', price: 10, img: '/img/store/portal.png', tip: 'Lets you spawn a portal. Drag and drop the portal from your inventory, and place it anywhere on the map. The portal will teleport players on top of it to a random location. Portal disappears after 5 minutes.', grant: 'portal', multi: 1, itemId: 9 },
+    { key: 'goldBlock', name: 'Spawn Gold Block', sub: '', price: 10, img: '/img/store/goldore.png', tip: 'Lets you spawn a gold block. Drag and drop the gold block from your inventory, and place it anywhere on the map. A gold block can be used to farm coins or to set a barricade for other players. The gold block disappears after 10 minutes.', grant: 'goldBlock', multi: 1, itemId: 10, domId: 'shopGoldOre' },
+    { key: 'megaphone', name: 'Megaphone Shout', sub: '(To all servers)', price: 10, img: '/img/store/megaphone_shout.png', tip: 'Shout a message of your choice (max 130 characters) to all players on all servers. Your message pops up on the top right corner of the screen and is visible for 30 seconds.', grant: null, itemId: 14, btnClass: 'megaphone-btn', priceHasBr: true },
+    { key: 'wheel', name: 'Wheel of Fortune', sub: '(+1 spin ability)', price: 10, img: '/img/store/wheel_fortune_plusone.png', tip: 'Adds you +1 spin ability, so you can spin the fortune wheel and win rewards! May the odds be in your favor.', grant: null, multi: 1, itemId: 26, domId: 'wheelFortunePlusOne' },
+    { key: 'zombie', name: 'Zombie to Human', sub: '(Vaccine for Infection mode)', price: 10, img: '/img/store/syringe_infection.png', tip: 'Cures and turns you into a human if you are a zombine in the Infection gamemode', grant: null, itemId: 32 },
+    { key: 'walls', name: '100 Walls Infection Mode', sub: '(+100 walls, removed after disconnect)', price: 10, img: '/img/store/100walls.png', tip: 'Adds you 100 walls to your inventory in the Infection gamemode. The 100 walls disappear from your inventory if you disconnect from the server! So make sure to spend all of them after you bought them, before switching server or logging off otherwise they will disappear', grant: null, itemId: 33 },
+    { key: 'antiRecombine', name: 'Anti-Recombine', sub: '(Cancels a player recombining with recombine powerup)', price: 10, img: '/skins/objects/21.png', tip: 'Prevents a player from recombining for 5 seconds and instantly cancels any active recombine', grant: null, multi: 1, itemId: 34 },
+    { key: 'antiFreeze', name: 'Anti-Freeze', sub: '(Freeze protect for 15 seconds)', price: 10, img: '/skins/objects/20.png', tip: 'Prevents a player from freezing for 15 seconds and instantly cancels any active freeze', grant: null, multi: 1, itemId: 35 },
+    { key: 'frozenVirus', name: 'Frozen Virus', sub: '(Ejected. Split and Freeze opponent)', price: 10, img: '/img/store/frozen_virus.png', tip: 'A virus that splits and freezes the player it hits. You aim and shoot at other players by clicking it on your inventory and then pressing W while aiming with your mouse. After the virus is shot, it moves continuously and never stops until it hits a target', grant: 'frozenVirus', multi: 1, itemId: 36 },
+    { key: 'shield', name: 'Shield Powerup', sub: '(Protects against sorts of viruses and destroys portals)', price: 10, img: '/img/inv_shield5.png', tip: 'Shield protects against virus and mothercell for 3 seconds, but not against frozen virus. 360 shots against shield do not work either. One more secret power with this powerup :)', grant: 'shield', multi: 1, itemId: 38 },
+    { key: 'minionNuker', name: 'Minion Nuker', sub: '(Removes and obliterates all minions in the server)', price: 10, img: '/img/store/minion_nuker.png', tip: 'The minion nuker will destroy and remove all player spawned minions that exist in the map. A player can restart their mininons some time again after the nuke, so it is only a temporary effect. Can be used for fun trolling, or tactical and strategical playing to overtake someone. Protect against it using the shield powerup.', grant: null, multi: 1, itemId: 39 },
   ],
   skins: [],
   wearables: [],
   abilities: [
-    { key: 'coinGen', name: 'Coin Generator', sub: '(max 5 per day)', price: 1000, img: '/img/gen_cash.png', tip: 'Double your money. WARNING: Do not abuse! 1m to 2m legit 100% no scam', grant: 'coinGen', multi: 1, itemId: 1, btnClass: 'purchase-btn confirmationApril', specialBg: 'background: -webkit-linear-gradient(top, rgb(189, 44, 32) 0%,rgb(219, 234, 47) 50%,rgb(214, 237, 59) 51%,rgb(221, 49, 31) 100%); background: linear-gradient(to bottom, rgb(189, 44, 32) 0%,rgb(219, 234, 47) 50%,rgb(214, 237, 59) 51%,rgb(221, 49, 31) 100%);' },
-    { key: 'freezeSelf', name: 'Freeze yourself', sub: '', price: 29000, img: '/img/store/freeze_yourself.png', tip: 'Enables you to freeze your playercells at any position simply by pressing F key. To unfreeze, press F key again. Valid for 24 hours. This ability is free for goldmembers.', grant: null, itemId: 18, domId: 'abilityFreeze', subDesc: '(1 day - F key)', goldFree: true, hasCheckmark: true },
-    { key: 'cloak', name: 'Cloak Invisibility', sub: '', price: 32000, img: '/img/store/cloak-min.png', tip: 'Makes your cells almost invisible to other players. Cloak invisibility can be turned on or off by pressing i key. You have 30 seconds of cloak time available each time you spawn ingame. Used up time will slowly replenish. Valid for 24 hours. This ability is free for goldmembers.', grant: null, itemId: 22, domId: 'abilityCloak', innerDomId: 'cloakInvisibility', subDesc: '(1 day - i key)', goldFree: true, hasCheckmark: true },
-    { key: 'doubleSpawn', name: '2x Spawn Size', sub: '', price: 30000, img: '/img/store/2x_spawnsize.png', tip: 'Spawn with double the mass as normally. Valid for 24 hours. This ability is free for goldmembers.', grant: null, itemId: 20, domId: 'abilityDoubleSpawnSize', subDesc: '(1 day Mass Boost)', goldFree: true, hasCheckmark: true },
-    { key: 'doubleExp', name: '2x Exp', sub: '', price: 199000, img: '/img/store/2x_exp6.png', tip: 'Gain twice as much exp as you would usually! Valid for 24 hours.', grant: null, itemId: 23, domId: 'abilityDoubleExp', subDesc: '(1 day Exp Boost)', hasCheckmark: true },
+    { key: 'coinGen', name: 'Coin Generator', sub: '(max 5 per day)', price: 10, img: '/img/gen_cash.png', tip: 'Double your money. WARNING: Do not abuse! 1m to 2m legit 100% no scam', grant: 'coinGen', multi: 1, itemId: 1, btnClass: 'purchase-btn confirmationApril', specialBg: 'background: -webkit-linear-gradient(top, rgb(189, 44, 32) 0%,rgb(219, 234, 47) 50%,rgb(214, 237, 59) 51%,rgb(221, 49, 31) 100%); background: linear-gradient(to bottom, rgb(189, 44, 32) 0%,rgb(219, 234, 47) 50%,rgb(214, 237, 59) 51%,rgb(221, 49, 31) 100%);' },
+    { key: 'freezeSelf', name: 'Freeze yourself', sub: '', price: 10, img: '/img/store/freeze_yourself.png', tip: 'Enables you to freeze your playercells at any position simply by pressing F key. To unfreeze, press F key again. Valid for 24 hours. This ability is free for goldmembers.', grant: null, itemId: 18, domId: 'abilityFreeze', subDesc: '(1 day - F key)', goldFree: true, hasCheckmark: true },
+    { key: 'cloak', name: 'Cloak Invisibility', sub: '', price: 10, img: '/img/store/cloak-min.png', tip: 'Makes your cells almost invisible to other players. Cloak invisibility can be turned on or off by pressing i key. You have 30 seconds of cloak time available each time you spawn ingame. Used up time will slowly replenish. Valid for 24 hours. This ability is free for goldmembers.', grant: null, itemId: 22, domId: 'abilityCloak', innerDomId: 'cloakInvisibility', subDesc: '(1 day - i key)', goldFree: true, hasCheckmark: true },
+    { key: 'doubleSpawn', name: '2x Spawn Size', sub: '', price: 10, img: '/img/store/2x_spawnsize.png', tip: 'Spawn with double the mass as normally. Valid for 24 hours. This ability is free for goldmembers.', grant: null, itemId: 20, domId: 'abilityDoubleSpawnSize', subDesc: '(1 day Mass Boost)', goldFree: true, hasCheckmark: true },
+    { key: 'doubleExp', name: '2x Exp', sub: '', price: 10, img: '/img/store/2x_exp6.png', tip: 'Gain twice as much exp as you would usually! Valid for 24 hours.', grant: null, itemId: 23, domId: 'abilityDoubleExp', subDesc: '(1 day Exp Boost)', hasCheckmark: true },
   ],
   minions: [
-    { key: 'minion10', name: '10 Bots', sub: '1 HOUR', price: 70000, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 1, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
-    { key: 'minion40', name: '40 Bots', sub: '1 HOUR', price: 125000, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 2, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
-    { key: 'minion50', name: '50 Bots', sub: '2 HOURS', price: 149000, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 3, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
-    { key: 'minion80', name: '80 Bots', sub: '4 HOURS', price: 325000, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 4, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
-    { key: 'minion100', name: '100 Bots', sub: '4 HOURS', price: 480000, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 5, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
-    { key: 'minion125', name: '125 Bots', sub: '8 HOURS', price: 600000, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 6, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
-    { key: 'minion300', name: '300 Bots', sub: '24 HOURS', price: 900000, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 7, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
-    { key: 'minionMass100', name: '100 MASS Bots', sub: '1 HOUR', price: 800000, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 8, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
+    { key: 'minion10', name: '10 Bots', sub: '1 HOUR', price: 10, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 1, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
+    { key: 'minion40', name: '40 Bots', sub: '1 HOUR', price: 10, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 2, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
+    { key: 'minion50', name: '50 Bots', sub: '2 HOURS', price: 10, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 3, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
+    { key: 'minion80', name: '80 Bots', sub: '4 HOURS', price: 10, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 4, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
+    { key: 'minion100', name: '100 Bots', sub: '4 HOURS', price: 10, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 5, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
+    { key: 'minion125', name: '125 Bots', sub: '8 HOURS', price: 10, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 6, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
+    { key: 'minion300', name: '300 Bots', sub: '24 HOURS', price: 10, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 7, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
+    { key: 'minionMass100', name: '100 MASS Bots', sub: '1 HOUR', price: 10, img: '/img/store/minions/minions_tab.png', tip: 'Spawns bots/minions which suicide into your playercell to make you big in no time! Minions follow your mouse and split upon your command! Minions start immediately after you buy them.', itemId: 8, btnClass: 'purchase-btn2 confirm-minion', isMinion: true },
   ],
   coins: [],
 };
@@ -59,11 +59,17 @@ const SHOP_ANNOUNCEMENTS = [
 ];
 const ANNOUNCE_INTERVAL_MS = 5000;
 
-// Skin picked in the shop Skins tab; the integrator reads this to apply the
-// player's skin in-game.
+// Skin and wearable picked in shop; integrator reads to apply in-game
 let selectedSkin = null;
+let selectedWearable = null;
 export function getSelectedSkin() {
   return selectedSkin;
+}
+export function getSelectedWearable() {
+  return selectedWearable;
+}
+export function setSelectedWearable(path) {
+  selectedWearable = path;
 }
 
 export function initShop({ world, hud, inventory, onInventoryChanged }) {
@@ -160,13 +166,20 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     if (isFaded) {
       img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
       img.setAttribute('data-src', skinEntry.img ?? `/skins/${skinEntry.id}_lo.png`);
+    } else if (skinEntry.color) {
+      // color skin: solid color circle – use backgroundColor to avoid CSS background:#222 overwrite
+      img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+      img.style.backgroundColor = skinEntry.color;
+      img.style.background = skinEntry.color;
+      img.style.borderRadius = '50%';
+      img.style.display = 'block';
+      img.style.width = '80px';
+      img.style.height = '80px';
+      img.style.minWidth = '80px';
+      img.style.minHeight = '80px';
+      img.style.border = '3px solid transparent';
     } else {
       img.src = skinEntry.img ?? `/skins/${skinEntry.id}_lo.png`;
-      if (skinEntry.color) {
-        // color skins have no file, use colored circle via background for visual, but keep img placeholder for structure
-        img.style.background = skinEntry.color;
-        img.style.borderRadius = '50%';
-      }
     }
     img.alt = '';
 
@@ -186,13 +199,16 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
       btn.className = isSelected ? 'btn btn-default skinuse-btn' : 'btn btn-primary skinuse-btn';
       if (skinEntry.youtube) {
         btn.textContent = 'YouTube Subscribe';
-        btn.setAttribute('onclick', `YouTubeSubSkin(${skinEntry.id}, '${skinEntry.youtube}');`);
+        const safeYtId = typeof skinEntry.id === 'string' ? `'${skinEntry.id}'` : skinEntry.id;
+        btn.setAttribute('onclick', `YouTubeSubSkin(${safeYtId}, '${skinEntry.youtube}');`);
       } else if (skinEntry.facebook) {
         btn.textContent = 'Facebook Like';
         btn.setAttribute('onclick', 'fbLikeSkin();');
       } else {
         btn.textContent = isSelected ? 'Cancel' : 'Use';
-        btn.setAttribute('onclick', `toggleSkin(${skinEntry.id});`);
+        // Quote string ids (c_blue etc) – unquoted causes ReferenceError
+        const safeId = typeof skinEntry.id === 'string' ? `'${skinEntry.id}'` : skinEntry.id;
+        btn.setAttribute('onclick', `toggleSkin(${safeId});`);
       }
       btn.addEventListener('click', () => {
         selectedSkin = isSelected ? null : skinEntry;
@@ -463,7 +479,16 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     const toggleAttr = w.toggle && w.toggle.includes(',') ? `toggleWearable(${w.toggle});` : `toggleWearable(${w.id}, 1, 0, 1, true);`;
     tryBtn.setAttribute('onclick', toggleAttr);
     tryBtn.addEventListener('click', () => {
-      world.equipWearable?.(w.img);
+      // Persist wearable even when player null (menu), so it survives spawn
+      selectedWearable = w.img;
+      if (world) {
+        world.selectedWearable = w.img;
+        // If player exists, equip immediately, else will be equipped on spawn
+        if (world.player) world.equipWearable?.(w.img);
+        else world.equipWearable?.(w.img); // will store via selectedWearable fallback
+      }
+      // Fallback equip tries to set via global if available
+      try { window.__setWearable?.(w.img); } catch {}
       hud.addChatLine(`<span class="sys">Trying ${w.name} on your cell!</span>`);
     });
     btnRow.appendChild(tryBtn);
@@ -498,7 +523,13 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
         document.getElementById('shopCoinCount').textContent = world.wallet.toLocaleString();
         wearableCounts[w.id] = (wearableCounts[w.id] ?? 0) + 1;
         syncOwned();
-        world.equipWearable?.(w.img);
+        // Persist wearable
+        selectedWearable = w.img;
+        if (world) {
+          world.selectedWearable = w.img;
+          world.equipWearable?.(w.img);
+        }
+        try { window.__setWearable?.(w.img); } catch {}
         hud.addChatLine(`<span class="sys">Equipped ${w.name} on your cell!</span>`);
         buyBtn.classList.remove('bought');
         void buyBtn.offsetWidth;
@@ -754,8 +785,9 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
       buyA.addEventListener('click', (e) => {
         e.preventDefault();
         if (item.isMinion) {
-          // Replica: bots page is self-contained, no outbound to original domain (validation blocker)
-          hud.addChatLine(`<span class="sys">${item.name} - bots started! (replica self-contained)</span>`);
+          // Real agma: minions/bots opens https://agma.io/bots.php?camp=5 in new tab
+          try { window.open('https://agma.io/bots.php?camp=5', '_blank'); } catch {}
+          hud.addChatLine(`<span class="sys">${item.name} - opening bots page…</span>`);
           world.botsEnabled = true;
           buyA.classList.remove('bought');
           void buyA.offsetWidth;
@@ -914,11 +946,11 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
       void shopItems.offsetWidth;
       shopItems.classList.add('tabEnter');
       renderShopItems();
-      // Minions/Bots per real: after rendering 8 packages, also open bots.php external for visual parity (spec says could render inert cards behind external open)
+      // Minions/Bots per real: opens https://agma.io/bots.php?camp=5 in new tab
       if (tab.dataset.shop === 'minions') {
-        // Replica self-contained: enable bots in-game, no external nav (avoids original domain link blocker)
+        try { window.open('https://agma.io/bots.php?camp=5', '_blank'); } catch {}
         world.botsEnabled = true;
-        hud.addChatLine('<span class="sys">Bots enabled! (replica self-contained, no external link)</span>');
+        hud.addChatLine('<span class="sys">Bots page opening… https://agma.io/bots.php?camp=5</span>');
       }
     });
   });
@@ -933,5 +965,5 @@ export function initShop({ world, hud, inventory, onInventoryChanged }) {
     }
   });
 
-  return { openShop, renderShopItems, getSelectedSkin };
+  return { openShop, renderShopItems, getSelectedSkin, getSelectedWearable };
 }

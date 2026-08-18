@@ -11,10 +11,10 @@ export const CONFIG = {
     height: 10000,
     // 5x5 minimap sectors A1-E5 => each sector 2000x2000
     sectorSize: 2000,
-    foodTarget: 700,        // [guessed] pellets kept alive on the map
-    foodPerSecond: 40,      // [guessed] passive respawn rate when below target
-    virusTarget: 40,        // [guessed]
-    botCount: 18,           // [guessed]
+    foodTarget: 700,
+    foodPerSecond: 40,
+    virusTarget: 40,
+    botCount: 18,
   },
 
   mass: {

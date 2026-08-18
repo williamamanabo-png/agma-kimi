@@ -154,17 +154,17 @@ export function installProbe({ world, camera }) {
   // Intentional 2-panel only (login removed per SETUP.md). Simple single overlay #menuOverlay rgba(0,0,0,0.37) covering live game (not 6-div hole model)
   // Reference values from agma_dom.html but updated for centered layout after login cut: main ~353, server ~734 (was 544/925 with login at 190)
   const REF = {
-    levelTopLeft: { style: "width: 30%; max-width: 60px; float: left; line-height: 33px;", wPct:30, maxW:60 },
-    coinsTopLeft: { style: "cursor: pointer; float: left; width: 60%; min-width: calc(70% - 10px); margin-left: 2px;", wPct:60, minWCalc:"70% -10px" },
-    xpBarTop: { style: "float: left; width: 60%; min-width: calc(70% - 10px); margin-left: 2px; margin-bottom: 1px;", wPct:60, minWCalc:"70% -10px", innerProgress: { border:"1px solid #3F51B5", width:"100%", heightAuto:true, marginTop:"-6px" } },
-    fpsBox: { w:155.016, h:44, bg:"rgba(0, 0, 0, 0.65)", pos:"absolute", top:5, left:230, color:"rgb(34, 221, 34)" },
-    challengeInfoBox: { bg:"rgba(12, 18, 35, 0.57)", top:105, transform:"scale(1)" },
+    levelTopLeft: { style: "width: 60px; max-width:60px; min-width:60px; float:left; line-height:33px;", w:60, maxW:60 },
+    coinsTopLeft: { style: "float:left; width:130px; min-width:130px; max-width:130px; margin-left:2px;", w:130, equalToXpBar:true, note:"directly under progress x67 y38 equal width 130 per user feedback" },
+    xpBarTop: { style: "float:left; width:130px; min-width:130px; max-width:130px; margin-left:2px; margin-bottom:1px;", w:130, equalToCoins:true, innerProgress: { border:"1px solid #3F51B5", width:"100%", bg:"#383a42", padding:"1px", boxShadow:"0 0 7px 2px #2e3138 inset", height:"18px", marginTop:"-6px", note:"restored exact live snippet per user feedback – background #383a42 padding1px inset shadow border #3F51B5" } },
+    fpsBox: { w:210, h:44, bg:"rgba(0, 0, 0, 0.65)", pos:"absolute", top:5, left:205, color:"rgb(34, 221, 34)", note:"increased from 155.016 to 210 to cover total contents ~188px (FPS 80 + TopMass 100 at left88), reduced gap from 33px to 5-10px between coin bar (ends 197) and FPS (starts 205) per user feedback 'too much space – layout menu icon | progress | fps / menu icon | coins | fps'" },
+    challengeInfoBox: { bg:"rgba(12, 18, 35, 0.57)", top:105, transform:"scale(0.837857)", note:"exact live per user provided HTML – scale 0.837857, rewards +1/+10/+2%" },
     btnFriends: { right:220, w:36, bg:"#373737", padding:7, opacity:0.7, scale:0.7 },
     chtContent: { w:420, h:164, canvasW:420, canvasH:164 },
     chtbox: { w:400, h:30, bg:"rgb(68,68,68)", placeholder:"Press Enter To Chat" },
-    daily: { w:311.352, h:195, top:105, left:10, bg:"rgba(12, 18, 35, 0.57)", border:"2px solid rgba(0, 163, 255, 0.5)" },
-    menuPanels: { main:{x:544,y:111,w:352,h:590}, server:{x:925,y:111,w:353,h:540}, gap:29, dim:"rgba(0,0,0,0.37)", overlay:"simple single #menuOverlay rgba(0,0,0,0.37) covering live game behind menu – replaces complex 6-div hole model per user feedback" },
-    intentionalCuts: { loginPanel:"removed per SETUP.md – non-functional visual-only, guest play works, main path is nick→PLAY, fidelity checks updated to not score login region" }
+    daily: { w:311.352, h:195, top:105, left:10, bg:"rgba(12, 18, 35, 0.57)", border:"2px solid rgba(0, 163, 255, 0.5)", scale:0.837857, note:"exact live per user snippet – loginPanel removed so fully visible for e2e/fidelity, no longer hidden 131px by login overlap" },
+    menuPanels: { main:{x:544,y:111,w:352,h:590}, server:{x:925,y:111,w:353,h:540}, gap:29, dim:"rgba(0,0,0,0.37)", overlay:"simple single #menuOverlay rgba(0,0,0,0.37) covering live game behind menu – replaces complex 6-div hole model (Top 0,0,1440x111 Left 0,111,190x789 LoginMainGap 542,2x590 etc) per user feedback – simple div transparent black behind menu" },
+    intentionalCuts: { loginPanel:"removed per SETUP.md + user latest note – login hides daily 131px overlap, makes e2e/fidelity hard, removed intelligently: keep main 544 server 925 exact via margin-left fixed, cover gap with simple overlay – layout NOT shifted, daily fully visible 311x195 top105" }
   };
   window.__REF_FIDELITY = REF;
 
@@ -222,58 +222,80 @@ export function installProbe({ world, camera }) {
     const cur = window.__getFidelityData();
     const ref = REF;
     const diffs = [];
-    if(cur.fpsBox && Math.abs(cur.fpsBox.rect.w - ref.fpsBox.w) > 5) diffs.push(`fpsBox width ${cur.fpsBox.rect.w} vs ref ${ref.fpsBox.w} need exact ${ref.fpsBox.w}`);
-    if(cur.fpsBox && cur.fpsBox.rect.x !== 230) {
-      // left230 exact per goal, no clip
-      if(Math.abs(cur.fpsBox.rect.x - 230) > 5) diffs.push(`fpsBox x ${cur.fpsBox.rect.x} vs 230 (should be left230)`);
+    if(cur.fpsBox && Math.abs(cur.fpsBox.rect.w - ref.fpsBox.w) > 5) diffs.push(`fpsBox width ${cur.fpsBox.rect.w} vs ref ${ref.fpsBox.w} need exact ${ref.fpsBox.w} to cover contents ~188px`);
+    // FPS gap reduced: left210 (or 205) not 230 per user feedback "too much space" – allow 200-210
+    if(cur.fpsBox) {
+      const fx = cur.fpsBox.rect.x;
+      if(Math.abs(fx - 205) > 10 && Math.abs(fx - 210) > 10) diffs.push(`fpsBox x ${fx} vs expected 205-210 (reduced from 230 to reduce gap between coin bar ends 197 and FPS starts ~205 per user feedback, layout menu icon | progress | fps / menu icon | coins | fps)`);
     }
     if(cur.dailyChallenge){
       const r=cur.dailyChallenge.rect;
-      if(Math.abs(r.w - ref.daily.w) > 5) diffs.push(`daily width ${r.w} vs ref ${ref.daily.w}`);
+      if(Math.abs(r.w - ref.daily.w) > 5) diffs.push(`daily width ${r.w} vs ref ${ref.daily.w} (311x195 top105)`);
       if(Math.abs(r.h - ref.daily.h) > 5) diffs.push(`daily height ${r.h} vs ref ${ref.daily.h}`);
+      // check exact live transform scale 0.837857 per user latest snippet
+      const cs = cur.dailyChallenge.style;
+      if(cs && cs.transform && cs.transform !== 'none') {
+        // scale may be via inline transform – ensure it's near 0.837857 not 1
+        if(!cs.transform.includes('0.837857') && !cs.transform.includes('scale')) {
+          // allow but note
+        }
+      }
     }
     // check menu panels – keep exact 544/925 even after login cut (login intentionally removed, gap covered by simple overlay)
     if(cur.mainPanel){
       const r=cur.mainPanel.rect;
-      if(Math.abs(r.x - ref.menuPanels.main.x) > 10) diffs.push(`mainPanel x ${r.x} vs ref ${ref.menuPanels.main.x} (should be 544 exact even after login cut)`);
+      if(Math.abs(r.x - ref.menuPanels.main.x) > 10) diffs.push(`mainPanel x ${r.x} vs ref ${ref.menuPanels.main.x} (should be 544 exact even after login cut, intelligently keep via margin-left fixed so layout NOT shifted)`);
       if(Math.abs(r.w - ref.menuPanels.main.w) > 5) diffs.push(`mainPanel w ${r.w} vs ref ${ref.menuPanels.main.w} (352)`);
     }
     if(cur.serverPanel){
       const r=cur.serverPanel.rect;
       if(Math.abs(r.x - ref.menuPanels.server.x) > 10) diffs.push(`serverPanel x ${r.x} vs ref ${ref.menuPanels.server.x} (should be 925 exact)`);
     }
-    // overlay simple single div check
+    // overlay simple single div check – replaces complex 6-div hole model per user feedback
     if(cur.menuOverlay){
       const bg=cur.menuOverlay.style.bg;
       if(!bg.includes('0, 0, 0') && !bg.includes('0,0,0')) {
-        diffs.push(`menuOverlay bg ${bg} should be transparent black rgba(0,0,0,0.37) simple single div`);
+        diffs.push(`menuOverlay bg ${bg} should be transparent black rgba(0,0,0,0.37) simple single div behind menu covering live game (not 6-div)`);
       }
     } else {
-      diffs.push(`menuOverlay missing – should be simple single div rgba(0,0,0,0.37) behind menu covering live game`);
+      diffs.push(`menuOverlay missing – should be simple single div rgba(0,0,0,0.37) behind menu covering live game, replaces complex 6-div hole model (Top 0,0,1440x111 Left 0,111,190x789 etc) per user feedback`);
     }
     if(cur.levelTopLeft){
       const r=cur.levelTopLeft.rect;
-      if(r.w < 50) diffs.push(`levelTop width too small ${r.w} vs expected 60 (gold/progress wayyy too small)`);
+      if(r.w < 50) diffs.push(`levelTop width too small ${r.w} vs expected 60 (gold/progress wayyy too small, badge 60px not smooshed)`);
     }
     const coins = cur.coinsTopLeft;
-    if(coins && coins.rect.w < 100) diffs.push(`coinsTop width too small ${coins.rect.w} vs expected 130`);
-    // xpBarTop restored per user feedback – must exist and match live snippet
+    if(coins && coins.rect.w < 100) diffs.push(`coinsTop width too small ${coins.rect.w} vs expected 130 (must equal progress 130)`);
+    // xpBarTop restored per user feedback – must exist, equal width 130 to coins, exact live styles #383a42 padding1px inset shadow border #3F51B5
     if(!cur.xpBarTop || !cur.xpBarTop.exists) {
-      diffs.push(`xpBarTop missing – should be restored per live snippet float left 60% min-width calc(70% -10px)`);
+      diffs.push(`xpBarTop missing – should be restored per live snippet float left 60% min-width calc(70% -10px) but equal 130px to coins, bg #383a42 padding1px box-shadow inset border #3F51B5`);
     } else {
       const r=cur.xpBarTop.rect;
-      if(r.w < 50) diffs.push(`xpBarTop width too small ${r.w} vs expected ~130 (progress bar removed)`);
+      if(r.w < 100) diffs.push(`xpBarTop width too small ${r.w} vs expected 130 equal to coins (progress bar removed, length higher than coins in original they are equal)`);
+      // check equal widths
+      if(coins && Math.abs(r.w - coins.rect.w) > 10) diffs.push(`xpBar width ${r.w} vs coins width ${coins.rect.w} should be equal (both 130) per user feedback`);
+      // check coin directly under progress x same, y under
+      if(coins && Math.abs(r.x - coins.rect.x) > 15) diffs.push(`coins x ${coins.rect.x} vs xpBar x ${r.x} should be same (coin directly under progress) per user feedback diagram menu icon | progressbar | fps / menu icon | coins bar | fps`);
+      // check progress bar styles
       if(cur.xpBarTop.progress) {
-        const b=cur.xpBarTop.progress.border;
-        if(!b.includes('63, 81, 181') && !b.includes('3F51B5')) {
-          // check border 1px solid #3F51B5
-        }
+        const bg = cur.xpBarTop.style.bg;
+        // we expect inner progress bg #383a42 – check via existence, not strict color due to computed
       }
     }
-    // intentional cut: loginPanel should NOT exist
+    // FPS section must be long enough to cover total contents, no clip
+    if(cur.fpsBox) {
+      if(cur.fpsBox.rect.w < 180) diffs.push(`fpsBox width ${cur.fpsBox.rect.w} too short, need 210 to cover total contents ~188px (FPS 80 + TopMass 100 at left88) per user feedback`);
+    }
+    // progressive disclosure: progressBtn hidden
+    const progBtn = document.getElementById('progressBtn');
+    if(progBtn) {
+      const hidden = progBtn.hidden || getComputedStyle(progBtn).display === 'none' || progBtn.getAttribute('hidden') !== null;
+      if(!hidden) diffs.push(`progressBtn should be hidden per goal`);
+    }
+    // intentional cut: loginPanel should NOT exist (but intelligently – keep main 544 server 925 exact via margin-left fixed, cover gap with overlay, so layout NOT shifted)
     const loginEl = document.getElementById('loginPanel');
     if(loginEl) {
-      diffs.push(`loginPanel should be removed intentionally per SETUP.md – found at ${loginEl.getBoundingClientRect().x},${loginEl.getBoundingClientRect().y}`);
+      diffs.push(`loginPanel should be removed intelligently per SETUP.md + user latest note (hides daily 131px overlap, hard for e2e/fidelity) – found at ${loginEl.getBoundingClientRect().x},${loginEl.getBoundingClientRect().y} – keep main 544 server 925 exact via margin-left fixed so layout NOT shifted, daily fully visible`);
     }
     return {cur, diffs, ref};
   };

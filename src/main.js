@@ -41,7 +41,6 @@ let spectateMode = false; // true when the player clicked the spectate (eye) but
 
 function startGame({ name, color, serverLabel, spectate }) {
   if (spectate) {
-    // spectate mode: no player spawn; follow bots; show the spectate banner
     spectateMode = true;
     inGame = false;
     document.body.classList.remove('menu-mode');
@@ -52,10 +51,17 @@ function startGame({ name, color, serverLabel, spectate }) {
   }
   spectateMode = false;
   hud.setSpectate(false);
-  // if the player picked a skin image in the shop, use it as the cell skin
   const picked = getSelectedSkinRef?.();
-  const skin = picked?.img ? { color: color, img: picked.img } : { color, img: null };
-  world.spawnPlayer(name, skin);
+  let skin;
+  if (picked?.img) {
+    skin = { color: picked?.color ?? color, img: picked.img };
+  } else if (picked?.color) {
+    skin = { color: picked.color, img: null };
+  } else {
+    skin = { color, img: null };
+  }
+  const wearable = getSelectedWearableRef?.() || world.selectedWearable || null;
+  world.spawnPlayer(name, skin, wearable);
   document.body.classList.remove('menu-mode');
   hud.setSkin(skin.img ?? skin.color);
   hud.show();
@@ -100,6 +106,58 @@ input.onBurstEject = () => {
 input.onWheel = (deltaY) => {
   camera.applyWheel(deltaY);
 };
+function switchSpectateTarget() {
+  // Q switches spectate target, works in spectateMode and also in menu background spectate
+  const pool = world.bots.filter((b) => !b.dead && b.cells.length);
+  if (!pool.length) return;
+  if (!spectateTarget) {
+    spectateTarget = pool[Math.floor(Math.random() * pool.length)];
+  } else {
+    let idx = pool.indexOf(spectateTarget);
+    idx = (idx + 1) % pool.length;
+    spectateTarget = pool[idx];
+  }
+  spectateTimer = 6;
+  if (spectateTarget) {
+    const c = spectateTarget.centroid;
+    camera.snapTo(c.x, c.y, spectateTarget.cells.reduce((s, cl) => s + cl.radius, 0), renderer.viewW, renderer.viewH);
+  }
+}
+input.onSpectate = () => {
+  // In spectateMode or menu-mode, Q cycles target. In-game playing, Q also enters spectate? Real shows banner hint only, but we implement toggle.
+  if (spectateMode || document.body.classList.contains('menu-mode')) {
+    switchSpectateTarget();
+  } else if (inGame) {
+    // Optional: in-game Q could also switch spectate if dead? For now just cycle if spectating, else ignore
+    // If player wants to spectate a player, they can click, not Q
+  }
+};
+// click player to spectate – canvas click when spectateMode
+renderer.canvas.addEventListener('click', (e) => {
+  if (!spectateMode && !document.body.classList.contains('menu-mode')) return;
+  // Don't spectate when clicking UI
+  if (e.target !== renderer.canvas) return;
+  const rect = renderer.canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const wx = camera.toWorldX(x, renderer.viewW);
+  const wy = camera.toWorldY(y, renderer.viewH);
+  // Find nearest bot under click within 200 units
+  let best = null; let bestDist = 200;
+  for (const b of world.bots) {
+    if (b.dead || !b.cells.length) continue;
+    const c = b.centroid;
+    const dx = c.x - wx; const dy = c.y - wy;
+    const d = Math.hypot(dx, dy);
+    if (d < bestDist) { bestDist = d; best = b; }
+  }
+  if (best) {
+    spectateTarget = best;
+    spectateTimer = 6;
+    const c = best.centroid;
+    camera.snapTo(c.x, c.y, best.cells.reduce((s, cl) => s + cl.radius, 0), renderer.viewW, renderer.viewH);
+  }
+});
 
 // additional agma keybinds (official tips doc): D = double split (4-way),
 // T/X = triple split, M = respawn. (Z/C are hold-keys, handled via Input state.)
@@ -144,11 +202,11 @@ document.getElementById('deathMenuBtn').addEventListener('click', () => {
   returnToMenu();
 });
 
-// top-left "menu" button: back to menu WITHOUT ending the game state
-// (game keeps simulating; respawn happens fresh on next PLAY)
-document.getElementById('menuReturnBtn').addEventListener('click', () => {
+// top-left "menu" button: only level badge (#level2) is menu – second button removed per user (was duplicate under original)
+document.getElementById('menuReturnBtn')?.addEventListener('click', () => {
   returnToMenu();
 });
+window.topLeftClick = () => returnToMenu();
 
 function returnToMenu() {
   inGame = false;
@@ -285,12 +343,13 @@ loop.start();
 // before initShop runs) — the ref is assigned right after initShop returns.
 let openShopRef = () => {};
 let getSelectedSkinRef = null;
+let getSelectedWearableRef = null;
 
 // --- shop + action bar modules (see src/ui/shop.js, src/ui/actionbar.js) ---
 // inventory lives across lives (like an agma account)
 const inventory = { speed: 1, recombine: 1, growth: 0, freeze: 1, push: 1, virus: 0, shield: 0, portal: 0, frozenVirus: 0, goldBlock: 0, mothercell: 0 };
 
-const { openShop, getSelectedSkin } = initShop({
+const { openShop, getSelectedSkin, getSelectedWearable } = initShop({
   world,
   hud,
   inventory,
@@ -298,6 +357,7 @@ const { openShop, getSelectedSkin } = initShop({
 });
 openShopRef = openShop;
 getSelectedSkinRef = getSelectedSkin;
+getSelectedWearableRef = getSelectedWearable;
 const actionbar = initActionBar({
   world,
   inventory,

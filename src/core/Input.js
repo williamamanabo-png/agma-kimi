@@ -11,14 +11,15 @@ export class Input {
     this.canvas = canvas;
     this.mouseX = window.innerWidth / 2;
     this.mouseY = window.innerHeight / 2;
-    this.onSplit = null;   // fired on Space keydown (and held-repeat in main)
+    this.onSplit = null;
     this.onEject = null;
-    this.onBurstEject = null; // V = 360° eject
+    this.onBurstEject = null;
     this.onWheel = null;
+    this.onSpectate = null; // Q = switch spectate
     this.ejectHeld = false;
     this.splitHeld = false;
-    this.autosplitHeld = false; // Z
-    this.freezeHeld = false;    // C
+    this.autosplitHeld = false;
+    this.freezeHeld = false;
 
     const typing = () => {
       const tag = document.activeElement?.tagName;
@@ -97,6 +98,10 @@ export class Input {
         case 'KeyV':
           e.preventDefault();
           if (!e.repeat) this.onBurstEject?.();
+          break;
+        case 'KeyQ':
+          e.preventDefault();
+          if (!e.repeat) this.onSpectate?.();
           break;
       }
     });

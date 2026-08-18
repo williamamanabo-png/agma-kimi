@@ -334,17 +334,17 @@ export class Renderer {
       ctx.stroke();
     }
 
-    // wearable (halo/hat/mask...) sits on the upper part of the blob, on top
-    // of fill + skin image. Per-cell: each own split piece draws a scaled copy.
-    // Width ~1.2r, centered ~0.5r above the cell center so the image bottom
-    // slightly overlaps the blob; aspect ratio preserved from the source.
+    // wearable is a hat sitting ON TOP of player cell, not inside – per real agma
+    // Draw scaled copy per split piece, centered above top edge with slight overlap
     const wearableSrc = c.owner.wearableImg;
     if (wearableSrc) {
-      const wimg = this.skinImage(wearableSrc); // same cache as skins
+      const wimg = this.skinImage(wearableSrc);
       if (wimg && wimg.complete && wimg.naturalWidth > 0) {
-        const w = r * 1.2;
+        const w = r * 1.4;
         const h = w * (wimg.naturalHeight / wimg.naturalWidth);
-        ctx.drawImage(wimg, c.x - w / 2, c.y - r * 0.5 - h / 2, w, h);
+        // bottom of hat at c.y - r + 0.2r overlap on top edge, so y = bottom - h
+        const bottom = c.y - r + r * 0.2;
+        ctx.drawImage(wimg, c.x - w / 2, bottom - h, w, h);
       }
     }
 

@@ -1,0 +1,293 @@
+{
+ "pass": false,
+ "prd": "/data/repos/agma-kimi/PRD.md",
+ "checkedAt": null,
+ "errors": [
+  {
+   "sev": "ERROR",
+   "rule": "implementation-leak",
+   "line": 4,
+   "msg": "Describe what it looks like and how it behaves — not how to build it.",
+   "hit": "Vite"
+  },
+  {
+   "sev": "ERROR",
+   "rule": "implementation-leak",
+   "line": 4,
+   "msg": "Describe what it looks like and how it behaves — not how to build it.",
+   "hit": "<canvas"
+  }
+ ],
+ "warnings": [
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 10,
+   "msg": "\"requiredStates\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "requiredStates"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 11,
+   "msg": "\"mainPanel\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "mainPanel"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 11,
+   "msg": "\"menuGrid\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "menuGrid"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 11,
+   "msg": "\"serverPanel\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "serverPanel"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 17,
+   "msg": "\"wearableContainer\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "wearableContainer"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 17,
+   "msg": "\"masterTooltip\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "masterTooltip"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 17,
+   "msg": "\"wearableDiv\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "wearableDiv"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 17,
+   "msg": "\"toggleWearable\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "toggleWearable"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 17,
+   "msg": "\"purchaseWearable\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "purchaseWearable"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 21,
+   "msg": "\"massEaten\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "massEaten"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 25,
+   "msg": "\"playerStart\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "playerStart"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 25,
+   "msg": "\"botStart\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "botStart"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 25,
+   "msg": "\"minSplit64\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "minSplit64"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 25,
+   "msg": "\"maxCells16\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "maxCells16"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 26,
+   "msg": "\"cellR\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "cellR"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 26,
+   "msg": "\"virusR\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "virusR"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 26,
+   "msg": "\"multiSplit\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "multiSplit"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 27,
+   "msg": "\"userZoom\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "userZoom"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 27,
+   "msg": "\"deltaY\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "deltaY"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 27,
+   "msg": "\"viewScale\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "viewScale"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 37,
+   "msg": "\"chromeIoU\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "chromeIoU"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 44,
+   "msg": "\"advertContinue\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "advertContinue"
+  },
+  {
+   "sev": "WARN",
+   "rule": "selector-like-token",
+   "line": 44,
+   "msg": "\"reCAPTCHA\" reads like a code identifier/CSS class, not spec prose — describe the element in spaced words (\"quick shop\", not \"quickShop\"/\"Cart-module\").",
+   "hit": "reCAPTCHA"
+  },
+  {
+   "sev": "WARN",
+   "rule": "no-exact-colour",
+   "line": 3,
+   "msg": "Section \"Overview\" specifies no exact colour (hex/rgb/hsl). Pull it from design-tokens.json (R1).",
+   "hit": "Overview"
+  },
+  {
+   "sev": "WARN",
+   "rule": "no-exact-spacing",
+   "line": 3,
+   "msg": "Section \"Overview\" specifies no exact spacing/size unit.",
+   "hit": "Overview"
+  },
+  {
+   "sev": "WARN",
+   "rule": "no-font-spec",
+   "line": 3,
+   "msg": "Section \"Overview\" specifies no font family/size/weight/line-height.",
+   "hit": "Overview"
+  },
+  {
+   "sev": "WARN",
+   "rule": "no-font-spec",
+   "line": 10,
+   "msg": "Section \"Routes / States (requiredStates)\" specifies no font family/size/weight/line-height.",
+   "hit": "Routes / States (requiredStates)"
+  },
+  {
+   "sev": "WARN",
+   "rule": "no-exact-colour",
+   "line": 23,
+   "msg": "Section \"Tech Details\" specifies no exact colour (hex/rgb/hsl). Pull it from design-tokens.json (R1).",
+   "hit": "Tech Details"
+  },
+  {
+   "sev": "WARN",
+   "rule": "no-exact-spacing",
+   "line": 23,
+   "msg": "Section \"Tech Details\" specifies no exact spacing/size unit.",
+   "hit": "Tech Details"
+  },
+  {
+   "sev": "WARN",
+   "rule": "no-font-spec",
+   "line": 23,
+   "msg": "Section \"Tech Details\" specifies no font family/size/weight/line-height.",
+   "hit": "Tech Details"
+  },
+  {
+   "sev": "WARN",
+   "rule": "no-exact-colour",
+   "line": 34,
+   "msg": "Section \"Fidelity Targets\" specifies no exact colour (hex/rgb/hsl). Pull it from design-tokens.json (R1).",
+   "hit": "Fidelity Targets"
+  },
+  {
+   "sev": "WARN",
+   "rule": "no-exact-spacing",
+   "line": 34,
+   "msg": "Section \"Fidelity Targets\" specifies no exact spacing/size unit.",
+   "hit": "Fidelity Targets"
+  },
+  {
+   "sev": "WARN",
+   "rule": "no-font-spec",
+   "line": 34,
+   "msg": "Section \"Fidelity Targets\" specifies no font family/size/weight/line-height.",
+   "hit": "Fidelity Targets"
+  },
+  {
+   "sev": "WARN",
+   "rule": "no-exact-colour",
+   "line": 39,
+   "msg": "Section \"Deviations Documented (PRD explains intentional)\" specifies no exact colour (hex/rgb/hsl). Pull it from design-tokens.json (R1).",
+   "hit": "Deviations Documented (PRD explains intentional)"
+  },
+  {
+   "sev": "WARN",
+   "rule": "no-exact-spacing",
+   "line": 39,
+   "msg": "Section \"Deviations Documented (PRD explains intentional)\" specifies no exact spacing/size unit.",
+   "hit": "Deviations Documented (PRD explains intentional)"
+  },
+  {
+   "sev": "WARN",
+   "rule": "no-font-spec",
+   "line": 39,
+   "msg": "Section \"Deviations Documented (PRD explains intentional)\" specifies no font family/size/weight/line-height.",
+   "hit": "Deviations Documented (PRD explains intentional)"
+  },
+  {
+   "sev": "WARN",
+   "rule": "state-missing",
+   "line": 0,
+   "msg": "No .webcraft-state.json in /data/repos/agma-kimi — section coverage not checked.",
+   "hit": ""
+  }
+ ],
+ "coverage": null,
+ "sections": [
+  "Overview",
+  "Original",
+  "Routes / States (requiredStates)",
+  "Tech Details",
+  "Assets",
+  "Fidelity Targets",
+  "Deviations Documented (PRD explains intentional)",
+  "Setup"
+ ]
+}

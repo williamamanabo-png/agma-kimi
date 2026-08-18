@@ -17,6 +17,7 @@ export class World {
     this.foodSpawnAcc = 0;
     this.botsEnabled = true;
     this.wallet = 400; // session coins (real agma shows 400 at menu)
+    this.selectedWearable = null; // persists across menu and respawns
     this.events = []; // {type:'death'|'kill'|...} drained by main/Hud
   }
 
@@ -87,14 +88,16 @@ export class World {
     owner.cells.push(cell);
   }
 
-  spawnPlayer(name, skin) {
+  spawnPlayer(name, skin, wearable) {
     // skin: { color, img? } — img is a /skins/<id>_lo.png path from the shop
+    // wearable: path or null – persists from shop selection
     const s = typeof skin === 'string' ? { color: skin, img: null } : skin;
+    const wear = wearable || this.selectedWearable || null;
     this.player = {
       name: name || 'Guest',
       color: s.color,
       skinImg: s.img ?? null,
-      wearableImg: null, // equipped wearable path ('/wearables/<id>_lo.png'), set via equipWearable
+      wearableImg: wear, // equipped wearable path
       cells: [],
       dead: false,
       coins: 0,
@@ -102,23 +105,26 @@ export class World {
       isPlayer: true,
     };
     this.placeOwnerWithCell(this.player, CONFIG.mass.playerStart);
-    this.player.spawnProtection = 2.0; // seconds of immunity after spawn
+    this.player.spawnProtection = 2.0;
   }
 
-  // shop/test hook: equip a wearable image on the player. Renderer draws it
-  // on top of every own cell. Persists across respawn (respawnPlayer keeps
-  // the player object and only resets cells).
+  // shop/test hook: equip wearable – works even in menu by persisting selectedWearable
   equipWearable(path) {
+    this.selectedWearable = path;
+    // Also expose via window for shop module sync
+    try { window.__selectedWearable = path; } catch {}
     if (!this.player) return;
     this.player.wearableImg = path;
   }
 
   respawnPlayer() {
     if (!this.player) return;
+    const keptWearable = this.player.wearableImg || this.selectedWearable || null;
     this.player.dead = false;
     this.player.cells = [];
     this.placeOwnerWithCell(this.player, CONFIG.mass.playerStart);
     this.player.spawnProtection = 2.0;
+    this.player.wearableImg = keptWearable;
   }
 
   // ---------- helpers ----------
@@ -233,11 +239,12 @@ export class World {
         cell.addMass(f.mass);
         if (cell.owner.isPlayer) {
           cell.owner.score += f.mass;
+          this.dailyFoodProgress = (this.dailyFoodProgress || 0) + 1;
           if (f.gold) {
             this.wallet += 25;
             this.events.push({ type: 'goldEaten' });
           } else if (!f.ejected && rand() < 0.05) {
-            this.wallet += 1; // coin drips from pellets
+            this.wallet += 1;
             this.events.push({ type: 'coinDrip' });
           }
         }
@@ -263,6 +270,7 @@ export class World {
         if (eater.owner.isPlayer) {
           eater.owner.score += prey.mass;
           this.wallet += Math.floor(prey.mass / 50);
+          this.dailyKillProgress = (this.dailyKillProgress || 0) + 1;
         }
         this.events.push({ type: 'ateCell', eater: eater.owner.name, eaten: prey.owner.name });
       }

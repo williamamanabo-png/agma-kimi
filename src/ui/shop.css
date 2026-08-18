@@ -576,21 +576,25 @@
   padding: 5px 5px 45px;
   box-sizing: border-box;
 }
-/* Rarity overrides — exact from style17.css extraction (R1, !important in original) */
-.wear-common {
-  background: linear-gradient(to bottom, #1a331e 0%, #299739 50%, #299539 51%, #234125 100%) !important;
-  border: 1px solid #202532 !important;
-  box-shadow: 0 0 7px #0d142f !important;
+/* Rarity overrides — exact gradients from style17.css, now without !important per industry standard refactor
+   Using higher specificity #shopBody to override base .wearable-container styles */
+#shopBody .wear-common,
+.shopItem.wear-common {
+  background: linear-gradient(to bottom, #1a331e 0%, #299739 50%, #299539 51%, #234125 100%);
+  border: 1px solid #202532;
+  box-shadow: 0 0 7px #0d142f;
 }
-.wear-rare {
-  background: linear-gradient(to bottom, #1a2133 0%, #7e4eee 50%, #7d4eed 51%, #232b41 100%) !important;
-  border: 1px solid #46429c !important;
-  box-shadow: 0 0 7px #0d142f !important;
+#shopBody .wear-rare,
+.shopItem.wear-rare {
+  background: linear-gradient(to bottom, #1a2133 0%, #7e4eee 50%, #7d4eed 51%, #232b41 100%);
+  border: 1px solid #46429c;
+  box-shadow: 0 0 7px #0d142f;
 }
-.wear-legend {
-  background: linear-gradient(to bottom, #845754 0%, #e9ac4e 50%, #e2a74d 51%, #6b5838 100%) !important;
-  border: 1px solid #664d31 !important;
-  box-shadow: 0 0 7px #0d142f !important;
+#shopBody .wear-legend,
+.shopItem.wear-legend {
+  background: linear-gradient(to bottom, #845754 0%, #e9ac4e 50%, #e2a74d 51%, #6b5838 100%);
+  border: 1px solid #664d31;
+  box-shadow: 0 0 7px #0d142f;
 }
 .wearable-div img {
   width: 150px;
@@ -832,9 +836,28 @@
   margin: 10px auto 0;
 }
 .skin-container.selected {
-  background: radial-gradient(#46a 0%, #4bf 100%);
+  background: rgba(0,0,0,0.25);
   border-radius: 10px;
-  border: 3px solid #4af;
+  border: 3px solid #ffd700;
+  box-shadow: 0 0 12px rgba(255,215,0,0.4);
+}
+.skin-container.selected::after {
+  content: "✓";
+  position: absolute;
+  top: 6px;
+  right: 12px;
+  width: 22px;
+  height: 22px;
+  background: #ffd700;
+  color: #000;
+  border-radius: 50%;
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: center;
+  box-shadow: 0 0 6px rgba(255,215,0,0.6);
+  pointer-events: none;
+  z-index: 2;
 }
 .skin-container.selected img {
   margin: 7px auto 0;
@@ -848,32 +871,30 @@
   filter: grayscale(1);
 }
 .skin-container h4 {
-  font-size: 16px !important;
+  font-size: 16px;
   color: #eee;
   margin: 8px 5px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.skin-container.selected h4 {
+#skinsCard .skin-container.selected h4 {
   color: #ffd700;
   font-weight: 700;
   margin: 8px 2px;
 }
-.skin-container .btn {
-  font-size: 13px !important;
-  padding: 5px !important;
-  padding-left: 5px;
-  padding-right: 5px;
+#skinsCard .skin-container .btn {
+  font-size: 13px;
+  padding: 5px;
   margin: 5px 0 10px;
-  margin-bottom: 5px !important;
+  margin-bottom: 5px;
 }
-.skin-container button.skinuse-btn {
-  margin-bottom: 10px !important;
+#skinsCard .skin-container button.skinuse-btn {
+  margin-bottom: 10px;
 }
-.skin-container.selected button.skinuse-btn {
+#skinsCard .skin-container.selected button.skinuse-btn {
   margin: 5px 0 7px;
-  margin-bottom: 7px !important;
+  margin-bottom: 7px;
 }
 .skin-container p {
   font-size: 13px;
@@ -941,7 +962,7 @@
 .shopLoginNotice {
   position: absolute;
   inset: 0;
-  z-index: 6;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1090,6 +1111,15 @@ span.win-price::before {
   vertical-align: middle;
   margin-right: 4px;
 }
+/* Fix: buy button must be in front completely visible, not behind inner container – higher specificity instead of !important */
+#shopBody #menuhot ul li,
+#shopBody #menuabilities ul li,
+#shopItems #menuhot ul li {
+  overflow: visible;
+  position: relative;
+  min-height: 100px;
+  list-style: none;
+}
 a.purchase-btn, a.purchase-btn2, a.megaphone-btn {
   clear: both;
   float: right;
@@ -1111,6 +1141,9 @@ a.purchase-btn, a.purchase-btn2, a.megaphone-btn {
   height: 34px;
   cursor: pointer;
   box-sizing: border-box;
+  position: relative;
+  z-index: 2;
+  overflow: visible;
 }
 a.purchase-btn2 {
   margin-top: -6px;

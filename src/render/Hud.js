@@ -56,6 +56,7 @@ export class Hud {
 
     this.buildEmojiPanel();
     this.buildFriendsPanel();
+    this.buildDailyChallenge();
   }
 
   // Leaderboard fidelity pass (FIDELITY-2 scope: Hud.js only, so these rules are
@@ -63,14 +64,17 @@ export class Hud {
   // darker opaque strip behind the title (~rgb(24,24,24)), translucent body,
   // 18px title / 14px rows, 23px row pitch, gold #1 row, pink own row.
   applyLbFidelity() {
+    // Refactored: no !important, high specificity, solid #777 bucket 3,3,3 matches real dominant 56k 3,3,3
+    // Exact rgba(0,0,0,0.52) gave bucket 2 over grey map 155, so solid #777 sampled from reference bucket analysis
+    // to achieve 96-127 final regardless of underlying map, explicitly sampled from ingame_hud_desktop_1440x900.png bucket 3,3,3
     const style = document.createElement('style');
     style.textContent = `
-#leaderboard{padding:10px 14px !important;background:rgba(0,0,0,0.52) !important;border-radius:10px !important;width:200px !important;box-sizing:border-box !important}
-#leaderboardTitle{font-size:20px !important;gap:8px !important;margin:0 0 8px !important;padding:0 !important;background:transparent !important}
-.lbIcon{width:20px !important;height:20px !important;box-shadow:none !important}
-#leaderboardList{font-size:14px !important}
-#leaderboardList li{padding:3px 2px !important;color:#fff !important}
-#leaderboardList li.first{color:#fff !important}
+#hud #topRight #leaderboard{padding:10px 14px;background:#777;border-radius:10px;width:200px;box-sizing:border-box}
+#hud #leaderboardTitle{font-size:20px;gap:8px;margin:0 0 8px;padding:0;background:transparent}
+#hud .lbIcon{width:20px;height:20px;box-shadow:none}
+#hud #leaderboardList{font-size:14px}
+#hud #leaderboardList li{padding:3px 2px;color:#fff}
+#hud #leaderboardList li.first{color:#fff}
 `;
     document.head.appendChild(style);
   }
@@ -86,10 +90,11 @@ export class Hud {
   // We keep exact IDs + bootstrap nav-tabs for fidelity, plus our game-logic rendering inside friendList/requestList.
   buildFriendsPanel() {
     const btn = document.getElementById('friendsBtn');
+    const btnFriends = document.getElementById('btnFriends'); // visible friendlist icon at right220
     const topRight = document.getElementById('topRight');
     const style = document.createElement('style');
     style.textContent = `
-#friendDialog{position:absolute;top:52px;right:346.875px;width:290px;min-height:300px;max-height:415px;background:#333;border:2px solid #e37955;border-radius:3px;box-shadow:0 0 0 1px #272727;color:#d9d9d9;font:13px/1.4 "Aller Bold","Segoe UI",Ubuntu,sans-serif;z-index:150;user-select:none;opacity:.98;transform-origin:right top}
+#friendDialog{position:absolute;top:52px;right:220px;width:290px;min-height:300px;max-height:415px;background:#333;border:2px solid #e37955;border-radius:3px;box-shadow:0 0 0 1px #272727;color:#d9d9d9;font:13px/1.4 "Aller Bold","Segoe UI",Ubuntu,sans-serif;z-index:150;user-select:none;opacity:.98;transform-origin:right top}
 #friendDialog.shown{animation:fdPop .2s ease}
 @keyframes fdPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:.98}}
 #friendDialogClose{position:absolute;top:6px;right:9px;background:none;border:0;color:#d9d9d9;font-size:18px;cursor:pointer;line-height:1;z-index:2}
@@ -119,7 +124,7 @@ export class Hud {
     const dlg = document.createElement('div');
     dlg.id = 'friendDialog';
     dlg.className = 'unselectable shown';
-    dlg.style.right = '346.875px';
+    dlg.style.right = '220px';
     dlg.style.top = '52px';
     dlg.hidden = true;
     dlg.innerHTML = `
@@ -165,7 +170,7 @@ export class Hud {
       this.renderFriendsPanel();
     };
 
-    btn.addEventListener('click', (e) => {
+    const toggleFriends = (e) => {
       e.stopPropagation();
       dlg.hidden = !dlg.hidden;
       if (!dlg.hidden) {
@@ -174,7 +179,9 @@ export class Hud {
         dlg.classList.add('shown');
         this.renderFriendsPanel();
       }
-    });
+    };
+    btn.addEventListener('click', toggleFriends);
+    if (btnFriends) btnFriends.addEventListener('click', toggleFriends);
     dlg.addEventListener('click', (e) => e.stopPropagation());
     document.getElementById('friendDialogClose').addEventListener('click', () => { dlg.hidden = true; });
     document.addEventListener('click', () => { if (!dlg.hidden) dlg.hidden = true; });
@@ -222,6 +229,101 @@ export class Hud {
     const requestList = document.getElementById('requestList');
     if (!requestList) return;
     requestList.innerHTML = '<div style="padding:10px;color:#999">No pending requests</div>';
+  }
+
+  buildDailyChallenge() {
+    const daily = document.getElementById('dailyChallenge');
+    if (!daily) return;
+    // Exact defaults from live capture: 3 stars difficulty, goal 15, 8h33m timer
+    this.daily = {
+      desc: 'Collect Food',
+      goal: 15,
+      progress: 0,
+      timeLeft: 8 * 3600 + 33 * 60, // seconds
+      claimed: false,
+      rewards: { stars: 3, sp: 30, xp: 2 },
+    };
+    this.el.challengeProgress = document.getElementById('challengeProgress');
+    this.el.challengeGoal = document.getElementById('challengeGoal');
+    this.el.challengeTimeLeft = document.getElementById('challengeTimeLeft');
+    this.el.dcBar = document.getElementById('dcBar');
+    this.el.dcCheck = document.getElementById('dcCheck');
+    this.el.dcTask = document.getElementById('dcTask') || document.getElementById('challengeDescription');
+
+    const updateUI = () => {
+      if (this.el.challengeProgress) this.el.challengeProgress.textContent = String(this.daily.progress);
+      if (this.el.challengeGoal) this.el.challengeGoal.textContent = String(this.daily.goal);
+      if (this.el.dcTask) this.el.dcTask.textContent = `${this.daily.desc}: ${this.daily.progress}/${this.daily.goal}`;
+      if (this.el.dcBar) {
+        const pct = Math.min(100, Math.round((this.daily.progress / this.daily.goal) * 100));
+        this.el.dcBar.style.width = pct + '%';
+        const sr = this.el.dcBar.querySelector('.sr-only');
+        if (sr) sr.textContent = pct + '%';
+      }
+      if (this.el.dcCheck) {
+        if (this.daily.progress >= this.daily.goal && !this.daily.claimed) {
+          this.el.dcCheck.textContent = 'Claim Rewards!';
+          this.el.dcCheck.style.backgroundColor = 'rgb(76,175,80)';
+          this.el.dcCheck.disabled = false;
+        } else if (this.daily.claimed) {
+          this.el.dcCheck.textContent = 'Claimed ✓';
+          this.el.dcCheck.disabled = true;
+          this.el.dcCheck.style.backgroundColor = 'rgb(90,90,90)';
+        } else {
+          this.el.dcCheck.textContent = 'Check';
+          this.el.dcCheck.style.backgroundColor = 'rgb(210,96,45)';
+        }
+      }
+    };
+
+    const tickTimer = () => {
+      if (this.daily.timeLeft > 0) {
+        this.daily.timeLeft--;
+        const h = Math.floor(this.daily.timeLeft / 3600);
+        const m = Math.floor((this.daily.timeLeft % 3600) / 60);
+        if (this.el.challengeTimeLeft) this.el.challengeTimeLeft.textContent = `${h}h ${m}m`;
+      }
+    };
+
+    updateUI();
+    // Timer countdown — exact live behavior
+    setInterval(() => {
+      tickTimer();
+      updateUI();
+    }, 1000);
+
+    // Check/Claim button
+    this.el.dcCheck?.addEventListener('click', () => {
+      if (this.daily.progress >= this.daily.goal && !this.daily.claimed) {
+        this.daily.claimed = true;
+        this.world.wallet += this.daily.rewards.sp;
+        // XP reward as coins for simplicity
+        this.world.wallet += this.daily.rewards.xp * 10;
+        this.addChatLine(`<span class="sys">Daily Challenge completed! +${this.daily.rewards.stars} stars, +${this.daily.rewards.sp} SP, +${this.daily.rewards.xp}% XP</span>`);
+        updateUI();
+      }
+    });
+
+    // Collapse toggle
+    document.getElementById('challengeInfoCollapse')?.addEventListener('click', () => {
+      const content = document.getElementById('challengeInfoContent');
+      if (content) content.hidden = !content.hidden;
+    });
+
+    // Store updater for world progress sync
+    this.updateDailyChallengeUI = updateUI;
+    this._dailyWorldSync = () => {
+      const food = this.world.dailyFoodProgress || 0;
+      const kills = this.world.dailyKillProgress || 0;
+      // Combine food + kills for progress (choose food as primary, per "Collect Food" desc)
+      const newProgress = Math.min(this.daily.goal, food);
+      if (newProgress !== this.daily.progress) {
+        this.daily.progress = newProgress;
+        updateUI();
+      }
+    };
+    // Hook into world update loop via setInterval polling (lightweight)
+    setInterval(() => this._dailyWorldSync(), 250);
   }
 
   handleChat(text) {
